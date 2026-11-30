@@ -110,7 +110,8 @@ def collect_profiles(args, cases, output, runner, candidate):
     report = {
         "schema": "group3/profile-collection@1",
         "candidate_id": candidate,
-        "configuration_id": f"{candidate}-l0slots{args.l0_slots}-stages{args.stages}-cores{args.cores}",
+        "configuration_id": f"{candidate}-bm128-l1k256-gnm-l0slots{args.l0_slots}-stages{args.stages}-cores{args.cores}",
+        "kernel_configuration": {"block_m": 128, "block_n": 128, "l0_k": 128, "l1_k": 256, "task_order": "group-n-m"},
         "mode": args.profile,
         "source_sha256": source_hashes,
         "plan_only": args.profile_plan_only,
@@ -160,6 +161,8 @@ def collect_profiles(args, cases, output, runner, candidate):
                 child = json.loads(validation.read_text(encoding="utf-8"))
                 if child.get("source_sha256") != source_hashes:
                     raise RuntimeError("profile worker source changed during collection")
+                if child.get("configuration_id") != report["configuration_id"]:
+                    raise RuntimeError("profile worker configuration does not match the collection plan")
                 if len(child.get("cases", [])) != 1 or child["cases"][0].get("case") != record["case"]:
                     raise RuntimeError("profile worker case does not match the requested target")
                 if child["cases"][0].get("accuracy") != "passed":

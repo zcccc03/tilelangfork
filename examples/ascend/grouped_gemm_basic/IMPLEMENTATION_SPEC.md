@@ -1,4 +1,4 @@
-# Ascend 950 基础 Group GEMM 规格 r6（v004实测与访存分析）
+# Ascend 950 基础 Group GEMM 规格 r7（v005组合候选，保留v004实测）
 
 用户决定：采用上游 `examples/grouped_gemm/example_grouped_gemm_fwd.py::test_grouped_gemm()` 的五个case作为初版规格；仅编写，B机由用户运行，后续逐轮反馈、分析、记录。
 
@@ -23,11 +23,11 @@
 | dtype | 保留上游runner的FP16输入/权重/输出，FP32累加；本轮不扩展BF16/FP8/FP4 |
 | layout | A/C连续拼接，B连续[G,K,N]，trans_b=False；不要求调用方给每组M做256行padding |
 | 动静态 | sizes/G/N/K均编译专化；本轮不要求同一二进制覆盖不同分组 |
-| 当前tile | 64×128×128，与上游GPU的64×64×64分开；tile不是业务shape |
+| 当前tile | v005 L0为128×128×128，L1 K256；父v004 L0为64×128×128。与上游GPU tile分开，tile不是业务shape |
 | launch | 默认28个Cube核（可指定cores），不得超出探测核数；探针缺失时按用户报告28核限制。persistent遍历各组M tile与N tile；一次kernel调用 |
 | 搬运与计算 | GM→L1→显式L0A/L0B→FP32 L0C→FP16 GM；使用NN L0 GEMM，保持原始B布局 |
-| 流水 | K循环T.Pipelined，默认2 stages，可用--stages 1诊断；实际调度与分配待B机生成代码确认 |
-| v004 L0版本 | 默认L0A/L0B各2个counter版本；--l0-slots 1为同源码单槽对照，configuration_id分开记录。L0C仍单份 |
+| 流水 | v005外层K256搬入32轮、内层两个K128 epoch，默认2 stages；L1在两次读取结束前保持，L0每子片推进counter；可用--stages 1诊断 |
+| L0版本 | 默认L0A/L0B各2个counter版本；--l0-slots 1为同源码诊断配置，configuration_id分开记录；v005 L0C单份64KiB |
 | 尾块 | 每组完整块与尾块拆成独立静态M分支，所有分支共用每核一套L1/L0工作区；显式统一L0A/FIXP compact pitch，K每轮清零L1物理M padding；N/K只支持整tile |
 | 编译后保护 | 首次kernel调用前检查当前FP16 L1→L0B目的地址范围不超过64KiB；未知表达式停止。仅检查此路径，不能替代设备正确性 |
 | 不包含 | backward、MoE routing/activation、运行时组长、量化、性能启发式、AICPU/host矩阵计算回退 |
@@ -128,3 +128,23 @@ MFU用有效2*sum(M)*8192²和标称378TFLOPS，不计padding；事件批次均�
 F02/F04工具标签均latency bound:memory caused，28核MTE2活跃率中位99.83%/99.48%，Cube活跃率26.92%/26.00%，加权L2读命中43.49%/44.19%；MTE2模型屋顶利用率52.59%/54.86%。PipeTimeline只覆盖6核，PMU覆盖28核。采集Task Duration602.109/1418.946μs与正式事件耗时分开；F04工具执行量含padding，不直接当有效MFU。
 
 当前已验证实现为v004。建议下一轮先单独试BM128减少B重复进入L1，F02/F04模型B字节分别下降42.86%/44.44%，不等于实测HBM流量或加速；再独立比较L2友好的任务顺序、L1 K256粒度及更宽N面板布局。当前内核没有实施这些方案。完整证据、资源预算、原始文件缺失与二进制恢复见V004_FEEDBACK_ANALYSIS.md及012记录。
+
+## r7 用户选定三项组合：v005
+
+用户随后明确使用012建议的1/2/3，覆盖先拆开实验的建议。v005同时采用BM128、group→N→M任务顺序、L1 K256拆两次L0 K128。仍只有一份待上板候选，三项收益不能单独归因；更宽N面板/额外GM预转置未实现。
+
+| case | 每组M（不变） | BM128全局任务数 | 静态尾M | compact pitch | v005精度/性能 |
+| --- | --- | --- | --- | --- | --- |
+| F01 | 64 | 64 | 64 | 4 | 待用户运行 |
+| F02 | 64,128,256 | 256 | 64 | 4，完整块8 | 待用户运行 |
+| F03 | 63 | 64 | 63 | 4 | 待用户运行 |
+| F04 | 100,200,300,400 | 640 | 100,72,44,16 | 7,5,3,1 | 待用户运行 |
+| F05 | 63,77,111,280 | 384 | 63,77,111,24 | 4,5,7,2 | 待用户运行 |
+
+M内层任务在同一group/N面板内相邻，但各任务仍各自搬B进入L1；该顺序只提供L2复用机会，不谎称片上跨任务共享B。BM128减少B逻辑请求，L1 K256减少外层copy发射；A的连续K读取宽度从256B增至512B，B的N连续宽度仍256B，payload不因K粒度变化自动再下降。
+
+A实际9630aad8离线生成五case：F01/F03 L1池192KiB，其余256KiB；L0A双槽64KiB、L0B双槽64KiB、L0C64KiB。IR单池、最大地址、尾pitch、32×2 K覆盖、不同L1/L0 owner时钟、首子片等待/末子片释放及最终flag [0,8)检查通过；这不是设备正确性证明。A对F04/F05仍有reverse-order告警，B需用实际编译器重验。
+
+15项CPU调度/K分片/采集回归与现有Ruff通过，slots1及stages1的F02诊断配置额外离线通过。本轮未编设备二进制、执行NPU/仿真或采集；v004实测表不覆盖，v005耗时/MFU/收益均未测。新的配置身份包含bm128-l1k256-gnm，runner记录group计划与静态分段；采集worker必须匹配源码和配置身份。
+
+具体命令和输出沿用README采集入口，新目录使用v005前缀；说明见V005_IMPLEMENTATION.md、项目013-v005-combined。用户先全五case精度，后正式计时与F02/F04独立采集；回传后新增下一run，不自动再优化。

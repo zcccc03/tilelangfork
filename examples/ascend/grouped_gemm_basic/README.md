@@ -1,83 +1,75 @@
-# Ascend 950 基础 Group GEMM：v004
+# Ascend 950 基础 Group GEMM：v005
 
-当前候选 **group3-v004**，父版本v003已完成五case精度及性能验证。v004只做一轮优化：固定L0A/L0B双版本，让下一轮MTE1搬运有机会与当前Cube计算重叠。tile64×128×128、K=N=8192、28核、FP16输入/输出、FP32累加、packed布局和原容差不变。静态尾M、显式compact pitch、逐K padding初始化及共享工作区保留。
+当前交付候选 **group3-v005**，按用户选择合并三项优化：
 
-v004已由用户完成五case上板精度与性能验证，结果固定183195e2、源码676d3c23；未运行仿真。新MFU、采集证据与下一轮访存方案见[V004_FEEDBACK_ANALYSIS.md](V004_FEEDBACK_ANALYSIS.md)和规格r6。`--l0-slots 2`为默认候选，`--l0-slots 1`为同源码控制配置，两者JSON有独立configuration_id；单槽控制不自动视为与历史v003二进制完全相同。
+1. M块64→128，减少同组B随M块重复搬入L1。
+2. 任务顺序group→N面板→M块，让消费同一B面板的M任务相邻，尝试改善L2复用。
+3. L1一次搬入K256，拆成两次L0 K128计算，外层K搬入32轮、内层计算64个K128片。
 
-必须共同部署五份运行源码：grouped_gemm.py、run.py、tile_plan.py、check_l0b.py、collect_profile.py。test_collect_profile.py是纯CPU回归。规格与v003实测数据见[IMPLEMENTATION_SPEC.md](IMPLEMENTATION_SPEC.md)，本轮分析/资源/未测项见[V004_ANALYSIS.md](V004_ANALYSIS.md)。
+v005只有离线检查，尚未上板或仿真。已验证实现仍为v004；[其MFU与访存分析](V004_FEEDBACK_ANALYSIS.md)保留，不能把父版性能填入v005。三项组合同时改变，后续测得整体变化也不能单独归因某一项。
 
-## 正确性与性能（用户B机运行）
+固定五case、K=N=8192、28核、packed A/C与B[G,K,N]、FP16输入输出/FP32累加、原参考/容差不变。L0 M/N/K=128/128/128，L1 K256；完整/尾块静态M和compact pitch仍分开，padding每个L1 K轮初始化。L0A/B双槽，各64KiB；L0C64KiB；A离线L1占192～256KiB，容量512KiB。详情见[规格](IMPLEMENTATION_SPEC.md)及[V005实现与检查](V005_IMPLEMENTATION.md)。
 
-从仓库根目录运行，输出目录必须全新；下列目录已用过时换新名字。
+部署五份运行Python：grouped_gemm.py、run.py、tile_plan.py、check_l0b.py、collect_profile.py。两个test_*.py为纯CPU测试。--l0-slots1、--stages1仅是同源码诊断控制，仍保留三项新机制，不等于历史v004。
+
+## 用户B机运行
+
+从仓库根目录运行；每次使用全新输出目录，已有目录会拒绝覆盖。
 
 ```bash
 python3 examples/ascend/grouped_gemm_basic/run.py --list-cases
-python3 examples/ascend/grouped_gemm_basic/run.py --cores 28 --l0-slots 2 --output group3-results/v004-check
-python3 examples/ascend/grouped_gemm_basic/run.py --cores 28 --l0-slots 2 --bench --warmup 5 --repeat 30 --inner-repeat 10 --output group3-results/v004-bench
+python3 examples/ascend/grouped_gemm_basic/run.py --cores 28 --output group3-results/v005-check
+python3 examples/ascend/grouped_gemm_basic/run.py --cores 28 --bench --warmup 5 --repeat 30 --inner-repeat 10 --output group3-results/v005-bench
 ```
 
-全部所选case精度通过后才计时；独立FP32参考关闭HF32，输出转FP16，以rtol=atol=0.01判定，输出先填NaN。编译后、首次设备调用前检查当前FP16 L0B目的范围，未知语法停止。JSON分别保存编译、边界检查、执行和精度结果及五源码哈希。
+所有所选case精度通过后才计时。参考逐组FP32 matmul关闭HF32再转FP16，rtol=atol=0.01，输出先填NaN。原始输入形状和seed不变。JSON分开记录编译、L0B范围、设备执行和精度，并保存五源码hash、静态M分段、group任务计划、实际核数和完整kernel配置。
 
-事件时间为每批10次调用的平均，报告30样本中位数，可能包含host提交间隙。采集重放/插桩耗时不用于该表。后续正式比较在同编译器、同设备/频率和协议下以slots1/2作AB/BA对照；目前没有v004收益数字。计时次数可按本次需要指定，包括warmup0，不强制额外预热。
+事件耗时为每批10次调用平均，取30样本中位数，可能含host提交间隙；编译/分配/参考排除。可按需要指定warmup，包括0。正式父子比较应在同工具链/设备/频率与同批AB/BA下进行；当前没有v005实测MFU或收益。
 
-## 统一上板流水采集
+## 上板详细流水
 
 ```bash
-python3 examples/ascend/grouped_gemm_basic/run.py --profile device --case F02 --cores 28 --kernel-name main_kernel --output group3-results/v004-profile-device
+python3 examples/ascend/grouped_gemm_basic/run.py --profile device --case F02 --cores 28 --kernel-name main_kernel --output group3-results/v005-profile-f02
+python3 examples/ascend/grouped_gemm_basic/run.py --profile device --case F04 --cores 28 --kernel-name main_kernel --output group3-results/v005-profile-f04
 ```
 
-每case由独立外层进程使用无shell argv运行：
+外层命令保留`msprof op --aic-metrics=Default,PipeTimeline,Occupancy,Roofline,Memory --kernel-name=main_kernel --launch-count=1 --replay-mode=kernel --warm-up=0`。每case独立子进程，只调用一次目标而不跑benchmark；初始化与参考仍有辅助算子，依赖真实kernel名过滤。--case all会分别采五项；launch-count是最大匹配数，不是PMU重放次数。
+
+工具帮助/版本在运行端检查，缺必需指标时保留错误并停止，不删减指标。B机父版已用msopprof26.2支持完整组合；仍以本次运行版本为准。可显式--profiler-command msopprof选择别名入口。
+
+## 仿真或只生成计划
 
 ```bash
-msprof op --aic-metrics=Default,PipeTimeline,Occupancy,Roofline,Memory --kernel-name=main_kernel --launch-count=1 --output=CASE_DIR/tool --replay-mode=kernel --warm-up=0 python3 examples/ascend/grouped_gemm_basic/run.py --case F02 --cores 28 --l0-slots 2 --output CASE_DIR/validation
+python3 examples/ascend/grouped_gemm_basic/run.py --profile simulator --case F01 --kernel-name main_kernel --soc-version Ascend950PR_9579 --sim-timeout 60 --output group3-results/v005-simulator
+python3 examples/ascend/grouped_gemm_basic/run.py --profile device --profile-plan-only --case F02 --output group3-results/v005-plan-device
 ```
 
-`--case all`会按顺序分别采五case，各自有独立tool/validation/cache。正常使用先跑完整精度，再采代表case；采集子进程只调用一次目标，不运行benchmark或Python预热循环。初始化与参考仍有辅助算子，依靠真实kernel名过滤；`main_kernel`来自当前生成源码。过滤可能是前缀匹配，实际命中/核覆盖须核查原始报告；launch-count是最大匹配数量，不表示PMU重放次数。
+仿真使用`msprof op simulator --aic-metrics=PipeUtilization,ResourceConflictRatio --soc-version=Ascend950PR_9579 --dump=true`，不传上板五指标。需要匹配模型/runtime/编译环境，开关交付不代表已验证仿真；完整case可能很慢，timeout单位分钟。计划模式只写命令/JSON，不调用工具、Torch、NPU或仿真。--profile与--bench互斥。
 
-在执行应用前保存并检查本机profiler --help，要求完整五指标和所需开关；不支持则保存错误并停止，不删去指标。A机所查帮助未列PipeTimeline/Occupancy；本轮B机msopprof26.2.0已支持并回传完整五指标视图。每次仍检查实际运行端版本。可用`--profiler-command msopprof`选择等价入口；不会自动改变指标。
-
-## 仿真采集开关
-
-```bash
-python3 examples/ascend/grouped_gemm_basic/run.py --profile simulator --case F01 --cores 28 --kernel-name main_kernel --soc-version Ascend950PR_9579 --sim-timeout 60 --output group3-results/v004-profile-simulator
-```
-
-生成`msprof op simulator --aic-metrics=PipeUtilization,ResourceConflictRatio --kernel-name=main_kernel --launch-count=1 --soc-version=Ascend950PR_9579 --dump=true --timeout=60 ...`。仿真和上板指标不同，完整五指标组不传给simulator。需要匹配的CANN/runtime/模型与编译环境；开关实现不代表该环境已经验证。全尺寸仿真可能很慢，timeout单位分钟，保留所有部分输出；不把仿真周期或墙钟当实卡耗时。
-
-原始dump/trace整体保留。本入口不自动拼接不同launch，也没有声称已完成GET/RLS增强、Insight导入或覆盖验证。未来若增强trace，沿同次dump按ascend950-simulation skill另存输出并记录依据。
-
-## 只生成采集命令（零设备调用）
-
-```bash
-python3 examples/ascend/grouped_gemm_basic/run.py --profile device --profile-plan-only --case F02 --output group3-results/v004-plan-device
-python3 examples/ascend/grouped_gemm_basic/run.py --profile simulator --profile-plan-only --case F01 --output group3-results/v004-plan-simulator
-```
-
-计划模式只使用Python标准库，写command.json和collection.json，不运行profiler --help、编译、Torch、NPU或仿真。`--profile`不能与`--bench`混用。
-
-## 输出与回传
+## 统一输出与回传
 
 ```text
 RUN/
-  collection.json                  # 配置、源码hash、完整argv、各case回执
-  profiler-help.txt                 # 实际执行模式保存
+  collection.json
+  profiler-help.txt
   profiler-version.txt
-  profiles/device/F02/              # 或 simulator/F01；每case独立
+  profiles/device/F02/             # 或simulator/F01
     command.json
     profiler.log
-    tool/                          # 原生profiler全部输出，保留原始目录树
+    tool/                         # 原始CSV/bin/trace全部保留
     validation/result.json
     validation/F02-kernel.txt
     validation/cache/
 ```
 
-原始tool文件逐个记录相对路径/字节数/SHA256。错误保留日志、部分数据、退出码和traceback。工具成功、验证通过且有输出只标记`files_saved_pending_review`，不能自动断言五指标、目标命中、全核流水或Insight已经完整。回传整个RUN目录；独立benchmark目录也一并带回，不用详细采集时间替换正式时延。
+文件有SHA256清单；失败保留退出码、traceback和部分数据，成功生成文件只标pending_review。目标命中、指标覆盖、全核流水、Insight/GET-RLS增强不由文件存在自动证明。既有v004采集PMU覆盖28核、PipeTimeline只覆盖6核，后续仍须核对。
 
-CPU回归：
+回传整个RUN和普通benchmark目录。仓库已为group3-results的bin/aibin/o设置binary，并放行CSV、profiler.log及dump/aicore_binary.o，避免旧回传的换行损坏/漏传；不要重写清单来隐藏哈希变化。不要把采集重放/插桩时延或模拟周期当正式性能。
+
+CPU测试：
 
 ```bash
-python3 -m unittest discover -s examples/ascend/grouped_gemm_basic -p test_collect_profile.py
+python3 -m unittest discover -s examples/ascend/grouped_gemm_basic -p 'test_*.py'
 ```
 
-
-回传注意：Group3结果目录现已使用binary属性保护bin/aibin/o，并允许CSV及profiler.log。旧183195e2中F04某PMU文件少1字节，已按原SHA256唯一匹配恢复；八种CSV此前被ignore漏传，后续git add结果目录即可纳入。请仍保留collection.json原始哈希，不重写旧报告；流水目前只采6核，完整性边界见分析。
+A离线编译器9630aad8在F04/F05仍有reverse-order告警，最终flag范围/容量/pitch已检查，不能据此证明无竞争或死锁；B需重新编译并验证全部五case。本轮没有执行设备二进制编译、上板或仿真。

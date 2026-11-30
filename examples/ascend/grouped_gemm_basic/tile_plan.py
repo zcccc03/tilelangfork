@@ -11,6 +11,14 @@ class TileSegment(NamedTuple):
     valid_m: int
 
 
+class GroupPlan(NamedTuple):
+    group: int
+    m_tile_begin: int
+    m_tiles: int
+    task_begin: int
+    task_end: int
+
+
 def make_tile_segments(batch_sizes, block_m=64):
     """Separate full tiles and the tail so every segment has constant M."""
     sizes = tuple(batch_sizes)
@@ -39,3 +47,18 @@ def resolve_core_count(requested, detected=None, reported=28):
     if not isinstance(requested, int) or isinstance(requested, bool) or requested <= 0 or requested > limit:
         raise ValueError(f"requested cores={requested} exceeds the valid range 1..{limit}")
     return requested, limit
+
+
+def make_group_plans(batch_sizes, block_m=128, n_blocks=64):
+    """Order tasks by group, then N panel, then M tile to shorten B reuse distance."""
+    sizes = tuple(batch_sizes)
+    make_tile_segments(sizes, block_m)  # Share shape validation with the static-tail plan.
+    if not isinstance(n_blocks, int) or isinstance(n_blocks, bool) or n_blocks <= 0:
+        raise ValueError("n_blocks must be a positive integer")
+    plans = []
+    m_start = 0
+    for group, size in enumerate(sizes):
+        m_tiles = (size + block_m - 1) // block_m
+        plans.append(GroupPlan(group, m_start, m_tiles, m_start * n_blocks, (m_start + m_tiles) * n_blocks))
+        m_start += m_tiles
+    return tuple(plans)

@@ -11,7 +11,7 @@ import sys
 import time
 import traceback
 
-from tile_plan import make_tile_segments, resolve_core_count
+from tile_plan import make_group_plans, make_tile_segments, resolve_core_count
 from check_l0b import check_l0b_bounds
 from collect_profile import add_profile_arguments, collect_profiles
 
@@ -22,8 +22,10 @@ CASES = {
     "F04": (100, 200, 300, 400),
     "F05": (63, 77, 111, 280),
 }
-CANDIDATE_ID = "group3-v004"
+CANDIDATE_ID = "group3-v005"
 K = N = 8192
+BLOCK_M = BLOCK_N = BLOCK_K = 128
+L1_K = 256
 
 
 def digest(path):
@@ -54,7 +56,7 @@ def main():
     parser.add_argument("--device", type=int, default=0)
     parser.add_argument("--cores", type=int, default=28)
     parser.add_argument("--stages", type=int, choices=[1, 2], default=2)
-    parser.add_argument("--l0-slots", type=int, choices=[1, 2], default=2, help="2: v004; 1: same-source control")
+    parser.add_argument("--l0-slots", type=int, choices=[1, 2], default=2, help="2: v005; 1: same-source control")
     parser.add_argument("--seed", type=int, default=2026)
     parser.add_argument("--warmup", type=int, default=5)
     parser.add_argument("--repeat", type=int, default=30)
@@ -86,8 +88,9 @@ def main():
     report = {
         "schema": "group3/manual-device-result@1",
         "candidate_id": CANDIDATE_ID,
-        "configuration_id": f"{CANDIDATE_ID}-l0slots{args.l0_slots}-stages{args.stages}-cores{args.cores}",
-        "parent_candidate_id": "group3-v003",
+        "configuration_id": f"{CANDIDATE_ID}-bm128-l1k256-gnm-l0slots{args.l0_slots}-stages{args.stages}-cores{args.cores}",
+        "parent_candidate_id": "group3-v004",
+        "kernel_configuration": {"block_m": BLOCK_M, "block_n": BLOCK_N, "l0_k": BLOCK_K, "l1_k": L1_K, "task_order": "group-n-m"},
         "source_sha256": {
             p: digest(Path(__file__).with_name(p))
             for p in ("grouped_gemm.py", "run.py", "tile_plan.py", "check_l0b.py", "collect_profile.py")
@@ -165,12 +168,24 @@ def main():
                 "compilation": "running",
                 "execution": "not_run",
                 "accuracy": "not_run",
-                "launch_cube_cores": min(requested_cores, make_tile_segments(CASES[name])[-1].tile_end * (N // 128)),
-                "static_segments": [segment._asdict() for segment in make_tile_segments(CASES[name])],
+                "launch_cube_cores": min(requested_cores, make_group_plans(CASES[name], BLOCK_M, N // BLOCK_N)[-1].task_end),
+                "static_segments": [segment._asdict() for segment in make_tile_segments(CASES[name], BLOCK_M)],
+                "group_plans": [plan._asdict() for plan in make_group_plans(CASES[name], BLOCK_M, N // BLOCK_N)],
             }
             report["cases"].append(record)
             save_report(report_path, report)
-            program = grouped_gemm(CASES[name], K, N, num_cores=args.cores, num_stages=args.stages, l0_slots=args.l0_slots)
+            program = grouped_gemm(
+                CASES[name],
+                K,
+                N,
+                block_M=BLOCK_M,
+                block_N=BLOCK_N,
+                block_K=BLOCK_K,
+                num_cores=args.cores,
+                num_stages=args.stages,
+                l0_slots=args.l0_slots,
+                l1_K=L1_K,
+            )
             kernel = tilelang.compile(program, out_idx=None)
             record["compilation"] = "passed"
             kernels[name] = kernel

@@ -67,6 +67,10 @@ class CollectionChecks(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             receipt = json.loads((output / "collection.json").read_text())
             self.assertEqual(receipt["status"], "planned_not_run")
+            self.assertEqual(receipt["candidate_id"], "group3-v005")
+            self.assertEqual(
+                receipt["kernel_configuration"], {"block_m": 128, "block_n": 128, "l0_k": 128, "l1_k": 256, "task_order": "group-n-m"}
+            )
             self.assertEqual(len(receipt["cases"]), 1)
             self.assertFalse((output / "profiler-help.txt").exists())
 
@@ -95,7 +99,12 @@ class CollectionChecks(unittest.TestCase):
                     name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest()
                     for name in ("grouped_gemm.py", "run.py", "tile_plan.py", "check_l0b.py", "collect_profile.py")
                 }
-                receipt = {"status": "completed", "source_sha256": hashes, "cases": [{"case": "F02", "accuracy": "passed"}]}
+                receipt = {
+                    "status": "completed",
+                    "source_sha256": hashes,
+                    "configuration_id": "group3-v005-bm128-l1k256-gnm-l0slots2-stages2-cores28",
+                    "cases": [{"case": "F02", "accuracy": "passed"}],
+                }
                 (folder / "validation/result.json").write_text(json.dumps(receipt))
             return subprocess.CompletedProcess(command, 7 if failed else 0)
 
@@ -103,7 +112,7 @@ class CollectionChecks(unittest.TestCase):
             mock.patch.object(collection.shutil, "which", return_value="/test/msprof"),
             mock.patch.object(collection.subprocess, "run", side_effect=fake_run),
         ):
-            code = collection.collect_profiles(arguments(), ["F02"], output, ROOT / "run.py", "group3-v004")
+            code = collection.collect_profiles(arguments(), ["F02"], output, ROOT / "run.py", "group3-v005")
         return code, json.loads((output / "collection.json").read_text())
 
     def test_failed_tool_preserves_partial_raw_data_and_exit_code(self):
@@ -122,7 +131,7 @@ class CollectionChecks(unittest.TestCase):
 
     def test_existing_output_is_preserved(self):
         with tempfile.TemporaryDirectory() as temporary, self.assertRaises(FileExistsError):
-            collection.collect_profiles(arguments(plan=True), ["F01"], Path(temporary), ROOT / "run.py", "group3-v004")
+            collection.collect_profiles(arguments(plan=True), ["F01"], Path(temporary), ROOT / "run.py", "group3-v005")
 
 
 if __name__ == "__main__":
