@@ -1,0 +1,53 @@
+{
+  "case": "F02",
+  "sizes": [
+    64,
+    128,
+    256
+  ],
+  "K": 8192,
+  "N": 8192,
+  "kernel_configuration": {
+    "route": "panel256-v006",
+    "implementation_parent": "group3-v006",
+    "block_m": 128,
+    "block_n": 128,
+    "l0_k": 128,
+    "l1_m": 256,
+    "l1_n": 256,
+    "l1_k": 128,
+    "task_order": "balanced"
+  },
+  "argv": [
+    "msprof",
+    "op",
+    "--aic-metrics=Default,PipeTimeline,Occupancy,Roofline,Memory",
+    "--kernel-name=main_kernel",
+    "--launch-count=1",
+    "--output=/home/z00957486/workspace/tilelang/group3-results/V007f02-profile-device/profiles/device/F02/tool",
+    "--replay-mode=kernel",
+    "--warm-up=0",
+    "/usr/local/python3.12.14/bin/python3",
+    "/home/z00957486/workspace/tilelang/examples/ascend/grouped_gemm_basic/run.py",
+    "--case",
+    "F02",
+    "--output",
+    "/home/z00957486/workspace/tilelang/group3-results/V007f02-profile-device/profiles/device/F02/validation",
+    "--cores",
+    "28",
+    "--stages",
+    "2",
+    "--l0-slots",
+    "2",
+    "--seed",
+    "2026",
+    "--device",
+    "0",
+    "--task-order",
+    "balanced",
+    "--route-policy",
+    "auto"
+  ],
+  "shell_display": "msprof op --aic-metrics=Default,PipeTimeline,Occupancy,Roofline,Memory --kernel-name=main_kernel --launch-count=1 --output=/home/z00957486/workspace/tilelang/group3-results/V007f02-profile-device/profiles/device/F02/tool --replay-mode=kernel --warm-up=0 /usr/local/python3.12.14/bin/python3 /home/z00957486/workspace/tilelang/examples/ascend/grouped_gemm_basic/run.py --case F02 --output /home/z00957486/workspace/tilelang/group3-results/V007f02-profile-device/profiles/device/F02/validation --cores 28 --stages 2 --l0-slots 2 --seed 2026 --device 0 --task-order balanced --route-policy auto",
+  "status": "planned"
+}
