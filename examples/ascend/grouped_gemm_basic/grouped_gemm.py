@@ -1,0 +1,82 @@
+"""Static-shape Group GEMM for Ascend 950: C_g = A_g @ B_g.
+
+Inputs remain packed A[sum(M_g), K] and contiguous B[G, K, N].
+No host transpose, input padding, expert routing, or DeepGEMM heuristic is used.
+"""
+
+import tilelang.ascend.language as T
+from tile_plan import make_tile_segments
+
+
+def grouped_gemm(batch_sizes, K=8192, N=8192, block_M=64, block_N=128, block_K=128, num_cores=28, num_stages=2):
+    """Build one persistent Cube kernel specialized to positive per-group sizes.
+
+    The first version supports FP16 contiguous tensors and full N/K tiles.
+    Every full/tail segment builds a separate static-height macro, including
+    separate L1/L0 allocations. No Select-valued M reaches buffer layouts.
+    """
+    sizes = tuple(batch_sizes)
+    if not sizes or any(not isinstance(m, int) or isinstance(m, bool) or m <= 0 for m in sizes):
+        raise ValueError("batch_sizes must contain positive integers")
+    if (block_M, block_N, block_K) != (64, 128, 128):
+        raise ValueError("v002 supports only tile 64x128x128; change it in a new candidate")
+    if N <= 0 or K <= 0 or N % block_N or K % block_K:
+        raise ValueError("N and K must be positive and divisible by block_N/block_K")
+    if num_cores <= 0 or num_stages not in (1, 2):
+        raise ValueError("num_cores must be positive and num_stages must be 1 or 2")
+
+    groups = len(sizes)
+    rows = sum(sizes)
+    segments = make_tile_segments(sizes, block_M)
+    n_blocks = N // block_N
+    total_tiles = segments[-1].tile_end * n_blocks
+    launch_cores = min(num_cores, total_tiles)
+
+    def make_tile_body(valid_m):
+        # Capture Python integers, not a device Select expression. All three
+        # consumers below agree on the same compact 16-row fractal pitch.
+        pitch = (valid_m + 15) // 16
+        padded_m = pitch * 16
+
+        @T.macro
+        def compute_tile(A, B, C, group, row, n_start):
+            a_l1 = T.alloc_l1((padded_m, block_K), "float16")
+            b_l1 = T.alloc_l1((block_K, block_N), "float16")
+            a_l0 = T.alloc_l0a((padded_m, block_K), "float16")
+            b_l0 = T.alloc_l0b((block_K, block_N), "float16")
+            acc = T.alloc_l0c((padded_m, block_N), "float32")
+            for kt in T.Pipelined(K // block_K, num_stages=num_stages):
+                k_start = kt * block_K
+                if valid_m < padded_m:
+                    # Initialize physical M padding in every pipeline epoch,
+                    # including every version of a_l1. Never read the next group.
+                    T.fill(a_l1[valid_m:padded_m, :], 0)
+                T.copy(A[row : row + valid_m, k_start : k_start + block_K], a_l1[:valid_m, :])
+                T.copy(B[group, k_start : k_start + block_K, n_start : n_start + block_N], b_l1)
+                T.copy(a_l1[:valid_m, :], a_l0[:valid_m, :], l0_pitch=pitch)
+                T.copy(b_l1, b_l0)
+                T.gemm(a_l0[:valid_m, :], b_l0, acc[:valid_m, :], clear_accum=kt == 0)
+            T.copy(acc[:valid_m, :], C[row : row + valid_m, n_start : n_start + block_N], l0_pitch=pitch)
+
+        return compute_tile
+
+    # Python tuple iteration expands distinct guarded bodies while constructing
+    # the DSL, rather than indexing Python metadata with a device loop variable.
+    tile_bodies = tuple((segment, make_tile_body(segment.valid_m)) for segment in segments)
+
+    @T.prim_func
+    def main(
+        A: T.Tensor((rows, K), "float16"),
+        B: T.Tensor((groups, K, N), "float16"),
+        C: T.Tensor((rows, N), "float16"),
+    ):
+        with T.Kernel(launch_cores) as core:
+            for tile in T.Persistent([total_tiles], launch_cores, core):
+                m_tile = tile // n_blocks
+                n_start = tile % n_blocks * block_N
+                for segment, compute_tile in tile_bodies:
+                    if m_tile >= segment.tile_begin and m_tile < segment.tile_end:
+                        row = segment.row_start + (m_tile - segment.tile_begin) * block_M
+                        compute_tile(A, B, C, segment.group, row, n_start)
+
+    return main
