@@ -1,0 +1,129 @@
+{
+  "schema": "group3/performance@1",
+  "candidate_id": "group3-v003",
+  "source_commit": "9b742cd488b2721e0b4a505ceb792e29e802db88",
+  "result_commit": "d42ec9336522bc2bfe12fb92fc9de5119733148f",
+  "device": "Ascend950PR_9579",
+  "physical_cube_cores": 28,
+  "cube_fp16_peak_tflops": 378,
+  "peak_source": "005 whitepaper hardware evidence / HARDWARE_950PR_9579.md",
+  "timing": "NPU Event batch elapsed / inner_repeat; median of 30 samples; can contain host submission gaps",
+  "warmup": 5,
+  "repeat": 30,
+  "inner_repeat": 10,
+  "stages": 2,
+  "seed": 2026,
+  "frequency_correction": "not available; actual frequency not measured",
+  "speedup": null,
+  "comparison": "first successful five-case performance observation; no valid parent timing",
+  "rows": [
+    {
+      "case": "F01",
+      "group_sizes": [
+        64
+      ],
+      "total_m": 64,
+      "n": 8192,
+      "k": 8192,
+      "accuracy": "passed",
+      "useful_flops": 8589934592,
+      "median_us": 93.12945008277893,
+      "mean_us": 93.19035669167837,
+      "sample_min_us": 92.45970249176025,
+      "sample_max_us": 95.09810209274292,
+      "sample_count": 30,
+      "useful_tflops": 92.23650074562623,
+      "nominal_peak_mfu_percent": 24.401190673446095,
+      "max_abs_error": 0.25,
+      "generated_source_sha256": "be2544ae3c6c3b5ddd00b49f504cac00f608227aac0741c564d451017c3845d5"
+    },
+    {
+      "case": "F02",
+      "group_sizes": [
+        64,
+        128,
+        256
+      ],
+      "total_m": 448,
+      "n": 8192,
+      "k": 8192,
+      "accuracy": "passed",
+      "useful_flops": 60129542144,
+      "median_us": 609.4794511795043,
+      "mean_us": 609.4158188501993,
+      "sample_min_us": 608.0941200256348,
+      "sample_max_us": 610.5333805084229,
+      "sample_count": 30,
+      "useful_tflops": 98.65720989876425,
+      "nominal_peak_mfu_percent": 26.099790978509063,
+      "max_abs_error": 0.25,
+      "generated_source_sha256": "95f865d9c09e1d13bb1b7be9f58760084d873714a3a679f6454e429e4c496e91"
+    },
+    {
+      "case": "F03",
+      "group_sizes": [
+        63
+      ],
+      "total_m": 63,
+      "n": 8192,
+      "k": 8192,
+      "accuracy": "passed",
+      "useful_flops": 8455716864,
+      "median_us": 93.38070154190063,
+      "mean_us": 93.48205367724101,
+      "sample_min_us": 92.46399998664856,
+      "sample_max_us": 94.98760104179382,
+      "sample_count": 30,
+      "useful_tflops": 90.55101026635417,
+      "nominal_peak_mfu_percent": 23.955293721257718,
+      "max_abs_error": 0.25,
+      "generated_source_sha256": "84040efe5d3156cd08a4751ef291437f11336275d9ac18556e2cc923bba2a6bd"
+    },
+    {
+      "case": "F04",
+      "group_sizes": [
+        100,
+        200,
+        300,
+        400
+      ],
+      "total_m": 1000,
+      "n": 8192,
+      "k": 8192,
+      "accuracy": "passed",
+      "useful_flops": 134217728000,
+      "median_us": 1449.145221710205,
+      "mean_us": 1448.901081085205,
+      "sample_min_us": 1440.825366973877,
+      "sample_max_us": 1459.0422630310059,
+      "sample_count": 30,
+      "useful_tflops": 92.61854918971011,
+      "nominal_peak_mfu_percent": 24.5022616903995,
+      "max_abs_error": 0.25,
+      "generated_source_sha256": "59f55d726e79490d0e1ad6eadd32a17765a3b6a255c18991490da58562b16576"
+    },
+    {
+      "case": "F05",
+      "group_sizes": [
+        63,
+        77,
+        111,
+        280
+      ],
+      "total_m": 531,
+      "n": 8192,
+      "k": 8192,
+      "accuracy": "passed",
+      "useful_flops": 71269613568,
+      "median_us": 836.003303527832,
+      "mean_us": 835.6897672017415,
+      "sample_min_us": 831.766414642334,
+      "sample_max_us": 838.2170677185059,
+      "sample_count": 30,
+      "useful_tflops": 85.25039705854141,
+      "nominal_peak_mfu_percent": 22.553015094852224,
+      "max_abs_error": 0.25,
+      "generated_source_sha256": "0ebcd795a65418226160f95afb65dcea3dd4006122d03c429fb8d3c5420ab3a1"
+    }
+  ]
+}

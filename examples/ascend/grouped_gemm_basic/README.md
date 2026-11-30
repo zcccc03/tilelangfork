@@ -5,8 +5,12 @@
 It uses one persistent Cube kernel, explicit L0 operands for NN GEMM, FP32
 accumulation, and partial M regions. It does not use the DeepGEMM API.
 
-This is candidate **group3-v003**, prepared for manual device validation.
-It has not yet been compiled or run on an Ascend device.
+Candidate **group3-v003** has passed all five device accuracy cases on the
+28-core Ascend950PR_9579. Results at commit `d42ec933` also contain 30 timing
+samples per case. See [the implementation specification and performance
+table](IMPLEMENTATION_SPEC.md#r4-b机实测性能) and [machine-readable metrics](performance-v003.json).
+The tested compiler and runner are both `9b742cd4`; all four Python source
+hashes match the frozen v003 candidate.
 
 Compared with v002, all full/tail macro bodies share one per-core L1/L0
 workspace. This removes per-segment L0B allocations that exceeded 64 KiB
@@ -83,11 +87,11 @@ It also saves per-row mismatch counts for diagnosis; the existing
 
 For F04, inspect the generated M=36 tail: compact pitch must be 3 fractals
 and FIXP source stride 48 rows, consistently with the MAD. The 8/44/16-row
-tails similarly use 1/3/1 fractals. This is an inspection target, not a claim
-that v003 has passed device validation.
-First compare using the same B-machine compiler as v002 (reported revision
-`de7cb70e...`), and report its actual loaded path/revision. Changing the compiler
-and the candidate together prevents isolating the effect of this patch.
+tails similarly use 1/3/1 fractals. All five v003 device accuracy cases now
+pass; preserve these pitch relationships in future changes. The measured
+v003 compiler and runner are both `9b742cd4`. The v002 report used `de7cb70e`;
+future performance comparisons must control the actual toolchain as well
+as the input and timing protocol.
 
 Timing uses NPU events around batches of `inner-repeat` calls and saves every
 sample, median and mean. Compilation, reference calculations and allocations
@@ -100,4 +104,7 @@ log. Attach the CANN/driver versions and `npu-smi info` output as available.
 On a failure, return the traceback and saved JSON before modifying the source.
 The JSON identifies source hashes, actual package paths, versions, case subset,
 device and launch/timing options. CANN/driver exact versions are not inferred
-from environment path names. No measured result is claimed by this delivery.
+from environment path names. The recorded v003 values use NPU Event batch
+timing and the nominal 378 TFLOPS Cube peak, without frequency correction.
+There is no valid parent timing for a speedup claim. Earlier reports from
+an unpulled checkout are excluded from the v003 result.

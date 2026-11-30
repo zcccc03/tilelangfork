@@ -1,0 +1,89 @@
+# Ascend 950 基础 Group GEMM 规格 r4（v003，含实测性能）
+
+用户决定：采用上游 `examples/grouped_gemm/example_grouped_gemm_fwd.py::test_grouped_gemm()` 的五个case作为初版规格；仅编写，B机由用户运行，后续逐轮反馈、分析、记录。
+
+固定上游：20f39b93c48fd98b930fac68adfe2b2ccbebebe9。下表中的上游源码行号基于该版本。
+
+## 基础case表
+
+| case | G | 每组M | 总M | K | N | A shape | B shape | C shape | 来源 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| F01 | 1 | [64] | 64 | 8192 | 8192 | [64,8192] | [1,8192,8192] | [64,8192] | example_grouped_gemm_fwd.py:181 |
+| F02 | 3 | [64,128,256] | 448 | 8192 | 8192 | [448,8192] | [3,8192,8192] | [448,8192] | example_grouped_gemm_fwd.py:182 |
+| F03 | 1 | [63] | 63 | 8192 | 8192 | [63,8192] | [1,8192,8192] | [63,8192] | example_grouped_gemm_fwd.py:183 |
+| F04 | 4 | [100,200,300,400] | 1000 | 8192 | 8192 | [1000,8192] | [4,8192,8192] | [1000,8192] | example_grouped_gemm_fwd.py:184 |
+| F05 | 4 | [63,77,111,280] | 531 | 8192 | 8192 | [531,8192] | [4,8192,8192] | [531,8192] | example_grouped_gemm_fwd.py:185 |
+
+## 语义与实现边界
+
+| 项目 | 规格 |
+| --- | --- |
+| 目标 | Ascend 950，TileLang Ascend dialect |
+| 语义 | start_g=sum(M_i,i<g)；C[start_g:start_g+M_g]=A[start_g:start_g+M_g] @ B[g] |
+| dtype | 保留上游runner的FP16输入/权重/输出，FP32累加；本轮不扩展BF16/FP8/FP4 |
+| layout | A/C连续拼接，B连续[G,K,N]，trans_b=False；不要求调用方给每组M做256行padding |
+| 动静态 | sizes/G/N/K均编译专化；本轮不要求同一二进制覆盖不同分组 |
+| 当前tile | 64×128×128，与上游GPU的64×64×64分开；tile不是业务shape |
+| launch | 默认28个Cube核（可指定cores），不得超出探测核数；探针缺失时按用户报告28核限制。persistent遍历各组M tile与N tile；一次kernel调用 |
+| 搬运与计算 | GM→L1→显式L0A/L0B→FP32 L0C→FP16 GM；使用NN L0 GEMM，保持原始B布局 |
+| 流水 | K循环T.Pipelined，默认2 stages，可用--stages 1诊断；实际调度与分配待B机生成代码确认 |
+| 尾块 | 每组完整块与尾块拆成独立静态M分支，所有分支共用每核一套L1/L0工作区；显式统一L0A/FIXP compact pitch，K每轮清零L1物理M padding；N/K只支持整tile |
+| 编译后保护 | 首次kernel调用前检查当前FP16 L1→L0B目的地址范围不超过64KiB；未知表达式停止。仅检查此路径，不能替代设备正确性 |
+| 不包含 | backward、MoE routing/activation、运行时组长、量化、性能启发式、AICPU/host矩阵计算回退 |
+
+## 精度与测量协议 r1
+
+- 独立参考：NPU上逐组FP32 matmul，关闭HF32，输出转FP16；容差rtol=atol=1e-2，沿用上游阈值，参考累加明确使用FP32。
+- 输入按case固定seed，输出先填NaN哨兵；逐组检查所有元素、有限值与误差；错误保留case/group/坐标、seed及traceback。
+- 所选全部case精度通过后才能开始计时；默认运行全部五项。--case仅用于诊断，不代表完整覆盖。
+- --bench显式启用计时；默认warmup=5、repeat=30、inner-repeat=10，均可通过参数指定，报告保留实际计数。编译、输入分配、参考计算不计入kernel计时。
+- NPU Event记录每批inner-repeat次调用的总时长，再除以次数，保存原始样本与median/mean。事件区间可能包含host提交间隙；不得与msprof kernel duration混作同一指标。
+- 初次运行作为v001测量起点；正式优化收益需要同环境、同协议、同批父/子候选AB/BA配对与设备频率信息。仅跨轮数字变化标记为描述性比较。
+- 当前尚无性能目标与最快适用标杆。v003已获得首个完整五case性能记录，可报告事件计时口径的有效吞吐及标称峰值MFU；父版本无有效计时，不能报告相对加速比。
+
+## 交付及后续反馈
+
+源码：`D:/tilang/work/code/group3/examples/ascend/grouped_gemm_basic/`。每轮运行用新的结果目录，保留result.json、生成kernel源码及完整终端日志。用户带回B机结果后，新增独立run记录，更新EXPERIMENTS与STATE；旧候选快照、TASK、结果不覆盖。编译失败、设备执行失败、精度失败、测量无效、有效但退化分别记录。
+
+首轮B机观察见ENVIRONMENT.md：实际加载TileLang0b970c39，用户报告28核；旧v001请求32核且F04失败。v002默认28核，首先用同一B机工具链验证修复；CANN/驱动确切版本仍未知。代码对应本项目固定main，不把工作区HEAD当作实际import版本。
+
+## r2修复修订
+
+r1已冻结于runs/001-code-only/snapshots/及runs/003-v002-tail-fix/snapshots/。r2保持所有case、FP16输入输出、FP32参考与rtol/atol=1e-2、计时统计方式；新增静态分支、物理padding初始化、显式pitch及核数探针，不声称性能提升。
+
+| case | 尾块静态M（64行完整块省略） | 对应16行fractal pitch | 设备状态 |
+| --- | --- | --- | --- |
+| F01 | 无 | 完整块4 | v003精度通过 |
+| F02 | 无 | 完整块4 | v003精度通过 |
+| F03 | 63 | 4 | v003精度通过 |
+| F04 | 36、8、44、16 | 3、1、3、1 | v003精度通过 |
+| F05 | 63、13、47、24 | 4、1、3、2 | v003精度通过 |
+
+v002源码多了tile_plan.py，必须与其他两个Python文件一起部署。每次回传包含三份源码SHA256、静态分段、请求/探测/实际launch核数、实际加载包身份、生成代码及逐行误差诊断。逐行mask以FP32公式提供诊断，正式判定仍是原assert_close。
+
+## r3共享工作区修订
+
+v002结果见005：F01通过、F02执行异常，生成代码第三份L0B超出64KiB。v003取消分支内分配，在kernel内统一声明，静态M/pitch与五case、容差保持不变。新增check_l0b.py，现须四份Python文件共同部署；JSON增加L0B检查及execution状态，将设备异常和数值比较分开记录。
+
+A机现有0.1.15+cpu.git9630aad8离线lowering五case通过；每case实际IR仅一个L1动态池80KiB、L0A16KiB、L0B32KiB、L0C32KiB，静态pitch检查通过。B机上轮为0.1.16+gitde7cb70e，需重新编译核验，A机结果不替代设备验证。先F02，再完整五case；大L1/双槽优化仍为后续独立实验，未计性能或MFU。
+
+## r4 B机实测性能
+
+结果提交[d42ec933](https://github.com/zcccc03/tilelangfork/commit/d42ec9336522bc2bfe12fb92fc9de5119733148f)，候选源码9b742cd4。`v003-f02-check`、`v003-check`、`v003-bench`三次运行均completed；四Python文件SHA256与006冻结候选一致。五case编译、L0B边界、设备执行和完整精度均通过，全部逐行诊断不匹配计数为0，各case最大绝对误差0.25；正式判定仍采用原rtol=atol=0.01。
+
+| case | G | 每组 M | 总 M | K=N | 精度 | 中位耗时 μs | 均值 μs | 有效 TFLOPS | 标称峰值 MFU |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| F01 | 1 | 64 | 64 | 8192 | 通过 | 93.129 | 93.190 | 92.24 | 24.40% |
+| F02 | 3 | 64,128,256 | 448 | 8192 | 通过 | 609.479 | 609.416 | 98.66 | 26.10% |
+| F03 | 1 | 63 | 63 | 8192 | 通过 | 93.381 | 93.482 | 90.55 | 23.96% |
+| F04 | 4 | 100,200,300,400 | 1000 | 8192 | 通过 | 1449.145 | 1448.901 | 92.62 | 24.50% |
+| F05 | 4 | 63,77,111,280 | 531 | 8192 | 通过 | 836.003 | 835.690 | 85.25 | 22.55% |
+
+- 硬件：Ascend950PR_9579，探测/请求/实际launch均28 Cube核；FP16输入/输出、FP32累加，tile64×128×128、stages2、seed2026。
+- 实际runner与TileLang源码HEAD均9b742cd488b2721e0b4a505ceb792e29e802db88，包版本0.1.16+git9b742cd4；torch2.10.0+cpu、torch_npu2.10.0，HF32关闭。CANN/驱动确切版本仍未提供。
+- 计时：warmup5、repeat30、inner_repeat10；每个样本为NPU Event包围10次调用所得平均耗时，表中取30个样本中位数。编译、输入分配及参考计算排除；事件区间可能含host提交间隙，不等同msprof纯kernel duration。
+- 有效计算量`F=2*sum(M_g)*8192*8192`，不计padding；有效TFLOPS=`F/(中位耗时秒*1e12)`，MFU=`有效TFLOPS/378*100%`。378TFLOPS为28核PR的FP16 Cube标称峰值，来源见HARDWARE_950PR_9579.md；未采实际频率，MFU未作频率修正。
+- 本轮是首个完整正确且有有效计时的项目记录；v001/v002没有可比性能样本，不能计算修复加速比，也没有与最快适用标杆比较。未启用大L1/双L0槽优化。
+- 用户确认008的507015来自忘记拉取分支，不计为v003失败；旧日志原样保留。新结果不覆盖历史失败或006离线快照。
+
+原始性能来源：[v003-bench/result.json](https://github.com/zcccc03/tilelangfork/blob/d42ec9336522bc2bfe12fb92fc9de5119733148f/group3-results/v003-bench/result.json)。本地核验及可复算输出：`runs/009-v003-results/analyze.py`、`performance.json`、`FETCHED_ARTIFACTS.json`；14个原始文本的Git blob、源码/生成代码SHA256和30项计时样本均已核验。
