@@ -1,0 +1,105 @@
+[
+  {
+    "case": "F01",
+    "group_sizes": [
+      64
+    ],
+    "m_panels": 1,
+    "tasks": 32,
+    "rotation": 0,
+    "old_a_mib": 64.0,
+    "new_a_mib": 32.0,
+    "old_b_mib": 128.0,
+    "new_b_mib": 128.0,
+    "b_read_reduction_percent": 0.0,
+    "input_read_reduction_percent": 16.666666666666664,
+    "linear_max_input_units": 640,
+    "balanced_max_input_units": 640,
+    "linear_max_padded_rows": 128,
+    "balanced_max_padded_rows": 128
+  },
+  {
+    "case": "F02",
+    "group_sizes": [
+      64,
+      128,
+      256
+    ],
+    "m_panels": 3,
+    "tasks": 96,
+    "rotation": 26,
+    "old_a_mib": 448.0,
+    "new_a_mib": 224.0,
+    "old_b_mib": 512.0,
+    "new_b_mib": 384.0,
+    "b_read_reduction_percent": 25.0,
+    "input_read_reduction_percent": 36.66666666666667,
+    "linear_max_input_units": 1728,
+    "balanced_max_input_units": 1728,
+    "linear_max_padded_rows": 704,
+    "balanced_max_padded_rows": 704
+  },
+  {
+    "case": "F03",
+    "group_sizes": [
+      63
+    ],
+    "m_panels": 1,
+    "tasks": 32,
+    "rotation": 0,
+    "old_a_mib": 63.0,
+    "new_a_mib": 31.5,
+    "old_b_mib": 128.0,
+    "new_b_mib": 128.0,
+    "b_read_reduction_percent": 0.0,
+    "input_read_reduction_percent": 16.492146596858635,
+    "linear_max_input_units": 638,
+    "balanced_max_input_units": 638,
+    "linear_max_padded_rows": 128,
+    "balanced_max_padded_rows": 128
+  },
+  {
+    "case": "F04",
+    "group_sizes": [
+      100,
+      200,
+      300,
+      400
+    ],
+    "m_panels": 6,
+    "tasks": 192,
+    "rotation": 19,
+    "old_a_mib": 1000.0,
+    "new_a_mib": 500.0,
+    "old_b_mib": 1280.0,
+    "new_b_mib": 768.0,
+    "b_read_reduction_percent": 40.0,
+    "input_read_reduction_percent": 44.385964912280706,
+    "linear_max_input_units": 3372,
+    "balanced_max_input_units": 3048,
+    "linear_max_padded_rows": 1600,
+    "balanced_max_padded_rows": 1280
+  },
+  {
+    "case": "F05",
+    "group_sizes": [
+      63,
+      77,
+      111,
+      280
+    ],
+    "m_panels": 5,
+    "tasks": 160,
+    "rotation": 9,
+    "old_a_mib": 531.0,
+    "new_a_mib": 265.5,
+    "old_b_mib": 768.0,
+    "new_b_mib": 640.0,
+    "b_read_reduction_percent": 16.666666666666664,
+    "input_read_reduction_percent": 30.292532717474984,
+    "linear_max_input_units": 2555,
+    "balanced_max_input_units": 2309,
+    "linear_max_padded_rows": 1024,
+    "balanced_max_padded_rows": 784
+  }
+]

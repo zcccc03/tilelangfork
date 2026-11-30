@@ -20,10 +20,17 @@ def arguments(mode="device", plan=False):
     collection.add_profile_arguments(parser)
     args = parser.parse_args(["--profile", mode] + (["--profile-plan-only"] if plan else []))
     args.cores, args.stages, args.l0_slots, args.seed, args.device = 28, 2, 2, 2026, 0
+    args.task_order = "balanced"
     return args
 
 
 class CollectionChecks(unittest.TestCase):
+    def test_linear_schedule_is_forwarded_to_profile_worker(self):
+        args = arguments()
+        args.task_order = "linear"
+        command = collection.profile_command(args, "F04", Path("/out"), ROOT / "run.py")
+        self.assertEqual(command[command.index("--task-order") + 1], "linear")
+
     def test_device_command_keeps_all_requested_metrics_and_target(self):
         command = collection.profile_command(arguments(), "F02", Path("/out with spaces"), ROOT / "run.py")
         self.assertEqual(command[:2], ["msprof", "op"])
@@ -67,9 +74,10 @@ class CollectionChecks(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             receipt = json.loads((output / "collection.json").read_text())
             self.assertEqual(receipt["status"], "planned_not_run")
-            self.assertEqual(receipt["candidate_id"], "group3-v005-mfu")
+            self.assertEqual(receipt["candidate_id"], "group3-v006")
             self.assertEqual(
-                receipt["kernel_configuration"], {"block_m": 128, "block_n": 128, "l0_k": 128, "l1_k": 256, "task_order": "group-n-m"}
+                receipt["kernel_configuration"],
+                {"block_m": 128, "block_n": 128, "l0_k": 128, "l1_m": 256, "l1_n": 256, "l1_k": 128, "task_order": "balanced"},
             )
             self.assertEqual(len(receipt["cases"]), 1)
             self.assertFalse((output / "profiler-help.txt").exists())
@@ -102,7 +110,7 @@ class CollectionChecks(unittest.TestCase):
                 receipt = {
                     "status": "completed",
                     "source_sha256": hashes,
-                    "configuration_id": "group3-v005-bm128-l1k256-gnm-l0slots2-stages2-cores28",
+                    "configuration_id": "group3-v006-l1m256n256k128-l0m128n128k128-balanced-l0slots2-stages2-cores28",
                     "cases": [{"case": "F02", "accuracy": "passed"}],
                 }
                 (folder / "validation/result.json").write_text(json.dumps(receipt))
@@ -112,7 +120,7 @@ class CollectionChecks(unittest.TestCase):
             mock.patch.object(collection.shutil, "which", return_value="/test/msprof"),
             mock.patch.object(collection.subprocess, "run", side_effect=fake_run),
         ):
-            code = collection.collect_profiles(arguments(), ["F02"], output, ROOT / "run.py", "group3-v005")
+            code = collection.collect_profiles(arguments(), ["F02"], output, ROOT / "run.py", "group3-v006")
         return code, json.loads((output / "collection.json").read_text())
 
     def test_failed_tool_preserves_partial_raw_data_and_exit_code(self):
@@ -131,7 +139,7 @@ class CollectionChecks(unittest.TestCase):
 
     def test_existing_output_is_preserved(self):
         with tempfile.TemporaryDirectory() as temporary, self.assertRaises(FileExistsError):
-            collection.collect_profiles(arguments(plan=True), ["F01"], Path(temporary), ROOT / "run.py", "group3-v005")
+            collection.collect_profiles(arguments(plan=True), ["F01"], Path(temporary), ROOT / "run.py", "group3-v006")
 
 
 if __name__ == "__main__":

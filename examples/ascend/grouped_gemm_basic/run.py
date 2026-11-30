@@ -12,7 +12,7 @@ import sys
 import time
 import traceback
 
-from tile_plan import make_group_plans, make_tile_segments, resolve_core_count
+from tile_plan import make_group_plans, make_tile_segments, panel_schedule, resolve_core_count
 from check_l0b import check_l0b_bounds
 from collect_profile import add_profile_arguments, collect_profiles
 from benchmark_metrics import nominal_compute_peak, timing_metrics, timing_summary
@@ -24,10 +24,11 @@ CASES = {
     "F04": (100, 200, 300, 400),
     "F05": (63, 77, 111, 280),
 }
-CANDIDATE_ID = "group3-v005-mfu"
+CANDIDATE_ID = "group3-v006"
 K = N = 8192
 BLOCK_M = BLOCK_N = BLOCK_K = 128
-L1_K = 256
+L1_M = L1_N = 256
+L1_K = 128
 
 
 def digest(path):
@@ -58,7 +59,13 @@ def main():
     parser.add_argument("--device", type=int, default=0)
     parser.add_argument("--cores", type=int, default=28)
     parser.add_argument("--stages", type=int, choices=[1, 2], default=2)
-    parser.add_argument("--l0-slots", type=int, choices=[1, 2], default=2, help="2: v005; 1: same-source control")
+    parser.add_argument("--l0-slots", type=int, choices=[1, 2], default=2, help="2: v006; 1: same-source control")
+    parser.add_argument(
+        "--task-order",
+        choices=["balanced", "linear"],
+        default="balanced",
+        help="wave rotation from static input-work model; linear is a same-tile control",
+    )
     parser.add_argument("--seed", type=int, default=2026)
     parser.add_argument("--warmup", type=int, default=5)
     parser.add_argument("--repeat", type=int, default=30)
@@ -90,11 +97,19 @@ def main():
     report = {
         "schema": "group3/manual-device-result@1",
         "candidate_id": CANDIDATE_ID,
-        "configuration_id": f"{CANDIDATE_ID}-bm128-l1k256-gnm-l0slots{args.l0_slots}-stages{args.stages}-cores{args.cores}",
-        "parent_candidate_id": "group3-v005",
-        "kernel_candidate_id": "group3-v005",
+        "configuration_id": f"{CANDIDATE_ID}-l1m256n256k128-l0m128n128k128-{args.task_order}-l0slots{args.l0_slots}-stages{args.stages}-cores{args.cores}",
+        "parent_candidate_id": "group3-v005-mfu",
+        "kernel_candidate_id": "group3-v006",
         "reporting_revision": "mfu-output-r1",
-        "kernel_configuration": {"block_m": BLOCK_M, "block_n": BLOCK_N, "l0_k": BLOCK_K, "l1_k": L1_K, "task_order": "group-n-m"},
+        "kernel_configuration": {
+            "block_m": BLOCK_M,
+            "block_n": BLOCK_N,
+            "l0_k": BLOCK_K,
+            "l1_m": L1_M,
+            "l1_n": L1_N,
+            "l1_k": L1_K,
+            "task_order": args.task_order,
+        },
         "source_sha256": {
             p: digest(Path(__file__).with_name(p))
             for p in ("grouped_gemm.py", "run.py", "tile_plan.py", "check_l0b.py", "collect_profile.py", "benchmark_metrics.py")
@@ -174,9 +189,10 @@ def main():
                 "compilation": "running",
                 "execution": "not_run",
                 "accuracy": "not_run",
-                "launch_cube_cores": min(requested_cores, make_group_plans(CASES[name], BLOCK_M, N // BLOCK_N)[-1].task_end),
-                "static_segments": [segment._asdict() for segment in make_tile_segments(CASES[name], BLOCK_M)],
-                "group_plans": [plan._asdict() for plan in make_group_plans(CASES[name], BLOCK_M, N // BLOCK_N)],
+                "launch_cube_cores": min(requested_cores, make_group_plans(CASES[name], L1_M, N // L1_N)[-1].task_end),
+                "static_segments": [segment._asdict() for segment in make_tile_segments(CASES[name], L1_M)],
+                "group_plans": [plan._asdict() for plan in make_group_plans(CASES[name], L1_M, N // L1_N)],
+                "panel_schedule": panel_schedule(CASES[name], requested_cores, args.task_order, N // L1_N),
             }
             report["cases"].append(record)
             save_report(report_path, report)
@@ -190,7 +206,10 @@ def main():
                 num_cores=args.cores,
                 num_stages=args.stages,
                 l0_slots=args.l0_slots,
+                l1_M=L1_M,
+                l1_N=L1_N,
                 l1_K=L1_K,
+                task_order=args.task_order,
             )
             kernel = tilelang.compile(program, out_idx=None)
             record["compilation"] = "passed"

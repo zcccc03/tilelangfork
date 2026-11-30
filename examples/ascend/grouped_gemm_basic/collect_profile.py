@@ -70,6 +70,8 @@ def profile_command(args, case, folder, runner):
         str(args.seed),
         "--device",
         str(args.device),
+        "--task-order",
+        args.task_order,
     ]
 
 
@@ -110,8 +112,16 @@ def collect_profiles(args, cases, output, runner, candidate):
     report = {
         "schema": "group3/profile-collection@1",
         "candidate_id": candidate,
-        "configuration_id": f"{candidate}-bm128-l1k256-gnm-l0slots{args.l0_slots}-stages{args.stages}-cores{args.cores}",
-        "kernel_configuration": {"block_m": 128, "block_n": 128, "l0_k": 128, "l1_k": 256, "task_order": "group-n-m"},
+        "configuration_id": f"{candidate}-l1m256n256k128-l0m128n128k128-{args.task_order}-l0slots{args.l0_slots}-stages{args.stages}-cores{args.cores}",
+        "kernel_configuration": {
+            "block_m": 128,
+            "block_n": 128,
+            "l0_k": 128,
+            "l1_m": 256,
+            "l1_n": 256,
+            "l1_k": 128,
+            "task_order": args.task_order,
+        },
         "mode": args.profile,
         "source_sha256": source_hashes,
         "plan_only": args.profile_plan_only,

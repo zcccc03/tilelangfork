@@ -62,3 +62,61 @@ def make_group_plans(batch_sizes, block_m=128, n_blocks=64):
         plans.append(GroupPlan(group, m_start, m_tiles, m_start * n_blocks, (m_start + m_tiles) * n_blocks))
         m_start += m_tiles
     return tuple(plans)
+
+
+def rotate_task(task, total, cores, rotation):
+    """Cyclic bijection within each wave, including a shorter final wave."""
+    if not 0 <= task < total or cores <= 0 or not 0 <= rotation < cores:
+        raise ValueError("invalid task, core count or rotation")
+    wave, lane = divmod(task, cores)
+    start = wave * cores
+    width = min(cores, total - start)
+    return start + (lane + wave * rotation) % width
+
+
+def panel_schedule(batch_sizes, cores=28, order="balanced", n_blocks=32):
+    """Balance static logical A+B reads; no input tensor data is computed here.
+
+    Each M256/N256 task reads A[M,K] and B[K,256]. Their byte cost has
+    common factor 2*K, leaving valid_M+256 row-equivalent units. Padded
+    M16 rows provide a secondary compute-work model, not a time estimate.
+    """
+    sizes = tuple(batch_sizes)
+    plans = make_group_plans(sizes, 256, n_blocks)
+    if not isinstance(cores, int) or isinstance(cores, bool) or cores <= 0 or order not in ("balanced", "linear"):
+        raise ValueError("invalid schedule core count or order")
+    total = plans[-1].task_end
+    launch = min(cores, total)
+    weights = []
+    for size in sizes:
+        for _ in range(n_blocks):
+            weights.extend(min(256, size - begin) for begin in range(0, size, 256))
+
+    def model(rotation):
+        per_core = []
+        for core in range(launch):
+            tasks = [rotate_task(t, total, launch, rotation) for t in range(core, total, launch)]
+            valid = sum(weights[t] for t in tasks)
+            padded = sum(((weights[t] + 15) // 16) * 16 for t in tasks)
+            per_core.append(
+                {"core": core, "tasks": tasks, "valid_m_rows": valid, "padded_m_rows": padded, "input_row_units": valid + 256 * len(tasks)}
+            )
+        loads = [x["input_row_units"] for x in per_core]
+        # Minimize the modeled slowest reader, then dispersion, then Cube work.
+        objective = (max(loads), sum(x * x for x in loads), max(x["padded_m_rows"] for x in per_core), rotation)
+        return objective, per_core
+
+    baseline, linear = model(0)
+    rotation = min(range(launch), key=lambda r: model(r)[0]) if order == "balanced" else 0
+    score, selected = model(rotation)
+    return {
+        "order": order,
+        "rotation": rotation,
+        "total_tasks": total,
+        "launch_cores": launch,
+        "per_core": selected,
+        "linear_per_core": linear,
+        "modeled_max_input_row_units": score[0],
+        "linear_max_input_row_units": baseline[0],
+        "scope": "static GM-to-L1 logical input and M16 work model; not measured HBM bytes, latency or speedup",
+    }

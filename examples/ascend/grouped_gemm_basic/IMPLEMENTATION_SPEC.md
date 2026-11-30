@@ -1,4 +1,4 @@
-# Ascend 950 基础 Group GEMM 规格 r8（v005实测与MFU输出）
+# Ascend 950 基础 Group GEMM 规格 r9（v006面板候选，保留v005实测）
 
 用户决定：采用上游 `examples/grouped_gemm/example_grouped_gemm_fwd.py::test_grouped_gemm()` 的五个case作为初版规格；仅编写，B机由用户运行，后续逐轮反馈、分析、记录。
 
@@ -23,7 +23,7 @@
 | dtype | 保留上游runner的FP16输入/权重/输出，FP32累加；本轮不扩展BF16/FP8/FP4 |
 | layout | A/C连续拼接，B连续[G,K,N]，trans_b=False；不要求调用方给每组M做256行padding |
 | 动静态 | sizes/G/N/K均编译专化；本轮不要求同一二进制覆盖不同分组 |
-| 当前tile | v005 L0为128×128×128，L1 K256；父v004 L0为64×128×128。与上游GPU tile分开，tile不是业务shape |
+| 当前tile | v006 L1 M/N/K=256/256/128，L0=128/128/128；v005历史L1=128/128/256。tile不是业务shape |
 | launch | 默认28个Cube核（可指定cores），不得超出探测核数；探针缺失时按用户报告28核限制。persistent遍历各组M tile与N tile；一次kernel调用 |
 | 搬运与计算 | GM→L1→显式L0A/L0B→FP32 L0C→FP16 GM；使用NN L0 GEMM，保持原始B布局 |
 | 流水 | v005外层K256搬入32轮、内层两个K128 epoch，默认2 stages；L1在两次读取结束前保持，L0每子片推进counter；可用--stages 1诊断 |
@@ -162,3 +162,25 @@ A实际9630aad8离线生成五case：F01/F03 L1池192KiB，其余256KiB；L0A双
 全部五case精度通过；指标口径378 TFLOPS整芯片FP16 Cube、有效2ΣMKN、事件中位时间，与v004跨轮描述。F02/F04/F05采集分别判为memory-caused latency / memory bound / memory-caused latency，MTE2约99%。原始63项中F02 timeline.bin.0少4B，其余62匹配；CSV/visualize/trace可核验。完整证据与下一轮两M128共享B方案见V005_FEEDBACK_ANALYSIS.md。
 
 015仅修改runner/helper报告，候选group3-v005-mfu，kernel_candidate_id仍v005；已验证数学内核哈希不变。--bench每case计时后输出有效TFLOPS/MFU，并存入result.json。报告改动仅CPU验证，无新设备性能测量。读取前文013“待验证”时按当时历史状态理解，当前数学候选v005已获用户B机验证。
+
+## 016：v006 面板复用与逐轮任务置换（code-only）
+
+| Case | 每组 M | M256 面板数 | N256任务数 | 轮转步长 | B逻辑读下降 | A+B逻辑读下降 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| F01 | [64] | 1 | 32 | 0 | 0.00% | 16.67% |
+| F02 | [64, 128, 256] | 3 | 96 | 26 | 25.00% | 36.67% |
+| F03 | [63] | 1 | 32 | 0 | 0.00% | 16.49% |
+| F04 | [100, 200, 300, 400] | 6 | 192 | 19 | 40.00% | 44.39% |
+| F05 | [63, 77, 111, 280] | 5 | 160 | 9 | 16.67% | 30.29% |
+
+上表为相对v005的静态逻辑搬运模型，不是速度提升。L1=256×256×128、L0=128³；每个B N128子块服务两个M消费者；四C单版本跨K常驻，尾M静态pitch/逐K清零。F04新M面板[1,1,2,2]后使用轮内一一置换，最后不满轮按实际width取模；默认balanced，linear同源码控制。完整方案/命令/已知小case尾波风险见V006_IMPLEMENTATION.md。
+
+| Case | L1 KiB | L0A双槽 KiB | L0B双槽 KiB | L0C KiB | 最终event范围 |
+| --- | ---: | ---: | ---: | ---: | --- |
+| F01 | 192 | 64 | 64 | 128 | [0, 1] |
+| F02 | 256 | 64 | 64 | 256 | [0, 6] |
+| F03 | 192 | 64 | 64 | 128 | [0, 1] |
+| F04 | 256 | 64 | 64 | 256 | [0, 7] |
+| F05 | 256 | 64 | 64 | 256 | [0, 6] |
+
+24 CPU、Ruff9、五case lower/独立生成C检查及三个诊断控制通过。F02/F05有旧A编译器reverse-order loose警告，编号合法不是设备时序证明。无设备二进制/精度/性能/MFU或仿真测量，当前已验证数学候选仍v005。v006性能表待用户B回传，历史已测数值不覆盖。

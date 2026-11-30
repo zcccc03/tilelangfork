@@ -1,0 +1,337 @@
+{
+  "candidate_id": "group3-v006",
+  "parent_commit": "fb5df05d3d0436d93efdc9ce2bf4459e20e7a2ed",
+  "validation_scope": "A-machine code-only; no device codegen, NPU or simulator run",
+  "environment": {
+    "tilelang": "0.1.15+cpu.git9630aad8",
+    "tilelang_file": "/usr/local/python3.12.14/lib/python3.12/site-packages/tilelang/__init__.py"
+  },
+  "source_identity": {
+    "source_sha256": {
+      "grouped_gemm.py": "6dd959da630fc72cdb462a7915dc7ead2bf0a2122ce2b736df3cccab583723bd",
+      "run.py": "2cf8385ff87851fbac378e8203ba768d157d852a5beb9860239ba955c55d502f",
+      "tile_plan.py": "ea0a800ae92b8dc7cd8ec7d9a73adc1730c203c42d07e94510c10331c202432c",
+      "check_l0b.py": "e195faff7ec9402f08f0462fb6cd1d0a01819f08b678acea7650687aa92cca69",
+      "collect_profile.py": "9309a06627e6598857697de8006002e89db850cc1b69b9171225516a9d4c7801",
+      "benchmark_metrics.py": "5209700372ead229dfbd2bfd395348fdf07460211f7ccc3fcf6d192e07991b49"
+    },
+    "default_input_script_checks": [
+      {
+        "case": "F01",
+        "sha256": "829ccb29b3f815d5fa251d69a1e547d78042e33746c5606baaa3def0d8b3f827",
+        "matches_final_source": true
+      },
+      {
+        "case": "F02",
+        "sha256": "6614111522a81d4c66a733a2492443d9150b7ffb07625f88e06dc679b1c2fd41",
+        "matches_final_source": true
+      },
+      {
+        "case": "F03",
+        "sha256": "f36a24adad0f9567759cb3c0fa9e287d977272ec87dd554d6c09dc7bf39763c1",
+        "matches_final_source": true
+      },
+      {
+        "case": "F04",
+        "sha256": "2c6d7bf553cd3fb91b6a9301f28de8e0a6c99933798f909923214001f3e7c3d2",
+        "matches_final_source": true
+      },
+      {
+        "case": "F05",
+        "sha256": "0fed5d5660ac233e23309217f318b9cd790c8dc331fe07734a7bc7fbd53f96cd",
+        "matches_final_source": true
+      }
+    ]
+  },
+  "cpu_tests": 24,
+  "ruff_python_files": 9,
+  "generated_code_checks": {
+    "scope": "Independent symbolic address/dataflow replay of generated C, not a device model.\n\nChecks actual GM coordinates, compact pitches, accumulator ownership/K coverage,\npool bounds and output coverage. It does NOT simulate asynchronous PIPE timing.\n",
+    "cases": [
+      {
+        "case": "F01",
+        "allocation_bytes": {
+          "shared.l1.dyn": 196608,
+          "shared.l0c.dyn": 131072,
+          "shared.l0a": 65536,
+          "shared.l0b": 65536
+        },
+        "operations": {
+          "B_gm_loads": 2048,
+          "A_gm_loads": 2048,
+          "b_l0_loads": 4096,
+          "mad_calls": 4096,
+          "b_slot_releases": 4096,
+          "stores": 64
+        },
+        "flag_range": [
+          0,
+          1
+        ],
+        "rotation": 0,
+        "max_input_units": 640,
+        "linear_max_input_units": 640,
+        "symbolic_generated_addresses_and_k_coverage": "passed",
+        "b_release_after_all_m_consumers": "passed",
+        "async_race_deadlock_proof": false
+      },
+      {
+        "case": "F02",
+        "allocation_bytes": {
+          "shared.l1.dyn": 262144,
+          "shared.l0c.dyn": 262144,
+          "shared.l0a": 65536,
+          "shared.l0b": 65536
+        },
+        "operations": {
+          "B_gm_loads": 6144,
+          "A_gm_loads": 8192,
+          "b_l0_loads": 12288,
+          "mad_calls": 16384,
+          "b_slot_releases": 12288,
+          "stores": 256
+        },
+        "flag_range": [
+          0,
+          6
+        ],
+        "rotation": 26,
+        "max_input_units": 1728,
+        "linear_max_input_units": 1728,
+        "symbolic_generated_addresses_and_k_coverage": "passed",
+        "b_release_after_all_m_consumers": "passed",
+        "async_race_deadlock_proof": false
+      },
+      {
+        "case": "F03",
+        "allocation_bytes": {
+          "shared.l1.dyn": 196608,
+          "shared.l0c.dyn": 131072,
+          "shared.l0a": 65536,
+          "shared.l0b": 65536
+        },
+        "operations": {
+          "B_gm_loads": 2048,
+          "padding_fills": 2048,
+          "A_gm_loads": 2048,
+          "b_l0_loads": 4096,
+          "mad_calls": 4096,
+          "b_slot_releases": 4096,
+          "stores": 64
+        },
+        "flag_range": [
+          0,
+          1
+        ],
+        "rotation": 0,
+        "max_input_units": 638,
+        "linear_max_input_units": 638,
+        "symbolic_generated_addresses_and_k_coverage": "passed",
+        "b_release_after_all_m_consumers": "passed",
+        "async_race_deadlock_proof": false
+      },
+      {
+        "case": "F04",
+        "allocation_bytes": {
+          "shared.l1.dyn": 262144,
+          "shared.l0c.dyn": 262144,
+          "shared.l0a": 65536,
+          "shared.l0b": 65536
+        },
+        "operations": {
+          "B_gm_loads": 12288,
+          "padding_fills": 6144,
+          "A_gm_loads": 20480,
+          "b_l0_loads": 24576,
+          "mad_calls": 40960,
+          "b_slot_releases": 24576,
+          "stores": 640
+        },
+        "flag_range": [
+          0,
+          7
+        ],
+        "rotation": 19,
+        "max_input_units": 3048,
+        "linear_max_input_units": 3372,
+        "symbolic_generated_addresses_and_k_coverage": "passed",
+        "b_release_after_all_m_consumers": "passed",
+        "async_race_deadlock_proof": false
+      },
+      {
+        "case": "F05",
+        "allocation_bytes": {
+          "shared.l1.dyn": 262144,
+          "shared.l0c.dyn": 262144,
+          "shared.l0a": 65536,
+          "shared.l0b": 65536
+        },
+        "operations": {
+          "B_gm_loads": 10240,
+          "padding_fills": 8192,
+          "A_gm_loads": 12288,
+          "b_l0_loads": 20480,
+          "mad_calls": 24576,
+          "b_slot_releases": 20480,
+          "stores": 384
+        },
+        "flag_range": [
+          0,
+          6
+        ],
+        "rotation": 9,
+        "max_input_units": 2309,
+        "linear_max_input_units": 2555,
+        "symbolic_generated_addresses_and_k_coverage": "passed",
+        "b_release_after_all_m_consumers": "passed",
+        "async_race_deadlock_proof": false
+      }
+    ]
+  },
+  "mutation_rejections": [
+    {
+      "mutation": "early-b-release",
+      "rejected": true,
+      "reason": "('F04', 0, 'B released before all consumers', {'kind': 'B', 'group': 1, 'n': 3840, 'k': 0, 'used': 1, 'expected': 2, 'released': False})"
+    },
+    {
+      "mutation": "bad-b-column",
+      "rejected": true,
+      "reason": ""
+    },
+    {
+      "mutation": "wrong-first-k-clear",
+      "rejected": true,
+      "reason": "0"
+    },
+    {
+      "mutation": "missing-padding-fill",
+      "rejected": true,
+      "reason": "('F03', 'uninitialized M16 padding', {'kind': 'A', 'group': 0, 'row': 0, 'k': 0, 'm': 63, 'epoch': (0, 'kt', 0)}, 0)"
+    }
+  ],
+  "controls": [
+    {
+      "case": "F04-linear",
+      "kwargs": {
+        "task_order": "linear"
+      },
+      "status": "passed",
+      "source_sha256": "078a59387db5858bf25ed150b41a6546ab71316fa8938fb6eaca18b46b818fbd",
+      "l0b": {
+        "capacity_bytes": 65536,
+        "tile_bytes": 32768,
+        "regions": [
+          {
+            "line": 51,
+            "base": "b_l0",
+            "min_start_bytes": 0,
+            "max_end_bytes": 65536
+          },
+          {
+            "line": 115,
+            "base": "b_l0",
+            "min_start_bytes": 0,
+            "max_end_bytes": 65536
+          },
+          {
+            "line": 227,
+            "base": "b_l0",
+            "min_start_bytes": 0,
+            "max_end_bytes": 65536
+          },
+          {
+            "line": 344,
+            "base": "b_l0",
+            "min_start_bytes": 0,
+            "max_end_bytes": 65536
+          },
+          {
+            "line": 419,
+            "base": "b_l0",
+            "min_start_bytes": 0,
+            "max_end_bytes": 65536
+          },
+          {
+            "line": 536,
+            "base": "b_l0",
+            "min_start_bytes": 0,
+            "max_end_bytes": 65536
+          }
+        ]
+      }
+    },
+    {
+      "case": "F02-slot1",
+      "kwargs": {
+        "l0_slots": 1
+      },
+      "status": "passed",
+      "source_sha256": "cfd241cbcaaa33ed74b2502fe9cb0c468bcfdbedb939d2f2445e113106fc405d",
+      "l0b": {
+        "capacity_bytes": 65536,
+        "tile_bytes": 32768,
+        "regions": [
+          {
+            "line": 50,
+            "base": "b_l0",
+            "min_start_bytes": 0,
+            "max_end_bytes": 32768
+          },
+          {
+            "line": 99,
+            "base": "b_l0",
+            "min_start_bytes": 0,
+            "max_end_bytes": 32768
+          },
+          {
+            "line": 160,
+            "base": "b_l0",
+            "min_start_bytes": 0,
+            "max_end_bytes": 32768
+          }
+        ]
+      }
+    },
+    {
+      "case": "F02-stage1",
+      "kwargs": {
+        "num_stages": 1
+      },
+      "status": "passed",
+      "source_sha256": "d933694ba75ef516bf42e6068ef10a82da31a86888b6b47e61828ea908125615",
+      "l0b": {
+        "capacity_bytes": 65536,
+        "tile_bytes": 32768,
+        "regions": [
+          {
+            "line": 56,
+            "base": "b_l0",
+            "min_start_bytes": 0,
+            "max_end_bytes": 65536
+          },
+          {
+            "line": 111,
+            "base": "b_l0",
+            "min_start_bytes": 0,
+            "max_end_bytes": 65536
+          },
+          {
+            "line": 170,
+            "base": "b_l0",
+            "min_start_bytes": 0,
+            "max_end_bytes": 65536
+          }
+        ]
+      }
+    }
+  ],
+  "warnings": [
+    "A compiler F02/F05: MTE2->MTE1 and MTE1->MTE2 reverse ordering too loose to bound flag reuse. Final event IDs are within 0..7; this is not a runtime race/deadlock proof.",
+    "F01/F03 a_bottom is unused; compiler warns its requested two versions are not enabled, and removes its storage."
+  ],
+  "device_compile": "not_run",
+  "device_accuracy": "not_run",
+  "device_performance_mfu": "not_run",
+  "simulator": "not_run"
+}
