@@ -2,7 +2,7 @@
 
 当前候选 **group3-v004**，父版本v003已完成五case精度及性能验证。v004只做一轮优化：固定L0A/L0B双版本，让下一轮MTE1搬运有机会与当前Cube计算重叠。tile64×128×128、K=N=8192、28核、FP16输入/输出、FP32累加、packed布局和原容差不变。静态尾M、显式compact pitch、逐K padding初始化及共享工作区保留。
 
-v004尚未上板或仿真，不能继承v003精度通过或性能。`--l0-slots 2`为默认候选，`--l0-slots 1`为同源码控制配置，两者JSON有独立configuration_id；单槽控制不自动视为与历史v003二进制完全相同。
+v004已由用户完成五case上板精度与性能验证，结果固定183195e2、源码676d3c23；未运行仿真。新MFU、采集证据与下一轮访存方案见[V004_FEEDBACK_ANALYSIS.md](V004_FEEDBACK_ANALYSIS.md)和规格r6。`--l0-slots 2`为默认候选，`--l0-slots 1`为同源码控制配置，两者JSON有独立configuration_id；单槽控制不自动视为与历史v003二进制完全相同。
 
 必须共同部署五份运行源码：grouped_gemm.py、run.py、tile_plan.py、check_l0b.py、collect_profile.py。test_collect_profile.py是纯CPU回归。规格与v003实测数据见[IMPLEMENTATION_SPEC.md](IMPLEMENTATION_SPEC.md)，本轮分析/资源/未测项见[V004_ANALYSIS.md](V004_ANALYSIS.md)。
 
@@ -34,7 +34,7 @@ msprof op --aic-metrics=Default,PipeTimeline,Occupancy,Roofline,Memory --kernel-
 
 `--case all`会按顺序分别采五case，各自有独立tool/validation/cache。正常使用先跑完整精度，再采代表case；采集子进程只调用一次目标，不运行benchmark或Python预热循环。初始化与参考仍有辅助算子，依靠真实kernel名过滤；`main_kernel`来自当前生成源码。过滤可能是前缀匹配，实际命中/核覆盖须核查原始报告；launch-count是最大匹配数量，不表示PMU重放次数。
 
-在执行应用前保存并检查本机profiler --help，要求完整五指标和所需开关；不支持则保存错误并停止，不删去指标。A机现有工具帮助未列PipeTimeline/Occupancy，B机版本需实查。可用`--profiler-command msopprof`选择等价入口；不会自动改变指标。
+在执行应用前保存并检查本机profiler --help，要求完整五指标和所需开关；不支持则保存错误并停止，不删去指标。A机所查帮助未列PipeTimeline/Occupancy；本轮B机msopprof26.2.0已支持并回传完整五指标视图。每次仍检查实际运行端版本。可用`--profiler-command msopprof`选择等价入口；不会自动改变指标。
 
 ## 仿真采集开关
 
@@ -78,3 +78,6 @@ CPU回归：
 ```bash
 python3 -m unittest discover -s examples/ascend/grouped_gemm_basic -p test_collect_profile.py
 ```
+
+
+回传注意：Group3结果目录现已使用binary属性保护bin/aibin/o，并允许CSV及profiler.log。旧183195e2中F04某PMU文件少1字节，已按原SHA256唯一匹配恢复；八种CSV此前被ignore漏传，后续git add结果目录即可纳入。请仍保留collection.json原始哈希，不重写旧报告；流水目前只采6核，完整性边界见分析。

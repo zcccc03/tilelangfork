@@ -1,4 +1,4 @@
-# Ascend 950 基础 Group GEMM 规格 r5（v004待运行，保留v003实测）
+# Ascend 950 基础 Group GEMM 规格 r6（v004实测与访存分析）
 
 用户决定：采用上游 `examples/grouped_gemm/example_grouped_gemm_fwd.py::test_grouped_gemm()` 的五个case作为初版规格；仅编写，B机由用户运行，后续逐轮反馈、分析、记录。
 
@@ -91,7 +91,7 @@ A机现有0.1.15+cpu.git9630aad8离线lowering五case通过；每case实际IR仅
 
 ## r5 单轮优化与采集契约
 
-当前开发候选group3-v004，父候选v003；已验证实现与性能起点仍为v003。按010分析，本轮只固定L0A/L0B双版本，尝试解除下一K轮MTE1装载与当前Cube消费共用单槽的限制。tile、K/N、核数、静态尾M、显式pitch、padding清零、输入输出、参考及容差不变；不同时增加L1块或改变M/N分块。
+r5交付候选group3-v004，父候选v003；当时为离线状态，现已由r6完整上板验证。按010分析，本轮只固定L0A/L0B双版本，尝试解除下一K轮MTE1装载与当前Cube消费共用单槽的限制。tile、K/N、核数、静态尾M、显式pitch、padding清零、输入输出、参考及容差不变；不同时增加L1块或改变M/N分块。
 
 | 资源/状态 | v003已记录 | v004本轮离线观察 |
 | --- | --- | --- |
@@ -100,7 +100,7 @@ A机现有0.1.15+cpu.git9630aad8离线lowering五case通过；每case实际IR仅
 | 每核L0B | 32KiB、单槽 | 64KiB、双槽，恰达容量64KiB |
 | 每核L0C | 32KiB | 32KiB，容量256KiB |
 | 全五case尾pitch/容量 | 已核验，B精度通过 | A五case IR/C静态检查通过；slots1另检F02，L0B32KiB |
-| 设备编译、执行、精度、性能 | r4已记录 | 全部待用户运行，不继承v003结果 |
+| 设备编译、执行、精度、性能 | r4已记录 | r6回传五case全部通过并有完整计时 |
 
 v004 A离线编译器仍为9630aad8，B已验证父版编译器9b742cd4，两者不同。A对F04/F05部分跨轮同步环报告reverse ordering/malformed及flag高水位警告；最终生成C的事件编号已静态检查在[0,8)，双槽偏移及尾pitch一致，但这不证明无竞争/死锁或B编译器行为相同，须用户重新编译核验。本轮未生成设备二进制、执行NPU或仿真，不报告v004收益。
 
@@ -109,3 +109,22 @@ v004 A离线编译器仍为9630aad8，B已验证父版编译器9b742cd4，两者
 每次新RUN统一保存collection.json、工具帮助/版本、每case命令/日志、profiles/{device|simulator}/Fxx/tool原始数据及validation/结果/源码/cache；工具文件有SHA256清单。采集子进程单case单目标调用、不跑benchmark；profile与--bench互斥。成功生成文件仅标files_saved_pending_review，目标命中、全核覆盖、指标完整性及Insight仍需核查。模拟结果和正式NPU Event时延分开，不将多轮重放合成表当作单次同步观测。
 
 必须共同部署五份运行Python文件（新增collect_profile.py），JSON记录五源码hash及slots/stages/cores配置身份。先运行五case精度，再做同工具链slots1/2 AB/BA计时并采代表case。具体命令见README；本轮交付后停止，等用户运行反馈再分析，不自动继续下一轮。
+
+
+## r6 v004实测及访存分析
+
+最新结果183195e2，候选源码676d3c23，五case编译/边界/执行/精度全部通过，源码hash与011冻结一致。协议仍为FP16、FP32累加、28核、tile64×128×128、stages2、L0双槽、warmup5/repeat30/inner_repeat10。
+
+| Case | v004中位μs | 有效TFLOPS | 标称MFU | 相对v003时延下降（跨轮描述） |
+| --- | --- | --- | --- | --- |
+| F01 | 87.018 | 98.71 | 26.12% | 6.56% |
+| F02 | 586.383 | 102.54 | 27.13% | 3.79% |
+| F03 | 90.529 | 93.40 | 24.71% | 3.05% |
+| F04 | 1390.343 | 96.54 | 25.54% | 4.06% |
+| F05 | 819.338 | 86.98 | 23.01% | 1.99% |
+
+MFU用有效2*sum(M)*8192²和标称378TFLOPS，不计padding；事件批次均摊样本中位数，含可能的host提交间隙。跨轮下降仅描述，不是同批AB/BA的因果收益。
+
+F02/F04工具标签均latency bound:memory caused，28核MTE2活跃率中位99.83%/99.48%，Cube活跃率26.92%/26.00%，加权L2读命中43.49%/44.19%；MTE2模型屋顶利用率52.59%/54.86%。PipeTimeline只覆盖6核，PMU覆盖28核。采集Task Duration602.109/1418.946μs与正式事件耗时分开；F04工具执行量含padding，不直接当有效MFU。
+
+当前已验证实现为v004。建议下一轮先单独试BM128减少B重复进入L1，F02/F04模型B字节分别下降42.86%/44.44%，不等于实测HBM流量或加速；再独立比较L2友好的任务顺序、L1 K256粒度及更宽N面板布局。当前内核没有实施这些方案。完整证据、资源预算、原始文件缺失与二进制恢复见V004_FEEDBACK_ANALYSIS.md及012记录。

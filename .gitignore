@@ -130,3 +130,8 @@ maint/host_checks/logs/*
 
 # uv Lockfile
 uv.lock
+
+# Keep Group3 profiling tables and its bounded per-case collection log.
+!group3-results/**/*.csv
+!group3-results/**/profiler.log
+!group3-results/**/dump/aicore_binary.o

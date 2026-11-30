@@ -1,0 +1,1187 @@
+{
+  "schema": "group3/performance-analysis@1",
+  "candidate_id": "group3-v004",
+  "source_commit": "676d3c23cc0f7a570cac1c17c6d66ec58f16f4aa",
+  "result_commit": "183195e2005891944d132cfceedb142bc298473b",
+  "nominal_cube_peak_tflops": 378,
+  "benchmark_timing": "NPU Event batches /10; median of30 samples; warmup5",
+  "comparison": "cross-round descriptive only, not same-batch AB/BA; core compiler src/tilelang unchanged by git diff",
+  "rows": [
+    {
+      "case": "F01",
+      "group_sizes": [
+        64
+      ],
+      "total_m": 64,
+      "k": 8192,
+      "n": 8192,
+      "median_us": 87.01770007610321,
+      "mean_us": 87.02867011229198,
+      "useful_flops": 8589934592,
+      "useful_tflops": 98.71479692622864,
+      "nominal_mfu_percent": 26.11502564185943,
+      "v003_median_us": 93.12945008277893,
+      "descriptive_latency_reduction_percent": 6.562639424202798,
+      "max_abs_error": 0.25,
+      "generated_source_sha256": "c4b0afe72b71b7fc3af73fbf957132f3c37f80b89e688c367169b9632bf64c48"
+    },
+    {
+      "case": "F02",
+      "group_sizes": [
+        64,
+        128,
+        256
+      ],
+      "total_m": 448,
+      "k": 8192,
+      "n": 8192,
+      "median_us": 586.3828420639038,
+      "mean_us": 586.4444653193156,
+      "useful_flops": 60129542144,
+      "useful_tflops": 102.54314729326119,
+      "nominal_mfu_percent": 27.12781674424899,
+      "v003_median_us": 609.4794511795043,
+      "descriptive_latency_reduction_percent": 3.7895632200400486,
+      "max_abs_error": 0.25,
+      "generated_source_sha256": "55661536098a9f8a579cbecd2538ad31c7167deb011ece628940c93e5b46a328"
+    },
+    {
+      "case": "F03",
+      "group_sizes": [
+        63
+      ],
+      "total_m": 63,
+      "k": 8192,
+      "n": 8192,
+      "median_us": 90.52900075912476,
+      "mean_us": 90.48902372519176,
+      "useful_flops": 8455716864,
+      "useful_tflops": 93.40340435766619,
+      "nominal_mfu_percent": 24.709895332715924,
+      "v003_median_us": 93.38070154190063,
+      "descriptive_latency_reduction_percent": 3.0538438196422213,
+      "max_abs_error": 0.25,
+      "generated_source_sha256": "4dc21f00f3570dd2c18dae2857044bd502cf8593d7643050a9ee1e0c9bd9bdf1"
+    },
+    {
+      "case": "F04",
+      "group_sizes": [
+        100,
+        200,
+        300,
+        400
+      ],
+      "total_m": 1000,
+      "k": 8192,
+      "n": 8192,
+      "median_us": 1390.342903137207,
+      "mean_us": 1388.8607247670493,
+      "useful_flops": 134217728000,
+      "useful_tflops": 96.53570187408266,
+      "nominal_mfu_percent": 25.53854546933404,
+      "v003_median_us": 1449.145221710205,
+      "descriptive_latency_reduction_percent": 4.057724353091585,
+      "max_abs_error": 0.25,
+      "generated_source_sha256": "70dd3f0fd77932cb0266d45f89834e2598a9eccb3bd6589668537b0df863e221"
+    },
+    {
+      "case": "F05",
+      "group_sizes": [
+        63,
+        77,
+        111,
+        280
+      ],
+      "total_m": 531,
+      "k": 8192,
+      "n": 8192,
+      "median_us": 819.3383693695068,
+      "mean_us": 818.527504603068,
+      "useful_flops": 71269613568,
+      "useful_tflops": 86.9843476546119,
+      "nominal_mfu_percent": 23.01173218375976,
+      "v003_median_us": 836.003303527832,
+      "descriptive_latency_reduction_percent": 1.9934052997160667,
+      "max_abs_error": 0.25,
+      "generated_source_sha256": "5526e699346844ef79d7923e073ba9cb75e519e8d8084d4f94d666ee627a5f97"
+    }
+  ],
+  "profiles": [
+    {
+      "case": "F02",
+      "collection": "v004-profile-device",
+      "tool_commit": "922e6372df0590231e75fa6ee9104543d4204da7",
+      "task_duration_us": 602.1090087890625,
+      "current_frequency_mhz": "1650",
+      "rated_frequency_mhz": "1650",
+      "task_useful_tflops": 99.86487706757639,
+      "task_useful_nominal_mfu_percent": 26.419279647506983,
+      "raw_files_hash_verified": 12,
+      "recovered_raw_files": [],
+      "missing_manifest_files": [
+        "OPPROF_20261130170432_ESYJTEMVDXDRTFUW/ArithmeticUtilization.csv",
+        "OPPROF_20261130170432_ESYJTEMVDXDRTFUW/L2Cache.csv",
+        "OPPROF_20261130170432_ESYJTEMVDXDRTFUW/Memory.csv",
+        "OPPROF_20261130170432_ESYJTEMVDXDRTFUW/MemoryL0.csv",
+        "OPPROF_20261130170432_ESYJTEMVDXDRTFUW/MemoryUB.csv",
+        "OPPROF_20261130170432_ESYJTEMVDXDRTFUW/OpBasicInfo.csv",
+        "OPPROF_20261130170432_ESYJTEMVDXDRTFUW/PipeUtilization.csv",
+        "OPPROF_20261130170432_ESYJTEMVDXDRTFUW/ResourceConflictRatio.csv",
+        "OPPROF_20261130170432_ESYJTEMVDXDRTFUW/dump/aicore_binary.o"
+      ],
+      "pmu_cores": 28,
+      "cube_active_percent_range": [
+        26.44951057434082,
+        26.922608375549316,
+        27.774581909179688
+      ],
+      "pipe_active_percent_ranges": {
+        "MTE1": [
+          27.342533,
+          27.934064,
+          29.027304
+        ],
+        "MTE2": [
+          99.764671,
+          99.829807,
+          99.841812
+        ],
+        "MTE3": [
+          0.000202,
+          0.0002055,
+          0.000212
+        ],
+        "FIXP": [
+          0.836177,
+          0.8600639999999999,
+          0.879072
+        ],
+        "Scalar": [
+          2.370778,
+          2.4091129999999996,
+          2.457787
+        ]
+      },
+      "l2_read_hit_percent_weighted": 43.49357357016977,
+      "l2_read_hit_core_range_percent": [
+        31.812599,
+        51.827805
+      ],
+      "memory_advice": "latency bound:memory caused",
+      "mte2_roof_ratio_percent": 52.5889,
+      "roofline": [
+        {
+          "bw": 21.513551712036133,
+          "bw_name": "L1 Read + Write",
+          "computility": 378.47039794921875,
+          "computility_name": "Half Precision",
+          "point": [
+            21.33333396911621,
+            99.86488342285156
+          ],
+          "ratio": "0.263864",
+          "category": "Memory Unit(Cube)"
+        },
+        {
+          "bw": 21.513551712036133,
+          "bw_name": "Read from L0C",
+          "computility": 378.47039794921875,
+          "computility_name": "Half Precision",
+          "point": [
+            8192.0,
+            99.86488342285156
+          ],
+          "ratio": "0.263864",
+          "category": "Memory Unit(Cube)"
+        },
+        {
+          "bw": 10.756775856018066,
+          "bw_name": "Read from L1",
+          "computility": 378.47039794921875,
+          "computility_name": "Half Precision",
+          "point": [
+            42.66666793823242,
+            99.86488342285156
+          ],
+          "ratio": "0.263864",
+          "category": "Memory Unit(Cube)"
+        },
+        {
+          "bw": 10.329375267028809,
+          "bw_name": "Write to L0A",
+          "computility": 378.47039794921875,
+          "computility_name": "Half Precision",
+          "point": [
+            128.0,
+            99.86488342285156
+          ],
+          "ratio": "0.263864",
+          "category": "Memory Unit(Cube)"
+        },
+        {
+          "bw": 10.3296480178833,
+          "bw_name": "Write to L0B",
+          "computility": 378.47039794921875,
+          "computility_name": "Half Precision",
+          "point": [
+            64.0,
+            99.86488342285156
+          ],
+          "ratio": "0.263864",
+          "category": "Memory Unit(Cube)"
+        },
+        {
+          "bw": 10.756775856018066,
+          "bw_name": "Write to L1",
+          "computility": 378.47039794921875,
+          "computility_name": "Half Precision",
+          "point": [
+            42.66666793823242,
+            99.86488342285156
+          ],
+          "ratio": "0.263864",
+          "category": "Memory Unit(Cube)"
+        },
+        {
+          "bw": 10.33046817779541,
+          "bw_name": "FIXP",
+          "computility": 378.47039794921875,
+          "computility_name": "Half Precision",
+          "point": [
+            8192.0,
+            99.86488342285156
+          ],
+          "ratio": "0.263864",
+          "category": "Pipeline(Cube)"
+        },
+        {
+          "bw": 10.3296480178833,
+          "bw_name": "MTE1",
+          "computility": 378.47039794921875,
+          "computility_name": "Half Precision",
+          "point": [
+            42.66666793823242,
+            99.86488342285156
+          ],
+          "ratio": "0.263864",
+          "category": "Pipeline(Cube)"
+        },
+        {
+          "bw": 4.450742244720459,
+          "bw_name": "MTE2",
+          "computility": 378.47039794921875,
+          "computility_name": "Half Precision",
+          "point": [
+            42.66645050048828,
+            99.86488342285156
+          ],
+          "ratio": "0.525889",
+          "category": "Pipeline(Cube)"
+        },
+        {
+          "bw": 10.329375267028809,
+          "bw_name": "GM/L1 to L0A",
+          "computility": 378.47039794921875,
+          "computility_name": "Half Precision",
+          "point": [
+            128.0,
+            99.86488342285156
+          ],
+          "ratio": "0.263864",
+          "category": "Memory Transfer(Cube)"
+        },
+        {
+          "bw": 10.3296480178833,
+          "bw_name": "GM/L1 to L0B",
+          "computility": 378.47039794921875,
+          "computility_name": "Half Precision",
+          "point": [
+            64.0,
+            99.86488342285156
+          ],
+          "ratio": "0.263864",
+          "category": "Memory Transfer(Cube)"
+        },
+        {
+          "bw": 3.560429811477661,
+          "bw_name": "L0C to GM",
+          "computility": 378.47039794921875,
+          "computility_name": "Half Precision",
+          "point": [
+            8192.0,
+            99.86488342285156
+          ],
+          "ratio": "0.263864",
+          "category": "Memory Transfer(Cube)"
+        },
+        {
+          "bw": 1.600000023841858,
+          "bw_name": "GM Read + Write",
+          "computility": 378.47039794921875,
+          "computility_name": "Cube Half Precision",
+          "point": [
+            48.97284698486328,
+            99.86488342285156
+          ],
+          "ratio": "NA",
+          "category": "GM/L2"
+        },
+        {
+          "bw": 8.800000190734863,
+          "bw_name": "L2 Read + Write",
+          "computility": 378.47039794921875,
+          "computility_name": "Cube Half Precision",
+          "point": [
+            32.616302490234375,
+            99.86488342285156
+          ],
+          "ratio": "0.347933",
+          "category": "GM/L2"
+        }
+      ],
+      "timeline_core_set": [
+        "core0.cubecore",
+        "core1.cubecore",
+        "core2.cubecore",
+        "core3.cubecore",
+        "core4.cubecore",
+        "core5.cubecore"
+      ],
+      "timeline": [
+        {
+          "core": "core0.cubecore",
+          "pipe": "SCALAR",
+          "events": 1023,
+          "union_us": 35.51030156388879,
+          "first_us": 1.6872726678848267,
+          "last_us": 685.5927310474217
+        },
+        {
+          "core": "core0.cubecore",
+          "pipe": "MTE1",
+          "events": 1024,
+          "union_us": 157.6406024992466,
+          "first_us": 4.306666851043701,
+          "last_us": 686.7818361520767
+        },
+        {
+          "core": "core0.cubecore",
+          "pipe": "CUBE",
+          "events": 962,
+          "union_us": 240.87272569537163,
+          "first_us": 4.443636417388916,
+          "last_us": 687.0303089469671
+        },
+        {
+          "core": "core0.cubecore",
+          "pipe": "FIXP",
+          "events": 16,
+          "union_us": 5.725454568862915,
+          "first_us": 86.9860610961914,
+          "last_us": 687.3230250477791
+        },
+        {
+          "core": "core0.cubecore",
+          "pipe": "MTE2",
+          "events": 1,
+          "union_us": 684.5521240234375,
+          "first_us": 2.092121124267578,
+          "last_us": 686.6442451477051
+        },
+        {
+          "core": "core1.cubecore",
+          "pipe": "SCALAR",
+          "events": 1023,
+          "union_us": 35.85939246788621,
+          "first_us": 1.5309090614318848,
+          "last_us": 689.2824283130467
+        },
+        {
+          "core": "core1.cubecore",
+          "pipe": "MTE1",
+          "events": 1024,
+          "union_us": 158.80363295972347,
+          "first_us": 5.035757541656494,
+          "last_us": 690.6769777536392
+        },
+        {
+          "core": "core1.cubecore",
+          "pipe": "CUBE",
+          "events": 956,
+          "union_us": 240.0775742828846,
+          "first_us": 5.1745452880859375,
+          "last_us": 690.9187977164984
+        },
+        {
+          "core": "core1.cubecore",
+          "pipe": "FIXP",
+          "events": 16,
+          "union_us": 5.342424303293228,
+          "first_us": 87.01879119873047,
+          "last_us": 691.1981804966927
+        },
+        {
+          "core": "core1.cubecore",
+          "pipe": "MTE2",
+          "events": 1,
+          "union_us": 688.2545166015625,
+          "first_us": 2.28484845161438,
+          "last_us": 690.5393650531769
+        },
+        {
+          "core": "core2.cubecore",
+          "pipe": "SCALAR",
+          "events": 1023,
+          "union_us": 35.727271262556314,
+          "first_us": 1.5927273035049438,
+          "last_us": 697.6151309497654
+        },
+        {
+          "core": "core2.cubecore",
+          "pipe": "MTE1",
+          "events": 1024,
+          "union_us": 163.78120893239975,
+          "first_us": 4.616363525390625,
+          "last_us": 698.6648317575455
+        },
+        {
+          "core": "core2.cubecore",
+          "pipe": "CUBE",
+          "events": 965,
+          "union_us": 240.55272576212883,
+          "first_us": 4.760000228881836,
+          "last_us": 698.9109241813421
+        },
+        {
+          "core": "core2.cubecore",
+          "pipe": "FIXP",
+          "events": 16,
+          "union_us": 7.275151580572128,
+          "first_us": 87.0145492553711,
+          "last_us": 699.187276661396
+        },
+        {
+          "core": "core2.cubecore",
+          "pipe": "MTE2",
+          "events": 1,
+          "union_us": 696.31396484375,
+          "first_us": 2.2133333683013916,
+          "last_us": 698.5272982120514
+        },
+        {
+          "core": "core3.cubecore",
+          "pipe": "SCALAR",
+          "events": 1023,
+          "union_us": 36.10848343744874,
+          "first_us": 1.1836363077163696,
+          "last_us": 698.363055754453
+        },
+        {
+          "core": "core3.cubecore",
+          "pipe": "MTE1",
+          "events": 1024,
+          "union_us": 159.0969662964344,
+          "first_us": 4.238787651062012,
+          "last_us": 699.5169435739517
+        },
+        {
+          "core": "core3.cubecore",
+          "pipe": "CUBE",
+          "events": 971,
+          "union_us": 240.79272565245628,
+          "first_us": 4.374545574188232,
+          "last_us": 699.7624256461859
+        },
+        {
+          "core": "core3.cubecore",
+          "pipe": "FIXP",
+          "events": 16,
+          "union_us": 6.221212029457092,
+          "first_us": 87.61333465576172,
+          "last_us": 700.0454447865486
+        },
+        {
+          "core": "core3.cubecore",
+          "pipe": "MTE2",
+          "events": 1,
+          "union_us": 697.1939697265625,
+          "first_us": 2.1854546070098877,
+          "last_us": 699.3794243335724
+        },
+        {
+          "core": "core4.cubecore",
+          "pipe": "SCALAR",
+          "events": 1023,
+          "union_us": 35.670907620340586,
+          "first_us": 1.3036363124847412,
+          "last_us": 709.4502749927342
+        },
+        {
+          "core": "core4.cubecore",
+          "pipe": "MTE1",
+          "events": 1024,
+          "union_us": 168.2230269163847,
+          "first_us": 4.440606117248535,
+          "last_us": 710.5666872262955
+        },
+        {
+          "core": "core4.cubecore",
+          "pipe": "CUBE",
+          "events": 958,
+          "union_us": 239.87030160427094,
+          "first_us": 4.583636283874512,
+          "last_us": 710.8114979118109
+        },
+        {
+          "core": "core4.cubecore",
+          "pipe": "FIXP",
+          "events": 16,
+          "union_us": 5.8739393055438995,
+          "first_us": 87.2903060913086,
+          "last_us": 711.0908806920052
+        },
+        {
+          "core": "core4.cubecore",
+          "pipe": "MTE2",
+          "events": 1,
+          "union_us": 708.5612182617188,
+          "first_us": 1.867878794670105,
+          "last_us": 710.4290970563889
+        },
+        {
+          "core": "core5.cubecore",
+          "pipe": "SCALAR",
+          "events": 1023,
+          "union_us": 35.741816718131304,
+          "first_us": 1.3357576131820679,
+          "last_us": 709.7611880786717
+        },
+        {
+          "core": "core5.cubecore",
+          "pipe": "MTE1",
+          "events": 1024,
+          "union_us": 165.95999683439732,
+          "first_us": 4.268485069274902,
+          "last_us": 710.8176027536392
+        },
+        {
+          "core": "core5.cubecore",
+          "pipe": "CUBE",
+          "events": 983,
+          "union_us": 241.33636197447777,
+          "first_us": 4.412727355957031,
+          "last_us": 711.0199736654758
+        },
+        {
+          "core": "core5.cubecore",
+          "pipe": "FIXP",
+          "events": 16,
+          "union_us": 6.2981818318367,
+          "first_us": 87.36181640625,
+          "last_us": 711.3775585889816
+        },
+        {
+          "core": "core5.cubecore",
+          "pipe": "MTE2",
+          "events": 1,
+          "union_us": 708.7242431640625,
+          "first_us": 1.9557576179504395,
+          "last_us": 710.6800007820129
+        }
+      ],
+      "timeline_time_unit": "us: exact tool source cycles / MHz; displayTimeUnit ns is display preference",
+      "scope_notes": [
+        "PMU view covers 28 cores; PipeTimeline only covers cores0-5",
+        "PMU groups and timeline are replay/instrumentation passes, not one simultaneous execution",
+        "Roofline throughput is executed FLOPs, not always useful work; F04 includes M padding",
+        "GM roof ratio NA prevents claiming main-memory saturation; no task/active bandwidth mixing"
+      ]
+    },
+    {
+      "case": "F04",
+      "collection": "v004f04-profile-device",
+      "tool_commit": "922e6372df0590231e75fa6ee9104543d4204da7",
+      "task_duration_us": 1418.946044921875,
+      "current_frequency_mhz": "1650",
+      "rated_frequency_mhz": "1650",
+      "task_useful_tflops": 94.58973333083276,
+      "task_useful_nominal_mfu_percent": 25.02373897641078,
+      "raw_files_hash_verified": 12,
+      "recovered_raw_files": [
+        "OPPROF_20261130170858_ECMLBBPTRDGPIYOQ/dump/DeviceProf2.bin"
+      ],
+      "missing_manifest_files": [
+        "OPPROF_20261130170858_ECMLBBPTRDGPIYOQ/ArithmeticUtilization.csv",
+        "OPPROF_20261130170858_ECMLBBPTRDGPIYOQ/L2Cache.csv",
+        "OPPROF_20261130170858_ECMLBBPTRDGPIYOQ/Memory.csv",
+        "OPPROF_20261130170858_ECMLBBPTRDGPIYOQ/MemoryL0.csv",
+        "OPPROF_20261130170858_ECMLBBPTRDGPIYOQ/MemoryUB.csv",
+        "OPPROF_20261130170858_ECMLBBPTRDGPIYOQ/OpBasicInfo.csv",
+        "OPPROF_20261130170858_ECMLBBPTRDGPIYOQ/PipeUtilization.csv",
+        "OPPROF_20261130170858_ECMLBBPTRDGPIYOQ/ResourceConflictRatio.csv",
+        "OPPROF_20261130170858_ECMLBBPTRDGPIYOQ/dump/aicore_binary.o"
+      ],
+      "pmu_cores": 28,
+      "cube_active_percent_range": [
+        25.512832641601562,
+        25.999876976013184,
+        26.534801483154297
+      ],
+      "pipe_active_percent_ranges": {
+        "MTE1": [
+          28.521336,
+          29.6037035,
+          30.791143
+        ],
+        "MTE2": [
+          99.454575,
+          99.4847715,
+          99.50705
+        ],
+        "MTE3": [
+          8.6e-05,
+          8.7e-05,
+          8.8e-05
+        ],
+        "FIXP": [
+          0.892719,
+          0.918911,
+          0.933529
+        ],
+        "Scalar": [
+          2.807547,
+          2.8223075,
+          2.874698
+        ]
+      },
+      "l2_read_hit_percent_weighted": 44.19286013541123,
+      "l2_read_hit_core_range_percent": [
+        34.427917,
+        53.309093
+      ],
+      "memory_advice": "latency bound:memory caused",
+      "mte2_roof_ratio_percent": 54.85830000000001,
+      "roofline": [
+        {
+          "bw": 21.513551712036133,
+          "bw_name": "L1 Read + Write",
+          "computility": 378.47039794921875,
+          "computility_name": "Half Precision",
+          "point": [
+            19.645084381103516,
+            96.85989379882812
+          ],
+          "ratio": "0.255925",
+          "category": "Memory Unit(Cube)"
+        },
+        {
+          "bw": 21.513551712036133,
+          "bw_name": "Read from L0C",
+          "computility": 378.47039794921875,
+          "computility_name": "Half Precision",
+          "point": [
+            8388.6083984375,
+            96.85989379882812
+          ],
+          "ratio": "0.255925",
+          "category": "Memory Unit(Cube)"
+        },
+        {
+          "bw": 10.756775856018066,
+          "bw_name": "Read from L1",
+          "computility": 378.47039794921875,
+          "computility_name": "Half Precision",
+          "point": [
+            39.38461685180664,
+            96.85989379882812
+          ],
+          "ratio": "0.255925",
+          "category": "Memory Unit(Cube)"
+        },
+        {
+          "bw": 10.329375267028809,
+          "bw_name": "Write to L0A",
+          "computility": 378.47039794921875,
+          "computility_name": "Half Precision",
+          "point": [
+            128.0,
+            96.85989379882812
+          ],
+          "ratio": "0.255925",
+          "category": "Memory Unit(Cube)"
+        },
+        {
+          "bw": 10.3296480178833,
+          "bw_name": "Write to L0B",
+          "computility": 378.47039794921875,
+          "computility_name": "Half Precision",
+          "point": [
+            56.88888931274414,
+            96.85989379882812
+          ],
+          "ratio": "0.255925",
+          "category": "Memory Unit(Cube)"
+        },
+        {
+          "bw": 10.756775856018066,
+          "bw_name": "Write to L1",
+          "computility": 378.47039794921875,
+          "computility_name": "Half Precision",
+          "point": [
+            39.196170806884766,
+            96.85989379882812
+          ],
+          "ratio": "0.255925",
+          "category": "Memory Unit(Cube)"
+        },
+        {
+          "bw": 10.33046817779541,
+          "bw_name": "FIXP",
+          "computility": 378.47039794921875,
+          "computility_name": "Half Precision",
+          "point": [
+            8388.6083984375,
+            96.85989379882812
+          ],
+          "ratio": "0.255925",
+          "category": "Pipeline(Cube)"
+        },
+        {
+          "bw": 10.3296480178833,
+          "bw_name": "MTE1",
+          "computility": 378.47039794921875,
+          "computility_name": "Half Precision",
+          "point": [
+            39.38461685180664,
+            96.85989379882812
+          ],
+          "ratio": "0.255925",
+          "category": "Pipeline(Cube)"
+        },
+        {
+          "bw": 4.450742244720459,
+          "bw_name": "MTE2",
+          "computility": 378.47039794921875,
+          "computility_name": "Half Precision",
+          "point": [
+            39.67061996459961,
+            96.85989379882812
+          ],
+          "ratio": "0.548583",
+          "category": "Pipeline(Cube)"
+        },
+        {
+          "bw": 5.16769552230835,
+          "bw_name": "MTE3",
+          "computility": 378.47039794921875,
+          "computility_name": "Half Precision",
+          "point": [
+            3277.360107421875,
+            96.85989379882812
+          ],
+          "ratio": "0.255925",
+          "category": "Pipeline(Cube)"
+        },
+        {
+          "bw": 10.329375267028809,
+          "bw_name": "GM/L1 to L0A",
+          "computility": 378.47039794921875,
+          "computility_name": "Half Precision",
+          "point": [
+            128.0,
+            96.85989379882812
+          ],
+          "ratio": "0.255925",
+          "category": "Memory Transfer(Cube)"
+        },
+        {
+          "bw": 10.3296480178833,
+          "bw_name": "GM/L1 to L0B",
+          "computility": 378.47039794921875,
+          "computility_name": "Half Precision",
+          "point": [
+            56.88888931274414,
+            96.85989379882812
+          ],
+          "ratio": "0.255925",
+          "category": "Memory Transfer(Cube)"
+        },
+        {
+          "bw": 3.560429811477661,
+          "bw_name": "L0C to GM",
+          "computility": 378.47039794921875,
+          "computility_name": "Half Precision",
+          "point": [
+            8388.6083984375,
+            96.85989379882812
+          ],
+          "ratio": "0.255925",
+          "category": "Memory Transfer(Cube)"
+        },
+        {
+          "bw": 1.600000023841858,
+          "bw_name": "GM Read + Write",
+          "computility": 378.47039794921875,
+          "computility_name": "Cube Half Precision",
+          "point": [
+            45.35403823852539,
+            96.85989379882812
+          ],
+          "ratio": "NA",
+          "category": "GM/L2"
+        },
+        {
+          "bw": 8.800000190734863,
+          "bw_name": "L2 Read + Write",
+          "computility": 378.47039794921875,
+          "computility_name": "Cube Half Precision",
+          "point": [
+            30.089929580688477,
+            96.85989379882812
+          ],
+          "ratio": "0.365797",
+          "category": "GM/L2"
+        }
+      ],
+      "timeline_core_set": [
+        "core0.cubecore",
+        "core1.cubecore",
+        "core2.cubecore",
+        "core3.cubecore",
+        "core4.cubecore",
+        "core5.cubecore"
+      ],
+      "timeline": [
+        {
+          "core": "core0.cubecore",
+          "pipe": "SCALAR",
+          "events": 2702,
+          "union_us": 99.23514885362238,
+          "first_us": 1.322424292564392,
+          "last_us": 1537.144811641425
+        },
+        {
+          "core": "core0.cubecore",
+          "pipe": "MTE1",
+          "events": 2737,
+          "union_us": 413.4024173822254,
+          "first_us": 4.2618184089660645,
+          "last_us": 1536.7897335141897
+        },
+        {
+          "core": "core0.cubecore",
+          "pipe": "CUBE",
+          "events": 2508,
+          "union_us": 580.3630279004574,
+          "first_us": 4.4066667556762695,
+          "last_us": 1536.9229785129428
+        },
+        {
+          "core": "core0.cubecore",
+          "pipe": "MTE2",
+          "events": 101,
+          "union_us": 1527.9739448428154,
+          "first_us": 2.136969804763794,
+          "last_us": 1536.6970026493073
+        },
+        {
+          "core": "core0.cubecore",
+          "pipe": "FIXP",
+          "events": 42,
+          "union_us": 14.250908985733986,
+          "first_us": 89.33333587646484,
+          "last_us": 1537.1303317397833
+        },
+        {
+          "core": "core1.cubecore",
+          "pipe": "SCALAR",
+          "events": 2643,
+          "union_us": 96.98242160957307,
+          "first_us": 1.3593939542770386,
+          "last_us": 1508.8424434773624
+        },
+        {
+          "core": "core1.cubecore",
+          "pipe": "MTE1",
+          "events": 2673,
+          "union_us": 408.7502958588302,
+          "first_us": 4.152727127075195,
+          "last_us": 1508.4490471109748
+        },
+        {
+          "core": "core1.cubecore",
+          "pipe": "CUBE",
+          "events": 2438,
+          "union_us": 574.1696944534779,
+          "first_us": 4.313333511352539,
+          "last_us": 1508.5799609348178
+        },
+        {
+          "core": "core1.cubecore",
+          "pipe": "MTE2",
+          "events": 96,
+          "union_us": 1499.750901043415,
+          "first_us": 2.1666667461395264,
+          "last_us": 1508.419963002205
+        },
+        {
+          "core": "core1.cubecore",
+          "pipe": "FIXP",
+          "events": 41,
+          "union_us": 14.482424184679985,
+          "first_us": 89.54424285888672,
+          "last_us": 1508.8085262775421
+        },
+        {
+          "core": "core2.cubecore",
+          "pipe": "SCALAR",
+          "events": 2634,
+          "union_us": 97.26545220706612,
+          "first_us": 1.389090895652771,
+          "last_us": 1519.536413203925
+        },
+        {
+          "core": "core2.cubecore",
+          "pipe": "MTE1",
+          "events": 2782,
+          "union_us": 419.4460547361523,
+          "first_us": 4.407272815704346,
+          "last_us": 1519.1545973867178
+        },
+        {
+          "core": "core2.cubecore",
+          "pipe": "CUBE",
+          "events": 2500,
+          "union_us": 566.393936663866,
+          "first_us": 4.55696964263916,
+          "last_us": 1519.2775927707553
+        },
+        {
+          "core": "core2.cubecore",
+          "pipe": "MTE2",
+          "events": 91,
+          "union_us": 1510.739399254322,
+          "first_us": 2.1993939876556396,
+          "last_us": 1519.061770439148
+        },
+        {
+          "core": "core2.cubecore",
+          "pipe": "FIXP",
+          "events": 41,
+          "union_us": 14.3175757676363,
+          "first_us": 89.42909240722656,
+          "last_us": 1519.5023996829987
+        },
+        {
+          "core": "core3.cubecore",
+          "pipe": "SCALAR",
+          "events": 2634,
+          "union_us": 97.13939160760492,
+          "first_us": 0.9878787994384766,
+          "last_us": 1526.23392296955
+        },
+        {
+          "core": "core3.cubecore",
+          "pipe": "MTE1",
+          "events": 2716,
+          "union_us": 408.9945390801877,
+          "first_us": 3.394545555114746,
+          "last_us": 1525.8375850766897
+        },
+        {
+          "core": "core3.cubecore",
+          "pipe": "CUBE",
+          "events": 2480,
+          "union_us": 566.0799975097179,
+          "first_us": 3.5369696617126465,
+          "last_us": 1525.9660693332553
+        },
+        {
+          "core": "core3.cubecore",
+          "pipe": "MTE2",
+          "events": 111,
+          "union_us": 1517.447885490954,
+          "first_us": 1.6078788042068481,
+          "last_us": 1525.744791507721
+        },
+        {
+          "core": "core3.cubecore",
+          "pipe": "FIXP",
+          "events": 41,
+          "union_us": 14.546666786074638,
+          "first_us": 89.16787719726562,
+          "last_us": 1526.1999671459198
+        },
+        {
+          "core": "core4.cubecore",
+          "pipe": "SCALAR",
+          "events": 2632,
+          "union_us": 96.4084822004661,
+          "first_us": 1.4163635969161987,
+          "last_us": 1536.956335078925
+        },
+        {
+          "core": "core4.cubecore",
+          "pipe": "MTE1",
+          "events": 2707,
+          "union_us": 408.3460538331419,
+          "first_us": 3.9321212768554688,
+          "last_us": 1536.5963741391897
+        },
+        {
+          "core": "core4.cubecore",
+          "pipe": "CUBE",
+          "events": 2426,
+          "union_us": 574.0169672369957,
+          "first_us": 4.0757575035095215,
+          "last_us": 1536.7218066379428
+        },
+        {
+          "core": "core4.cubecore",
+          "pipe": "MTE2",
+          "events": 91,
+          "union_us": 1528.3757545351982,
+          "first_us": 1.7442424297332764,
+          "last_us": 1536.5036412477493
+        },
+        {
+          "core": "core4.cubecore",
+          "pipe": "FIXP",
+          "events": 41,
+          "union_us": 14.867272660136223,
+          "first_us": 89.11817932128906,
+          "last_us": 1536.9223711192608
+        },
+        {
+          "core": "core5.cubecore",
+          "pipe": "SCALAR",
+          "events": 2634,
+          "union_us": 96.64666403736919,
+          "first_us": 1.167272686958313,
+          "last_us": 1530.6660518758
+        },
+        {
+          "core": "core5.cubecore",
+          "pipe": "MTE1",
+          "events": 2792,
+          "union_us": 407.5745393987745,
+          "first_us": 3.8606059551239014,
+          "last_us": 1530.2775264829397
+        },
+        {
+          "core": "core5.cubecore",
+          "pipe": "CUBE",
+          "events": 2486,
+          "union_us": 566.7454519090243,
+          "first_us": 4.001212120056152,
+          "last_us": 1530.4108935520053
+        },
+        {
+          "core": "core5.cubecore",
+          "pipe": "MTE2",
+          "events": 96,
+          "union_us": 1522.2327283024788,
+          "first_us": 1.6242424249649048,
+          "last_us": 1530.1848939061165
+        },
+        {
+          "core": "core5.cubecore",
+          "pipe": "FIXP",
+          "events": 41,
+          "union_us": 15.312727272510529,
+          "first_us": 89.07697296142578,
+          "last_us": 1530.6320641040802
+        }
+      ],
+      "timeline_time_unit": "us: exact tool source cycles / MHz; displayTimeUnit ns is display preference",
+      "scope_notes": [
+        "PMU view covers 28 cores; PipeTimeline only covers cores0-5",
+        "PMU groups and timeline are replay/instrumentation passes, not one simultaneous execution",
+        "Roofline throughput is executed FLOPs, not always useful work; F04 includes M padding",
+        "GM roof ratio NA prevents claiming main-memory saturation; no task/active bandwidth mixing"
+      ]
+    }
+  ],
+  "traffic_models": [
+    {
+      "case": "F01",
+      "m_tiles_64": 1,
+      "m_tiles_128": 1,
+      "gm_to_l1_a_bytes": 67108864,
+      "gm_to_l1_b_bytes_current": 134217728,
+      "c_store_bytes": 1048576,
+      "current_global_payload_bytes": 202375168,
+      "bm128_b_bytes": 134217728,
+      "bm128_b_reduction_percent": 0.0,
+      "bm128_global_payload_reduction_percent": 0.0,
+      "group_panel_b_bytes": 134217728,
+      "group_panel_b_reduction_percent": 0.0,
+      "group_panel_global_payload_reduction_percent": 0.0,
+      "scope": "static logical GM/L1 payload model; not measured HBM traffic or speedup"
+    },
+    {
+      "case": "F02",
+      "m_tiles_64": 7,
+      "m_tiles_128": 4,
+      "gm_to_l1_a_bytes": 469762048,
+      "gm_to_l1_b_bytes_current": 939524096,
+      "c_store_bytes": 7340032,
+      "current_global_payload_bytes": 1416626176,
+      "bm128_b_bytes": 536870912,
+      "bm128_b_reduction_percent": 42.85714285714286,
+      "bm128_global_payload_reduction_percent": 28.423390081421168,
+      "group_panel_b_bytes": 402653184,
+      "group_panel_b_reduction_percent": 57.14285714285714,
+      "group_panel_global_payload_reduction_percent": 37.89785344189489,
+      "scope": "static logical GM/L1 payload model; not measured HBM traffic or speedup"
+    },
+    {
+      "case": "F03",
+      "m_tiles_64": 1,
+      "m_tiles_128": 1,
+      "gm_to_l1_a_bytes": 66060288,
+      "gm_to_l1_b_bytes_current": 134217728,
+      "c_store_bytes": 1032192,
+      "current_global_payload_bytes": 201310208,
+      "bm128_b_bytes": 134217728,
+      "bm128_b_reduction_percent": 0.0,
+      "bm128_global_payload_reduction_percent": 0.0,
+      "group_panel_b_bytes": 134217728,
+      "group_panel_b_reduction_percent": 0.0,
+      "group_panel_global_payload_reduction_percent": 0.0,
+      "scope": "static logical GM/L1 payload model; not measured HBM traffic or speedup"
+    },
+    {
+      "case": "F04",
+      "m_tiles_64": 18,
+      "m_tiles_128": 10,
+      "gm_to_l1_a_bytes": 1048576000,
+      "gm_to_l1_b_bytes_current": 2415919104,
+      "c_store_bytes": 16384000,
+      "current_global_payload_bytes": 3480879104,
+      "bm128_b_bytes": 1342177280,
+      "bm128_b_reduction_percent": 44.44444444444444,
+      "bm128_global_payload_reduction_percent": 30.84685770230071,
+      "group_panel_b_bytes": 536870912,
+      "group_panel_b_reduction_percent": 77.77777777777779,
+      "group_panel_global_payload_reduction_percent": 53.982000979026246,
+      "scope": "static logical GM/L1 payload model; not measured HBM traffic or speedup"
+    },
+    {
+      "case": "F05",
+      "m_tiles_64": 10,
+      "m_tiles_128": 6,
+      "gm_to_l1_a_bytes": 556793856,
+      "gm_to_l1_b_bytes_current": 1342177280,
+      "c_store_bytes": 8699904,
+      "current_global_payload_bytes": 1907671040,
+      "bm128_b_bytes": 805306368,
+      "bm128_b_reduction_percent": 40.0,
+      "bm128_global_payload_reduction_percent": 28.142740584875682,
+      "group_panel_b_bytes": 536870912,
+      "group_panel_b_reduction_percent": 60.0,
+      "group_panel_global_payload_reduction_percent": 42.21411087731352,
+      "scope": "static logical GM/L1 payload model; not measured HBM traffic or speedup"
+    }
+  ]
+}
