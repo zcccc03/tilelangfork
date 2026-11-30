@@ -1,0 +1,220 @@
+"""Validate all five upstream cases, then optionally time on the user's NPU."""
+
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import platform
+import subprocess
+import sys
+import time
+import traceback
+
+
+CASES = {
+    "F01": (64,),
+    "F02": (64, 128, 256),
+    "F03": (63,),
+    "F04": (100, 200, 300, 400),
+    "F05": (63, 77, 111, 280),
+}
+CANDIDATE_ID = "group3-v001"
+K = N = 8192
+
+
+def digest(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def save_report(path, report):
+    temporary = path.with_suffix(".pending.json")
+    temporary.write_text(json.dumps(report, indent=2, ensure_ascii=False, allow_nan=False) + "\n", encoding="utf-8")
+    temporary.replace(path)
+
+
+def git_revision(directory):
+    try:
+        return subprocess.check_output(
+            ["git", "-C", str(directory), "rev-parse", "HEAD"], stderr=subprocess.DEVNULL, text=True, timeout=5
+        ).strip()
+    except (OSError, subprocess.SubprocessError):
+        return "unknown"
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--list-cases", action="store_true", help="list shapes without importing TileLang/torch")
+    parser.add_argument("--case", choices=["all", *CASES], default="all")
+    parser.add_argument("--output", type=Path, help="new result directory; existing directories are rejected")
+    parser.add_argument("--bench", action="store_true", help="time only after every selected case passes accuracy")
+    parser.add_argument("--device", type=int, default=0)
+    parser.add_argument("--cores", type=int, default=32)
+    parser.add_argument("--stages", type=int, choices=[1, 2], default=2)
+    parser.add_argument("--seed", type=int, default=2026)
+    parser.add_argument("--warmup", type=int, default=5)
+    parser.add_argument("--repeat", type=int, default=30)
+    parser.add_argument("--inner-repeat", type=int, default=10)
+    args = parser.parse_args()
+    selected = list(CASES) if args.case == "all" else [args.case]
+    if args.list_cases:
+        print("case | G | M_g | M_total | K | N | dtype")
+        for name in selected:
+            print(f"{name} | {len(CASES[name])} | {list(CASES[name])} | {sum(CASES[name])} | {K} | {N} | float16")
+        return 0
+    if args.cores <= 0 or args.device < 0 or args.warmup < 0 or args.repeat <= 0 or args.inner_repeat <= 0:
+        parser.error("invalid device/cores or timing counts")
+
+    output = args.output or Path("group3-results") / f"{CANDIDATE_ID}-{time.time_ns()}"
+    output = output.resolve()
+    output.mkdir(parents=True, exist_ok=False)
+    # Set before importing TileLang. Keep every run's mutable JIT cache private.
+    os.environ["TILELANG_CACHE_DIR"] = str(output / "cache")
+    report = {
+        "schema": "group3/manual-device-result@1",
+        "candidate_id": CANDIDATE_ID,
+        "source_sha256": {p: digest(Path(__file__).with_name(p)) for p in ("grouped_gemm.py", "run.py")},
+        "upstream_base": "20f39b93c48fd98b930fac68adfe2b2ccbebebe9",
+        "arguments": {key: str(value) if isinstance(value, Path) else value for key, value in vars(args).items()},
+        "python": sys.version,
+        "host": platform.node(),
+        "timing": "NPU event elapsed time / inner-repeat; kernel only; no reference/allocation/compilation",
+        "timing_comparison": "cross-run descriptive only; controlled paired measurements needed for optimization claims",
+        "status": "running",
+        "cases": [],
+    }
+    report_path = output / "result.json"
+    save_report(report_path, report)
+    try:
+        import torch
+        import torch_npu
+        import tilelang
+        from grouped_gemm import grouped_gemm
+
+        torch.npu.set_device(args.device)
+        if not torch.npu.is_available():
+            raise RuntimeError("Ascend NPU is unavailable")
+        if "950" not in torch.npu.get_device_name(args.device):
+            raise RuntimeError("This candidate is intended for Ascend 950; check the selected device")
+        # The independent reference must accumulate in FP32 without HF32.
+        torch.npu.matmul.allow_hf32 = False
+        report["environment"] = {
+            "torch": torch.__version__,
+            "torch_npu": torch_npu.__version__,
+            "tilelang": getattr(tilelang, "__version__", "unknown"),
+            "tilelang_file": str(Path(tilelang.__file__).resolve()),
+            "tilelang_git_head": git_revision(Path(tilelang.__file__).resolve().parent),
+            "runner_git_head": git_revision(Path(__file__).parent),
+            "device_name": torch.npu.get_device_name(args.device),
+            "ASCEND_HOME_PATH": os.environ.get("ASCEND_HOME_PATH", "unknown"),
+            "ASCEND_OPP_PATH": os.environ.get("ASCEND_OPP_PATH", "unknown"),
+            "TILELANG_DEFAULT_TARGET": os.environ.get("TILELANG_DEFAULT_TARGET", "default"),
+            "allow_hf32": torch.npu.matmul.allow_hf32,
+            "driver_cann_exact_versions": "not_auto_detected; attach npu-smi and CANN version with results",
+        }
+        kernels = {}
+
+        def inputs(name):
+            # Per-case seed is independent of the selected case subset/order.
+            seed = args.seed + list(CASES).index(name)
+            torch.manual_seed(seed)
+            torch.npu.manual_seed_all(seed)
+            a = torch.randn(sum(CASES[name]), K, device="npu", dtype=torch.float16)
+            b = torch.randn(len(CASES[name]), K, N, device="npu", dtype=torch.float16)
+            c = torch.full((sum(CASES[name]), N), float("nan"), device="npu", dtype=torch.float16)
+            return a, b, c
+
+        # Finish all required accuracy checks before the first timing sample.
+        for name in selected:
+            record = {
+                "case": name,
+                "sizes": list(CASES[name]),
+                "K": K,
+                "N": N,
+                "dtype": "float16",
+                "compilation": "running",
+                "accuracy": "not_run",
+            }
+            report["cases"].append(record)
+            save_report(report_path, report)
+            program = grouped_gemm(CASES[name], K, N, num_cores=args.cores, num_stages=args.stages)
+            kernel = tilelang.compile(program, out_idx=None)
+            record["compilation"] = "passed"
+            kernels[name] = kernel
+            # Keep available generated device source alongside its input hashes.
+            source = kernel.get_kernel_source()
+            (output / f"{name}-kernel.txt").write_text(source, encoding="utf-8")
+            record["generated_source_sha256"] = hashlib.sha256(source.encode()).hexdigest()
+            a, b, c = inputs(name)
+            record["accuracy"] = "running"
+            save_report(report_path, report)
+            kernel(a, b, c)
+            torch.npu.synchronize()
+            if not torch.isfinite(c).all().item():
+                raise AssertionError(f"{name}: output contains NaN/Inf (including unwritten sentinel)")
+            start = 0
+            errors = []
+            for g, count in enumerate(CASES[name]):
+                reference = (a[start : start + count].float() @ b[g].float()).half()
+                actual = c[start : start + count]
+                delta = (actual.float() - reference.float()).abs()
+                worst = int(delta.argmax().item())
+                errors.append({"group": g, "max_abs": delta.max().item(), "row": worst // N, "col": worst % N})
+                record["errors"] = errors
+                save_report(report_path, report)
+                torch.testing.assert_close(actual, reference, rtol=1e-2, atol=1e-2)
+                start += count
+                del reference, actual, delta
+            record["accuracy"] = "passed"
+            save_report(report_path, report)
+            print(f"{name}: accuracy passed; max_abs={max(e['max_abs'] for e in errors):.6g}", flush=True)
+            del a, b, c
+
+        if args.bench:
+            import statistics
+
+            for name in selected:
+                kernel = kernels[name]
+                a, b, c = inputs(name)
+                for _ in range(args.warmup):
+                    kernel(a, b, c)
+                torch.npu.synchronize()
+                samples = []
+                record = next(item for item in report["cases"] if item["case"] == name)
+                record["latency_ms_samples"] = samples
+                for _ in range(args.repeat):
+                    begin, end = torch.npu.Event(enable_timing=True), torch.npu.Event(enable_timing=True)
+                    begin.record()
+                    for _ in range(args.inner_repeat):
+                        kernel(a, b, c)
+                    end.record()
+                    torch.npu.synchronize()
+                    elapsed = begin.elapsed_time(end) / args.inner_repeat
+                    if elapsed <= 0:
+                        raise RuntimeError("nonpositive event duration; timing is invalid")
+                    samples.append(elapsed)
+                    save_report(report_path, report)
+                record["latency_ms_median"] = statistics.median(samples)
+                record["latency_ms_mean"] = statistics.mean(samples)
+                print(f"{name}: median={record['latency_ms_median'] * 1000:.3f} us", flush=True)
+                del a, b, c
+        report["status"] = "completed"
+        save_report(report_path, report)
+        print(f"Result: {report_path}", flush=True)
+        return 0
+    except Exception:
+        report["status"] = "failed"
+        report["traceback"] = traceback.format_exc()
+        for record in report["cases"]:
+            if record["compilation"] == "running":
+                record["compilation"] = "failed"
+            if record["accuracy"] == "running":
+                record["accuracy"] = "failed"
+        save_report(report_path, report)
+        print(report["traceback"], file=sys.stderr, flush=True)
+        print(f"Saved failure: {report_path}", file=sys.stderr, flush=True)
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
