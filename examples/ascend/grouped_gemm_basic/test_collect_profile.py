@@ -75,11 +75,11 @@ class CollectionChecks(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             receipt = json.loads((output / "collection.json").read_text())
             self.assertEqual(receipt["status"], "planned_not_run")
-            self.assertEqual(receipt["candidate_id"], "group3-v007")
+            self.assertEqual(receipt["candidate_id"], "group3-v008")
             self.assertEqual(
                 receipt["kernel_configuration"]["per_case"]["F02"],
                 {
-                    "route": "panel256-v006",
+                    "route": "panel256-tail-v008",
                     "implementation_parent": "group3-v006",
                     "block_m": 128,
                     "block_n": 128,
@@ -98,7 +98,7 @@ class CollectionChecks(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("separate runs", result.stderr)
 
-    def _collect_fake(self, temporary, failed, wrong_route=False):
+    def _collect_fake(self, temporary, failed, wrong_route=False, wrong_schedule=False):
         output = Path(temporary) / "result"
         help_text = (
             "--kernel-name --aic-metrics --launch-count --output --replay-mode --warm-up Default PipeTimeline Occupancy Roofline Memory"
@@ -121,7 +121,7 @@ class CollectionChecks(unittest.TestCase):
                 receipt = {
                     "status": "completed",
                     "source_sha256": hashes,
-                    "configuration_id": "group3-v007-policyauto-balanced-l0slots2-stages2-cores28",
+                    "configuration_id": "group3-v008-policyauto-balanced-l0slots2-stages2-cores28",
                     "kernel_configuration": {"route_policy": "auto", "per_case": {"F02": collection.kernel_configuration((64, 128, 256))}},
                     "cases": [
                         {
@@ -131,11 +131,14 @@ class CollectionChecks(unittest.TestCase):
                             "N": 8192,
                             "accuracy": "passed",
                             "kernel_configuration": collection.kernel_configuration((64, 128, 256)),
+                            "panel_schedule": collection.kernel_schedule((64, 128, 256)),
                         }
                     ],
                 }
                 if wrong_route:
                     receipt["cases"][0]["kernel_configuration"]["l1_n"] = 128
+                if wrong_schedule:
+                    receipt["cases"][0]["panel_schedule"]["total_tasks"] = 96
                 (folder / "validation/result.json").write_text(json.dumps(receipt))
             return subprocess.CompletedProcess(command, 7 if failed else 0)
 
@@ -144,7 +147,7 @@ class CollectionChecks(unittest.TestCase):
             mock.patch.object(collection.subprocess, "run", side_effect=fake_run),
         ):
             code = collection.collect_profiles(
-                arguments(), {"F02": {"sizes": (64, 128, 256), "K": 8192, "N": 8192}}, output, ROOT / "run.py", "group3-v007"
+                arguments(), {"F02": {"sizes": (64, 128, 256), "K": 8192, "N": 8192}}, output, ROOT / "run.py", "group3-v008"
             )
         return code, json.loads((output / "collection.json").read_text())
 
@@ -162,10 +165,16 @@ class CollectionChecks(unittest.TestCase):
             self.assertEqual(code, 0)
             self.assertEqual(receipt["status"], "files_saved_pending_review")
 
+    def test_worker_schedule_mismatch_is_rejected(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            code, receipt = self._collect_fake(temporary, False, wrong_schedule=True)
+            self.assertEqual(code, 1)
+            self.assertIn("task schedule", receipt["traceback"])
+
     def test_existing_output_is_preserved(self):
         with tempfile.TemporaryDirectory() as temporary, self.assertRaises(FileExistsError):
             collection.collect_profiles(
-                arguments(plan=True), {"F01": {"sizes": (64,), "K": 8192, "N": 8192}}, Path(temporary), ROOT / "run.py", "group3-v007"
+                arguments(plan=True), {"F01": {"sizes": (64,), "K": 8192, "N": 8192}}, Path(temporary), ROOT / "run.py", "group3-v008"
             )
 
     def test_worker_route_mismatch_is_rejected_even_with_matching_run_identity(self):
@@ -176,7 +185,7 @@ class CollectionChecks(unittest.TestCase):
 
     def test_all_case_plan_records_actual_tiles_and_forced_route_is_forwarded(self):
         with tempfile.TemporaryDirectory() as temporary:
-            for policy in ("auto", "panel256"):
+            for policy in ("auto", "v007", "panel256"):
                 folder = Path(temporary) / policy
                 done = subprocess.run(
                     [
@@ -196,10 +205,12 @@ class CollectionChecks(unittest.TestCase):
                 self.assertEqual(done.returncode, 0, done.stderr)
                 report = json.loads((folder / "collection.json").read_text())
                 cfg = report["kernel_configuration"]["per_case"]
-                self.assertEqual(cfg["F01"]["l1_n"], 128 if policy == "auto" else 256)
-                self.assertEqual(cfg["F03"]["l1_k"], 256 if policy == "auto" else 128)
+                self.assertEqual(cfg["F01"]["l1_n"], 128 if policy != "panel256" else 256)
+                self.assertEqual(cfg["F03"]["l1_k"], 256 if policy != "panel256" else 128)
                 self.assertEqual(cfg["F04"]["l1_n"], 256)
                 self.assertEqual(cfg["F06"]["route"], "n4-cube-ub")
+                f02 = next(x for x in report["cases"] if x["case"] == "F02")
+                self.assertEqual(f02["task_schedule"]["total_tasks"], 108 if policy == "auto" else 96)
                 f06 = next(x for x in report["cases"] if x["case"] == "F06")
                 self.assertEqual((f06["sizes"], f06["K"], f06["N"]), ([256, 256], 256, 4))
                 for record in report["cases"]:

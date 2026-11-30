@@ -1,0 +1,197 @@
+{
+  "candidate": "group3-v008",
+  "parent_source": "946d9303",
+  "parent_result": "c5d95a69",
+  "cpu_tests": 36,
+  "ruff_python_files": 9,
+  "offline_default_cases": 6,
+  "offline_controls": 4,
+  "toolchain": {
+    "tilelang": "0.1.15+cpu.git9630aad8",
+    "tilelang_file": "/usr/local/python3.12.14/lib/python3.12/site-packages/tilelang/__init__.py",
+    "scope": "offline C/IR only; host_codegen=False; device_compile=False; no NPU/simulator"
+  },
+  "final_runtime_source_sha256": {
+    "grouped_gemm.py": "e97560d0078490d419c2984137c22aa4c548731942171ed9a6eb7e128e9f3c00",
+    "run.py": "09c7fbdf9367e52f5c0cbb80aa5761e09ec1b9174d14eb02b050698ccfe39760",
+    "tile_plan.py": "aa4227a0473572848fe866c1029e130b0cd09221466641e37065f462427e1e00",
+    "check_l0b.py": "e195faff7ec9402f08f0462fb6cd1d0a01819f08b678acea7650687aa92cca69",
+    "collect_profile.py": "873570d2a18b34c5129abfda2312d0127ef5a271422ea1f2feb91252e683e11d",
+    "benchmark_metrics.py": "5209700372ead229dfbd2bfd395348fdf07460211f7ccc3fcf6d192e07991b49"
+  },
+  "post_lower_changes": "collect_profile records/checks actual task schedules; tests updated. Factory, planner, runner and metrics byte hashes unchanged since lowering.",
+  "cases": [
+    {
+      "label": "F01",
+      "generated_C_sha256": "c5ab237f5446c0f34ffdbce4ec2c743fa51cb2860728eaf46063c0ff0ab25113",
+      "allocation_bytes": {
+        "shared.l1.dyn": 196608,
+        "shared.l0a": 65536,
+        "shared.l0b": 65536,
+        "shared.l0c": 65536
+      },
+      "parent_generated_C_identical": true,
+      "ordinary_flag_range": [
+        0,
+        2
+      ]
+    },
+    {
+      "label": "F02",
+      "generated_C_sha256": "729cb303d8be8df2d5529c8fa2e0a1b48812286eeb629d397904c1b71a36c523",
+      "allocation_bytes": {
+        "shared.l1.dyn": 262144,
+        "shared.l0c.dyn": 262144,
+        "shared.l0a": 65536,
+        "shared.l0b": 65536
+      },
+      "parent_generated_C_identical": null,
+      "ordinary_flag_range": [
+        0,
+        7
+      ]
+    },
+    {
+      "label": "F03",
+      "generated_C_sha256": "df2d754bad34c018ff11461ddc26342fb5000f1c3009bc2ed271149f962d5b05",
+      "allocation_bytes": {
+        "shared.l1.dyn": 196608,
+        "shared.l0a": 65536,
+        "shared.l0b": 65536,
+        "shared.l0c": 65536
+      },
+      "parent_generated_C_identical": true,
+      "ordinary_flag_range": [
+        0,
+        2
+      ]
+    },
+    {
+      "label": "F04",
+      "generated_C_sha256": "16b82dc0a9a210c5f63028b4390f5485e8b8ab74033c0c916712c8dc24dc1f03",
+      "allocation_bytes": {
+        "shared.l1.dyn": 262144,
+        "shared.l0c.dyn": 262144,
+        "shared.l0a": 65536,
+        "shared.l0b": 65536
+      },
+      "parent_generated_C_identical": true,
+      "ordinary_flag_range": [
+        0,
+        7
+      ]
+    },
+    {
+      "label": "F05",
+      "generated_C_sha256": "c8565651574a6c064d8ba77ac17bddbe7552a9a9a41cf114ff2f2cbc78f9a816",
+      "allocation_bytes": {
+        "shared.l1.dyn": 262144,
+        "shared.l0c.dyn": 262144,
+        "shared.l0a": 65536,
+        "shared.l0b": 65536
+      },
+      "parent_generated_C_identical": true,
+      "ordinary_flag_range": [
+        0,
+        6
+      ]
+    },
+    {
+      "label": "F06",
+      "generated_C_sha256": "618ea7d6d7b437448ea47420bd0e9cca4796da52c78e497fa4190aa15db821ea",
+      "allocation_bytes": {
+        "shared.l1.dyn": 16384,
+        "shared.dyn": 768,
+        "shared.l0a": 8192,
+        "shared.l0b": 8192,
+        "shared.l0c": 1024
+      },
+      "parent_generated_C_identical": true,
+      "ordinary_flag_range": [
+        0,
+        1
+      ]
+    },
+    {
+      "label": "F02-v007",
+      "generated_C_sha256": "d933694ba75ef516bf42e6068ef10a82da31a86888b6b47e61828ea908125615",
+      "allocation_bytes": {
+        "shared.l1.dyn": 262144,
+        "shared.l0c.dyn": 262144,
+        "shared.l0a": 65536,
+        "shared.l0b": 65536
+      },
+      "parent_generated_C_identical": true,
+      "ordinary_flag_range": [
+        0,
+        6
+      ]
+    },
+    {
+      "label": "F02-slots1",
+      "generated_C_sha256": "0426daf88cf6cf5d505ad211e129b5b461ba3c554e8b7b480275f8dfe6e0281e",
+      "allocation_bytes": {
+        "shared.l1.dyn": 262144,
+        "shared.l0c.dyn": 262144,
+        "shared.l0a": 32768,
+        "shared.l0b": 32768
+      },
+      "parent_generated_C_identical": null,
+      "ordinary_flag_range": [
+        0,
+        6
+      ]
+    },
+    {
+      "label": "F02-stages1",
+      "generated_C_sha256": "729cb303d8be8df2d5529c8fa2e0a1b48812286eeb629d397904c1b71a36c523",
+      "allocation_bytes": {
+        "shared.l1.dyn": 262144,
+        "shared.l0c.dyn": 262144,
+        "shared.l0a": 65536,
+        "shared.l0b": 65536
+      },
+      "parent_generated_C_identical": null,
+      "ordinary_flag_range": [
+        0,
+        7
+      ]
+    },
+    {
+      "label": "F02-cores16",
+      "generated_C_sha256": "e02f2f0a1a8e5dbcfbc252ff48923ae305cfb29e3867049e4f0e6f18b1c6e843",
+      "allocation_bytes": {
+        "shared.l1.dyn": 262144,
+        "shared.l0c.dyn": 262144,
+        "shared.l0a": 65536,
+        "shared.l0b": 65536
+      },
+      "parent_generated_C_identical": null,
+      "ordinary_flag_range": [
+        0,
+        6
+      ]
+    }
+  ],
+  "actual_IR_address_check": {
+    "actual_lowered_ir": "/mnt/d/tilang/work/code/group3/artifacts/group3-v008-offline/F02-device.py",
+    "all_28_cores_executed_as_integer_addresses": true,
+    "C_row_N128_regions_written_once": 28672,
+    "C_half_elements_covered": 3670016,
+    "A_logical_GM_read_bytes": 285212672,
+    "B_logical_GM_read_bytes": 402653184,
+    "MAD_instructions": 16384,
+    "FIX_stores": 256,
+    "K128_slices_per_accumulator": 64,
+    "clear_only_K0": true,
+    "producer_group_K_N_identity_checked": true,
+    "L1_destination_NZ_K_pitch": 128,
+    "flag_min": 0,
+    "flag_max": 7,
+    "scope": "sequential integer control/address/producer identity of actual IR; no numerical tensor, NPU, simulator or asynchronous timing proof"
+  },
+  "warnings": "Existing A compiler reverse-order loose warnings observed on F05 and F02 parent/diagnostic controls; ID bounds do not prove asynchronous safety.",
+  "device_accuracy": "not_run",
+  "performance_MFU": "not_run",
+  "simulator": "not_run"
+}

@@ -1,0 +1,1372 @@
+{
+  "candidate": "group3-v007",
+  "result_commit": "c5d95a69",
+  "source_commit": "946d9303",
+  "source_sha256": {
+    "grouped_gemm.py": "aa2cf5f726ed5713f27f2d619ecbd167b58ac4569e4dcf790f500cec1ae0065d",
+    "run.py": "08476d2b43b53038f5ff07194b38d3a6a57bf318be5f97f5078fbb6796ef81a2",
+    "tile_plan.py": "2b8544a89de76dc19d7f55757762fe006f5e67b331b76abb79c297bad7767260",
+    "check_l0b.py": "e195faff7ec9402f08f0462fb6cd1d0a01819f08b678acea7650687aa92cca69",
+    "collect_profile.py": "1fb03f8c50ccd10a7ab465528b6c9284101a0326d016ef611defe44db89743f2",
+    "benchmark_metrics.py": "5209700372ead229dfbd2bfd395348fdf07460211f7ccc3fcf6d192e07991b49"
+  },
+  "formula": "F=2*sum(M)*K*N; TFLOPS=F/(median_ms*1e9); MFU%=TFLOPS/378*100",
+  "environment": {
+    "torch": "2.10.0+cpu",
+    "torch_npu": "2.10.0",
+    "tilelang": "0.1.16+git946d9303",
+    "tilelang_file": "/home/z00957486/workspace/tilelang/tilelang/__init__.py",
+    "tilelang_git_head": "946d9303092d3b8ad4a6060893a236fdafedd683",
+    "runner_git_head": "946d9303092d3b8ad4a6060893a236fdafedd683",
+    "device_name": "Ascend950PR_9579",
+    "ASCEND_HOME_PATH": "/usr/local/Ascend/cann-current",
+    "ASCEND_OPP_PATH": "/usr/local/Ascend/cann-current/opp",
+    "TILELANG_DEFAULT_TARGET": "default",
+    "allow_hf32": false,
+    "requested_cube_cores": 28,
+    "detected_cube_cores": 28,
+    "user_reported_cube_cores": 28,
+    "core_limit_source": "device_properties",
+    "driver_cann_exact_versions": "not_auto_detected; attach npu-smi and CANN version with results",
+    "effective_core_limit": 28
+  },
+  "arguments": {
+    "list_cases": false,
+    "case": "all",
+    "output": "group3-results/v007-bench",
+    "bench": true,
+    "device": 0,
+    "cores": 28,
+    "stages": 2,
+    "l0_slots": 2,
+    "route_policy": "auto",
+    "task_order": "balanced",
+    "seed": 2026,
+    "warmup": 5,
+    "repeat": 30,
+    "inner_repeat": 10,
+    "profile": "none",
+    "profile_plan_only": false,
+    "profiler_command": "msprof",
+    "kernel_name": "main_kernel",
+    "profile_launch_count": 1,
+    "soc_version": "Ascend950PR_9579",
+    "sim_timeout": 60
+  },
+  "rows": [
+    {
+      "case": "F01",
+      "sizes": [
+        64
+      ],
+      "K": 8192,
+      "N": 8192,
+      "accuracy": "passed",
+      "median_us": 77.02575027942657,
+      "useful_flops": 8589934592,
+      "useful_tflops": 111.52029757371093,
+      "nominal_mfu_percent": 29.50272422584945,
+      "route": "small128-v005",
+      "v006_median_us": 90.32950103282928,
+      "descriptive_latency_change_percent": -14.728024179572973,
+      "generated_source_sha256": "c5ab237f5446c0f34ffdbce4ec2c743fa51cb2860728eaf46063c0ff0ab25113"
+    },
+    {
+      "case": "F02",
+      "sizes": [
+        64,
+        128,
+        256
+      ],
+      "K": 8192,
+      "N": 8192,
+      "accuracy": "passed",
+      "median_us": 334.81414318084717,
+      "useful_flops": 60129542144,
+      "useful_tflops": 179.5908069257442,
+      "nominal_mfu_percent": 47.51079548300111,
+      "route": "panel256-v006",
+      "v006_median_us": 334.37654972076416,
+      "descriptive_latency_change_percent": 0.13086846564105414,
+      "generated_source_sha256": "658014a42550194124106e6bece7634b7d2f1d9a44db88e04a74ddc3790520ba"
+    },
+    {
+      "case": "F03",
+      "sizes": [
+        63
+      ],
+      "K": 8192,
+      "N": 8192,
+      "accuracy": "passed",
+      "median_us": 77.33975052833557,
+      "useful_flops": 8455716864,
+      "useful_tflops": 109.3320938616425,
+      "nominal_mfu_percent": 28.92383435493188,
+      "route": "small128-v005",
+      "v006_median_us": 86.2921506166458,
+      "descriptive_latency_change_percent": -10.374524246221895,
+      "generated_source_sha256": "33dd464b64575d79d25daa04f5ded3fda855ec1f9e79fef4bd54e81c093c3e32"
+    },
+    {
+      "case": "F04",
+      "sizes": [
+        100,
+        200,
+        300,
+        400
+      ],
+      "K": 8192,
+      "N": 8192,
+      "accuracy": "passed",
+      "median_us": 533.5407495498656,
+      "useful_flops": 134217728000,
+      "useful_tflops": 251.56040679786122,
+      "nominal_mfu_percent": 66.55037216874635,
+      "route": "panel256-v006",
+      "v006_median_us": 533.8089942932129,
+      "descriptive_latency_change_percent": -0.050251072240259376,
+      "generated_source_sha256": "16b82dc0a9a210c5f63028b4390f5485e8b8ab74033c0c916712c8dc24dc1f03"
+    },
+    {
+      "case": "F05",
+      "sizes": [
+        63,
+        77,
+        111,
+        280
+      ],
+      "K": 8192,
+      "N": 8192,
+      "accuracy": "passed",
+      "median_us": 446.17300033569336,
+      "useful_flops": 71269613568,
+      "useful_tflops": 159.73537958230978,
+      "nominal_mfu_percent": 42.25803692653698,
+      "route": "panel256-v006",
+      "v006_median_us": 446.7606544494629,
+      "descriptive_latency_change_percent": -0.131536675827848,
+      "generated_source_sha256": "6f641755bfa1cc0edc42b6c42241a7cecddec5ac43c62ec03ded639d360f7b83"
+    },
+    {
+      "case": "F06",
+      "sizes": [
+        256,
+        256
+      ],
+      "K": 256,
+      "N": 4,
+      "accuracy": "passed",
+      "median_us": 5.903000012040138,
+      "useful_flops": 1048576,
+      "useful_tflops": 0.17763442281234237,
+      "nominal_mfu_percent": 0.04699323354823873,
+      "route": "n4-cube-ub",
+      "v006_median_us": null,
+      "descriptive_latency_change_percent": null,
+      "generated_source_sha256": "73bcd9a9da778863e3cbf6dc330a2fd46363c9c97692c814b76e4d1538bfe9b6"
+    }
+  ],
+  "profiles": [
+    {
+      "case": "F02",
+      "task_duration_us": 338.960999,
+      "frequency_mhz": 1650.0,
+      "pmu_cores": 28,
+      "trace_pids": [
+        "core0.cubecore",
+        "core1.cubecore",
+        "core2.cubecore",
+        "core3.cubecore",
+        "core4.cubecore",
+        "core5.cubecore"
+      ],
+      "instruction_loss": [
+        "[2026-11-30 21:54:46] [79367] [ProfTask.cpp:788] [WARN] InstrProf channel 11 (core0.cubecore0) has data loss",
+        "[2026-11-30 21:55:16] [79367] [ProfTask.cpp:788] [WARN] InstrProf channel 20 (core3.cubecore0) has data loss",
+        "[2026-11-30 21:55:38] [79367] [ProfTask.cpp:788] [WARN] InstrProf channel 26 (core5.cubecore0) has data loss"
+      ],
+      "core_min_us": 257.557587,
+      "core_max_us": 338.104858,
+      "spread_us": 80.54727099999997,
+      "per_core": [
+        {
+          "core": 0,
+          "time_us": 338.030304,
+          "cube_percent": 64.6254,
+          "mte2_percent": 98.1951,
+          "tasks": [
+            0,
+            54,
+            80,
+            90
+          ]
+        },
+        {
+          "core": 1,
+          "time_us": 338.046661,
+          "cube_percent": 64.62219999999999,
+          "mte2_percent": 98.3273,
+          "tasks": [
+            1,
+            55,
+            81,
+            91
+          ]
+        },
+        {
+          "core": 2,
+          "time_us": 338.084229,
+          "cube_percent": 58.741,
+          "mte2_percent": 98.1486,
+          "tasks": [
+            2,
+            28,
+            82,
+            92
+          ]
+        },
+        {
+          "core": 3,
+          "time_us": 338.104858,
+          "cube_percent": 58.737399999999994,
+          "mte2_percent": 98.282,
+          "tasks": [
+            3,
+            29,
+            83,
+            93
+          ]
+        },
+        {
+          "core": 4,
+          "time_us": 317.362427,
+          "cube_percent": 50.0611,
+          "mte2_percent": 98.6693,
+          "tasks": [
+            4,
+            30,
+            56,
+            94
+          ]
+        },
+        {
+          "core": 5,
+          "time_us": 317.306671,
+          "cube_percent": 50.069900000000004,
+          "mte2_percent": 98.5828,
+          "tasks": [
+            5,
+            31,
+            57,
+            95
+          ]
+        },
+        {
+          "core": 6,
+          "time_us": 322.267273,
+          "cube_percent": 55.4616,
+          "mte2_percent": 98.6114,
+          "tasks": [
+            6,
+            32,
+            58,
+            84
+          ]
+        },
+        {
+          "core": 7,
+          "time_us": 322.361206,
+          "cube_percent": 55.4454,
+          "mte2_percent": 98.6129,
+          "tasks": [
+            7,
+            33,
+            59,
+            85
+          ]
+        },
+        {
+          "core": 8,
+          "time_us": 322.286652,
+          "cube_percent": 55.458200000000005,
+          "mte2_percent": 98.6412,
+          "tasks": [
+            8,
+            34,
+            60,
+            86
+          ]
+        },
+        {
+          "core": 9,
+          "time_us": 322.263031,
+          "cube_percent": 55.4623,
+          "mte2_percent": 98.61569999999999,
+          "tasks": [
+            9,
+            35,
+            61,
+            87
+          ]
+        },
+        {
+          "core": 10,
+          "time_us": 321.983643,
+          "cube_percent": 55.510400000000004,
+          "mte2_percent": 98.3897,
+          "tasks": [
+            10,
+            36,
+            62,
+            88
+          ]
+        },
+        {
+          "core": 11,
+          "time_us": 317.170288,
+          "cube_percent": 56.35289999999999,
+          "mte2_percent": 98.59609999999999,
+          "tasks": [
+            11,
+            37,
+            63,
+            89
+          ]
+        },
+        {
+          "core": 12,
+          "time_us": 257.720001,
+          "cube_percent": 53.9406,
+          "mte2_percent": 98.6229,
+          "tasks": [
+            12,
+            38,
+            64
+          ]
+        },
+        {
+          "core": 13,
+          "time_us": 257.557587,
+          "cube_percent": 53.974599999999995,
+          "mte2_percent": 98.6432,
+          "tasks": [
+            13,
+            39,
+            65
+          ]
+        },
+        {
+          "core": 14,
+          "time_us": 258.511505,
+          "cube_percent": 53.7755,
+          "mte2_percent": 98.4313,
+          "tasks": [
+            14,
+            40,
+            66
+          ]
+        },
+        {
+          "core": 15,
+          "time_us": 258.460602,
+          "cube_percent": 53.786100000000005,
+          "mte2_percent": 98.4118,
+          "tasks": [
+            15,
+            41,
+            67
+          ]
+        },
+        {
+          "core": 16,
+          "time_us": 258.466675,
+          "cube_percent": 53.7848,
+          "mte2_percent": 98.3385,
+          "tasks": [
+            16,
+            42,
+            68
+          ]
+        },
+        {
+          "core": 17,
+          "time_us": 258.483643,
+          "cube_percent": 53.7813,
+          "mte2_percent": 98.3728,
+          "tasks": [
+            17,
+            43,
+            69
+          ]
+        },
+        {
+          "core": 18,
+          "time_us": 258.495148,
+          "cube_percent": 53.77889999999999,
+          "mte2_percent": 98.4594,
+          "tasks": [
+            18,
+            44,
+            70
+          ]
+        },
+        {
+          "core": 19,
+          "time_us": 258.356354,
+          "cube_percent": 53.80779999999999,
+          "mte2_percent": 98.3844,
+          "tasks": [
+            19,
+            45,
+            71
+          ]
+        },
+        {
+          "core": 20,
+          "time_us": 258.56424,
+          "cube_percent": 53.764500000000005,
+          "mte2_percent": 98.453,
+          "tasks": [
+            20,
+            46,
+            72
+          ]
+        },
+        {
+          "core": 21,
+          "time_us": 258.533325,
+          "cube_percent": 53.7709,
+          "mte2_percent": 98.3469,
+          "tasks": [
+            21,
+            47,
+            73
+          ]
+        },
+        {
+          "core": 22,
+          "time_us": 258.447266,
+          "cube_percent": 53.7888,
+          "mte2_percent": 98.3852,
+          "tasks": [
+            22,
+            48,
+            74
+          ]
+        },
+        {
+          "core": 23,
+          "time_us": 258.535767,
+          "cube_percent": 53.770399999999995,
+          "mte2_percent": 98.4723,
+          "tasks": [
+            23,
+            49,
+            75
+          ]
+        },
+        {
+          "core": 24,
+          "time_us": 258.495758,
+          "cube_percent": 53.7787,
+          "mte2_percent": 98.3923,
+          "tasks": [
+            24,
+            50,
+            76
+          ]
+        },
+        {
+          "core": 25,
+          "time_us": 258.556366,
+          "cube_percent": 53.766099999999994,
+          "mte2_percent": 98.44850000000001,
+          "tasks": [
+            25,
+            51,
+            77
+          ]
+        },
+        {
+          "core": 26,
+          "time_us": 258.439392,
+          "cube_percent": 53.790499999999994,
+          "mte2_percent": 98.4914,
+          "tasks": [
+            26,
+            52,
+            78
+          ]
+        },
+        {
+          "core": 27,
+          "time_us": 258.453339,
+          "cube_percent": 53.787600000000005,
+          "mte2_percent": 98.4448,
+          "tasks": [
+            27,
+            53,
+            79
+          ]
+        }
+      ],
+      "cube_median_percent": 53.789649999999995,
+      "mte2_median_percent": 98.44665,
+      "gm_to_l1_tool_kb": 622599.0
+    },
+    {
+      "case": "F04",
+      "task_duration_us": 528.44397,
+      "frequency_mhz": 1650.0,
+      "pmu_cores": 28,
+      "trace_pids": [
+        "core0.cubecore",
+        "core1.cubecore",
+        "core2.cubecore",
+        "core3.cubecore",
+        "core4.cubecore",
+        "core5.cubecore"
+      ],
+      "instruction_loss": [
+        "[2026-11-30 21:57:37] [79895] [ProfTask.cpp:788] [WARN] InstrProf channel 17 (core2.cubecore0) has data loss",
+        "[2026-11-30 21:57:59] [79895] [ProfTask.cpp:788] [WARN] InstrProf channel 23 (core4.cubecore0) has data loss"
+      ],
+      "core_min_us": 436.316376,
+      "core_max_us": 527.209717,
+      "spread_us": 90.89334099999996,
+      "per_core": [
+        {
+          "core": 0,
+          "time_us": 527.209717,
+          "cube_percent": 75.3377,
+          "mte2_percent": 92.9672,
+          "tasks": [
+            0,
+            47,
+            66,
+            85,
+            132,
+            151,
+            186
+          ]
+        },
+        {
+          "core": 1,
+          "time_us": 520.023621,
+          "cube_percent": 69.6957,
+          "mte2_percent": 92.7777,
+          "tasks": [
+            1,
+            48,
+            67,
+            86,
+            133,
+            152,
+            187
+          ]
+        },
+        {
+          "core": 2,
+          "time_us": 523.797546,
+          "cube_percent": 75.8285,
+          "mte2_percent": 93.045,
+          "tasks": [
+            2,
+            49,
+            68,
+            87,
+            134,
+            153,
+            188
+          ]
+        },
+        {
+          "core": 3,
+          "time_us": 519.526062,
+          "cube_percent": 69.7624,
+          "mte2_percent": 90.80080000000001,
+          "tasks": [
+            3,
+            50,
+            69,
+            88,
+            135,
+            154,
+            189
+          ]
+        },
+        {
+          "core": 4,
+          "time_us": 524.200623,
+          "cube_percent": 75.7702,
+          "mte2_percent": 92.8823,
+          "tasks": [
+            4,
+            51,
+            70,
+            89,
+            136,
+            155,
+            190
+          ]
+        },
+        {
+          "core": 5,
+          "time_us": 519.989075,
+          "cube_percent": 69.7003,
+          "mte2_percent": 90.059,
+          "tasks": [
+            5,
+            52,
+            71,
+            90,
+            137,
+            156,
+            191
+          ]
+        },
+        {
+          "core": 6,
+          "time_us": 524.34967,
+          "cube_percent": 75.7487,
+          "mte2_percent": 92.2149,
+          "tasks": [
+            6,
+            53,
+            72,
+            91,
+            138,
+            157,
+            168
+          ]
+        },
+        {
+          "core": 7,
+          "time_us": 519.319397,
+          "cube_percent": 69.7902,
+          "mte2_percent": 93.0063,
+          "tasks": [
+            7,
+            54,
+            73,
+            92,
+            139,
+            158,
+            169
+          ]
+        },
+        {
+          "core": 8,
+          "time_us": 522.077576,
+          "cube_percent": 76.0783,
+          "mte2_percent": 90.5209,
+          "tasks": [
+            8,
+            55,
+            74,
+            93,
+            112,
+            159,
+            170
+          ]
+        },
+        {
+          "core": 9,
+          "time_us": 483.23999,
+          "cube_percent": 62.6719,
+          "mte2_percent": 96.62089999999999,
+          "tasks": [
+            9,
+            28,
+            75,
+            94,
+            113,
+            160,
+            171
+          ]
+        },
+        {
+          "core": 10,
+          "time_us": 502.212738,
+          "cube_percent": 73.156,
+          "mte2_percent": 90.5861,
+          "tasks": [
+            10,
+            29,
+            76,
+            95,
+            114,
+            161,
+            172
+          ]
+        },
+        {
+          "core": 11,
+          "time_us": 478.213348,
+          "cube_percent": 63.33069999999999,
+          "mte2_percent": 96.7807,
+          "tasks": [
+            11,
+            30,
+            77,
+            96,
+            115,
+            162,
+            173
+          ]
+        },
+        {
+          "core": 12,
+          "time_us": 501.005463,
+          "cube_percent": 73.33229999999999,
+          "mte2_percent": 91.1006,
+          "tasks": [
+            12,
+            31,
+            78,
+            97,
+            116,
+            163,
+            174
+          ]
+        },
+        {
+          "core": 13,
+          "time_us": 486.28241,
+          "cube_percent": 68.4057,
+          "mte2_percent": 97.2996,
+          "tasks": [
+            13,
+            32,
+            79,
+            98,
+            117,
+            164,
+            175
+          ]
+        },
+        {
+          "core": 14,
+          "time_us": 524.418152,
+          "cube_percent": 75.7388,
+          "mte2_percent": 89.6037,
+          "tasks": [
+            14,
+            33,
+            80,
+            99,
+            118,
+            165,
+            176
+          ]
+        },
+        {
+          "core": 15,
+          "time_us": 496.507874,
+          "cube_percent": 66.99690000000001,
+          "mte2_percent": 96.8035,
+          "tasks": [
+            15,
+            34,
+            81,
+            100,
+            119,
+            166,
+            177
+          ]
+        },
+        {
+          "core": 16,
+          "time_us": 521.876953,
+          "cube_percent": 76.10759999999999,
+          "mte2_percent": 89.0007,
+          "tasks": [
+            16,
+            35,
+            82,
+            101,
+            120,
+            167,
+            178
+          ]
+        },
+        {
+          "core": 17,
+          "time_us": 497.548492,
+          "cube_percent": 66.8568,
+          "mte2_percent": 95.809,
+          "tasks": [
+            17,
+            36,
+            83,
+            102,
+            121,
+            140,
+            179
+          ]
+        },
+        {
+          "core": 18,
+          "time_us": 513.026062,
+          "cube_percent": 74.51729999999999,
+          "mte2_percent": 93.3587,
+          "tasks": [
+            18,
+            37,
+            56,
+            103,
+            122,
+            141,
+            180
+          ]
+        },
+        {
+          "core": 19,
+          "time_us": 507.367889,
+          "cube_percent": 75.3484,
+          "mte2_percent": 91.9513,
+          "tasks": [
+            19,
+            38,
+            57,
+            104,
+            123,
+            142,
+            181
+          ]
+        },
+        {
+          "core": 20,
+          "time_us": 515.656372,
+          "cube_percent": 74.1372,
+          "mte2_percent": 93.5808,
+          "tasks": [
+            20,
+            39,
+            58,
+            105,
+            124,
+            143,
+            182
+          ]
+        },
+        {
+          "core": 21,
+          "time_us": 507.538788,
+          "cube_percent": 75.323,
+          "mte2_percent": 92.0635,
+          "tasks": [
+            21,
+            40,
+            59,
+            106,
+            125,
+            144,
+            183
+          ]
+        },
+        {
+          "core": 22,
+          "time_us": 517.278809,
+          "cube_percent": 73.9047,
+          "mte2_percent": 92.5702,
+          "tasks": [
+            22,
+            41,
+            60,
+            107,
+            126,
+            145,
+            184
+          ]
+        },
+        {
+          "core": 23,
+          "time_us": 506.735748,
+          "cube_percent": 75.44229999999999,
+          "mte2_percent": 92.97189999999999,
+          "tasks": [
+            23,
+            42,
+            61,
+            108,
+            127,
+            146,
+            185
+          ]
+        },
+        {
+          "core": 24,
+          "time_us": 436.316376,
+          "cube_percent": 69.41199999999999,
+          "mte2_percent": 95.77329999999999,
+          "tasks": [
+            24,
+            43,
+            62,
+            109,
+            128,
+            147
+          ]
+        },
+        {
+          "core": 25,
+          "time_us": 471.962433,
+          "cube_percent": 77.8449,
+          "mte2_percent": 89.0398,
+          "tasks": [
+            25,
+            44,
+            63,
+            110,
+            129,
+            148
+          ]
+        },
+        {
+          "core": 26,
+          "time_us": 446.476349,
+          "cube_percent": 71.16839999999999,
+          "mte2_percent": 93.22890000000001,
+          "tasks": [
+            26,
+            45,
+            64,
+            111,
+            130,
+            149
+          ]
+        },
+        {
+          "core": 27,
+          "time_us": 454.948486,
+          "cube_percent": 69.8431,
+          "mte2_percent": 95.2368,
+          "tasks": [
+            27,
+            46,
+            65,
+            84,
+            131,
+            150
+          ]
+        }
+      ],
+      "cube_median_percent": 73.6185,
+      "mte2_median_percent": 92.92475,
+      "gm_to_l1_tool_kb": 1298439.0
+    },
+    {
+      "case": "F05",
+      "task_duration_us": 437.800995,
+      "frequency_mhz": 1650.0,
+      "pmu_cores": 28,
+      "trace_pids": [
+        "core0.cubecore",
+        "core1.cubecore",
+        "core2.cubecore",
+        "core3.cubecore",
+        "core4.cubecore",
+        "core5.cubecore"
+      ],
+      "instruction_loss": [],
+      "core_min_us": 356.614532,
+      "core_max_us": 436.817566,
+      "spread_us": 80.203034,
+      "per_core": [
+        {
+          "core": 0,
+          "time_us": 412.531525,
+          "cube_percent": 43.3263,
+          "mte2_percent": 95.7955,
+          "tasks": [
+            0,
+            37,
+            74,
+            111,
+            120,
+            145
+          ]
+        },
+        {
+          "core": 1,
+          "time_us": 420.922424,
+          "cube_percent": 48.3602,
+          "mte2_percent": 98.09219999999999,
+          "tasks": [
+            1,
+            38,
+            75,
+            84,
+            121,
+            146
+          ]
+        },
+        {
+          "core": 2,
+          "time_us": 414.224854,
+          "cube_percent": 49.1421,
+          "mte2_percent": 95.4276,
+          "tasks": [
+            2,
+            39,
+            76,
+            85,
+            122,
+            147
+          ]
+        },
+        {
+          "core": 3,
+          "time_us": 422.146667,
+          "cube_percent": 48.219899999999996,
+          "mte2_percent": 98.3888,
+          "tasks": [
+            3,
+            40,
+            77,
+            86,
+            123,
+            148
+          ]
+        },
+        {
+          "core": 4,
+          "time_us": 418.714539,
+          "cube_percent": 48.615199999999994,
+          "mte2_percent": 95.44409999999999,
+          "tasks": [
+            4,
+            41,
+            78,
+            87,
+            124,
+            149
+          ]
+        },
+        {
+          "core": 5,
+          "time_us": 424.058197,
+          "cube_percent": 48.0026,
+          "mte2_percent": 97.9604,
+          "tasks": [
+            5,
+            42,
+            79,
+            88,
+            125,
+            150
+          ]
+        },
+        {
+          "core": 6,
+          "time_us": 423.930298,
+          "cube_percent": 48.016999999999996,
+          "mte2_percent": 95.379,
+          "tasks": [
+            6,
+            43,
+            80,
+            89,
+            126,
+            151
+          ]
+        },
+        {
+          "core": 7,
+          "time_us": 423.464233,
+          "cube_percent": 48.0699,
+          "mte2_percent": 97.8785,
+          "tasks": [
+            7,
+            44,
+            81,
+            90,
+            127,
+            152
+          ]
+        },
+        {
+          "core": 8,
+          "time_us": 420.289703,
+          "cube_percent": 48.433,
+          "mte2_percent": 95.3967,
+          "tasks": [
+            8,
+            45,
+            82,
+            91,
+            128,
+            153
+          ]
+        },
+        {
+          "core": 9,
+          "time_us": 423.569702,
+          "cube_percent": 48.0579,
+          "mte2_percent": 98.2953,
+          "tasks": [
+            9,
+            46,
+            83,
+            92,
+            129,
+            154
+          ]
+        },
+        {
+          "core": 10,
+          "time_us": 420.481812,
+          "cube_percent": 46.049299999999995,
+          "mte2_percent": 95.7679,
+          "tasks": [
+            10,
+            47,
+            56,
+            93,
+            130,
+            155
+          ]
+        },
+        {
+          "core": 11,
+          "time_us": 422.929077,
+          "cube_percent": 45.7829,
+          "mte2_percent": 97.8966,
+          "tasks": [
+            11,
+            48,
+            57,
+            94,
+            131,
+            156
+          ]
+        },
+        {
+          "core": 12,
+          "time_us": 419.855164,
+          "cube_percent": 46.1181,
+          "mte2_percent": 96.6532,
+          "tasks": [
+            12,
+            49,
+            58,
+            95,
+            132,
+            157
+          ]
+        },
+        {
+          "core": 13,
+          "time_us": 435.547272,
+          "cube_percent": 54.7157,
+          "mte2_percent": 95.8798,
+          "tasks": [
+            13,
+            50,
+            59,
+            96,
+            133,
+            158
+          ]
+        },
+        {
+          "core": 14,
+          "time_us": 409.69696,
+          "cube_percent": 41.2024,
+          "mte2_percent": 97.2244,
+          "tasks": [
+            14,
+            51,
+            60,
+            97,
+            134,
+            159
+          ]
+        },
+        {
+          "core": 15,
+          "time_us": 431.213928,
+          "cube_percent": 55.2655,
+          "mte2_percent": 95.9348,
+          "tasks": [
+            15,
+            52,
+            61,
+            98,
+            135,
+            140
+          ]
+        },
+        {
+          "core": 16,
+          "time_us": 407.519989,
+          "cube_percent": 41.4225,
+          "mte2_percent": 97.3641,
+          "tasks": [
+            16,
+            53,
+            62,
+            99,
+            136,
+            141
+          ]
+        },
+        {
+          "core": 17,
+          "time_us": 434.892731,
+          "cube_percent": 54.798,
+          "mte2_percent": 92.5556,
+          "tasks": [
+            17,
+            54,
+            63,
+            100,
+            137,
+            142
+          ]
+        },
+        {
+          "core": 18,
+          "time_us": 411.252716,
+          "cube_percent": 43.461,
+          "mte2_percent": 97.1702,
+          "tasks": [
+            18,
+            55,
+            64,
+            101,
+            138,
+            143
+          ]
+        },
+        {
+          "core": 19,
+          "time_us": 436.817566,
+          "cube_percent": 55.6932,
+          "mte2_percent": 93.29560000000001,
+          "tasks": [
+            19,
+            28,
+            65,
+            102,
+            139,
+            144
+          ]
+        },
+        {
+          "core": 20,
+          "time_us": 373.995758,
+          "cube_percent": 43.808,
+          "mte2_percent": 97.097,
+          "tasks": [
+            20,
+            29,
+            66,
+            103,
+            112
+          ]
+        },
+        {
+          "core": 21,
+          "time_us": 360.042419,
+          "cube_percent": 45.5057,
+          "mte2_percent": 95.295,
+          "tasks": [
+            21,
+            30,
+            67,
+            104,
+            113
+          ]
+        },
+        {
+          "core": 22,
+          "time_us": 372.328491,
+          "cube_percent": 44.0042,
+          "mte2_percent": 97.0785,
+          "tasks": [
+            22,
+            31,
+            68,
+            105,
+            114
+          ]
+        },
+        {
+          "core": 23,
+          "time_us": 356.698181,
+          "cube_percent": 47.3243,
+          "mte2_percent": 95.4991,
+          "tasks": [
+            23,
+            32,
+            69,
+            106,
+            115
+          ]
+        },
+        {
+          "core": 24,
+          "time_us": 370.722412,
+          "cube_percent": 45.534,
+          "mte2_percent": 97.2243,
+          "tasks": [
+            24,
+            33,
+            70,
+            107,
+            116
+          ]
+        },
+        {
+          "core": 25,
+          "time_us": 356.614532,
+          "cube_percent": 47.3354,
+          "mte2_percent": 95.6974,
+          "tasks": [
+            25,
+            34,
+            71,
+            108,
+            117
+          ]
+        },
+        {
+          "core": 26,
+          "time_us": 376.910309,
+          "cube_percent": 44.786500000000004,
+          "mte2_percent": 96.7152,
+          "tasks": [
+            26,
+            35,
+            72,
+            109,
+            118
+          ]
+        },
+        {
+          "core": 27,
+          "time_us": 358.142426,
+          "cube_percent": 47.133399999999995,
+          "mte2_percent": 96.4189,
+          "tasks": [
+            27,
+            36,
+            73,
+            110,
+            119
+          ]
+        }
+      ],
+      "cube_median_percent": 47.32985,
+      "mte2_median_percent": 96.53604999999999,
+      "gm_to_l1_tool_kb": 927239.0
+    }
+  ],
+  "limitations": [
+    "Cross-run comparison descriptive; no paired AB/BA.",
+    "PMU and instruction timeline are different replays; partial data loss prohibits precise causal gap claims.",
+    "No new device/simulation executions."
+  ]
+}

@@ -13,6 +13,7 @@ from tile_plan import (
     panel_schedule,
     resolve_core_count,
     rotate_task,
+    tail_wave_schedule,
 )
 
 ROOT = Path(__file__).resolve().parent
@@ -122,20 +123,24 @@ class PlanChecks(unittest.TestCase):
         for m in (1, 63, 64, 127, 128):
             cfg = kernel_configuration((m,))
             self.assertEqual((cfg["route"], cfg["l1_m"], cfg["l1_n"], cfg["l1_k"]), ("small128-v005", 128, 128, 256))
-        for sizes in ((129,), (256,), (64, 64), (64, 128, 256)):
+        for sizes in ((129,), (256,), (64, 64)):
             self.assertEqual(kernel_configuration(sizes)["route"], "panel256-v006")
+        self.assertEqual(kernel_configuration((64, 128, 256))["route"], "panel256-tail-v008")
+        self.assertEqual(kernel_configuration((64, 128, 256), "v007")["route"], "panel256-v006")
         self.assertEqual(kernel_configuration((64,), "panel256")["l1_n"], 256)
         with self.assertRaises(ValueError):
             kernel_configuration((64,), "unknown")
 
     def test_selected_schedule_has_expected_task_counts_and_no_duplicates(self):
-        expected = {"F01": 64, "F02": 96, "F03": 64, "F04": 192, "F05": 160}
+        expected = {"F01": 64, "F02": 108, "F03": 64, "F04": 192, "F05": 160}
         for case, sizes in CASES.items():
             cfg = kernel_configuration(sizes)
             schedule = kernel_schedule(sizes)
             self.assertEqual(schedule["total_tasks"], expected[case])
             self.assertEqual(sorted(t for c in schedule["per_core"] for t in c["tasks"]), list(range(expected[case])))
-            self.assertEqual(make_group_plans(sizes, cfg["l1_m"], 8192 // cfg["l1_n"])[-1].task_end, expected[case])
+            self.assertEqual(
+                make_group_plans(sizes, cfg["l1_m"], 8192 // cfg["l1_n"])[-1].task_end, 96 if case == "F02" else expected[case]
+            )
         self.assertEqual(kernel_schedule((64,), route_policy="panel256")["total_tasks"], 32)
         self.assertEqual(kernel_schedule((64,))["modeled_max_input_row_units"], 576)
 
@@ -164,6 +169,65 @@ class PlanChecks(unittest.TestCase):
             ],
             [(0, 0)],
         )
+
+    def test_tail_wave_all_core_counts_cover_output_once(self):
+        sizes = (64, 128, 256)
+        expected = Counter({(r, n): 1 for r in range(sum(sizes)) for n in range(64)})
+        for cores in range(1, 29):
+            for order in ("balanced", "linear"):
+                schedule = tail_wave_schedule(sizes, cores, order)
+                seen = Counter()
+                ids = [t for c in schedule["per_core"] for t in c["tasks"]]
+                self.assertEqual(sorted(ids), list(range(schedule["total_tasks"])))
+                for t in ids:
+                    desc = schedule["tasks"][t]
+                    group, row, valid = desc["group"], desc["row_start"], desc["valid_m"]
+                    self.assertTrue(sum(sizes[:group]) <= row < row + valid <= sum(sizes[: group + 1]))
+                    self.assertTrue(0 <= desc["n_start"] < desc["n_start"] + desc["n_width"] <= 8192)
+                    seen.update(
+                        (r, n)
+                        for r in range(row, row + valid)
+                        for n in range(desc["n_start"] // 128, (desc["n_start"] + desc["n_width"]) // 128)
+                    )
+                    # Independently match the runtime ticket-to-parent mapping.
+                    start = schedule["tail_start"]
+                    self.assertEqual(desc["base_task"], t if t < start else start + (t - start) // 2)
+                self.assertEqual(seen, expected)
+                if schedule["tail_split_enabled"]:
+                    self.assertLessEqual(schedule["total_tasks"] - schedule["tail_start"], cores)
+
+    def test_tail_wave_preserves_b_and_quantifies_extra_a(self):
+        schedule = tail_wave_schedule((64, 128, 256))
+        self.assertEqual((schedule["base_total_tasks"], schedule["tail_start"], schedule["total_tasks"]), (96, 84, 108))
+        self.assertEqual(Counter(x["n_width"] for x in schedule["tasks"]), {256: 84, 128: 24})
+        self.assertTrue(all(x["group"] == 2 and x["valid_m"] == 256 for x in schedule["tasks"][84:]))
+        a = sum(x["valid_m"] * 8192 * 2 for x in schedule["tasks"])
+        b = sum(x["n_width"] * 8192 * 2 for x in schedule["tasks"])
+        self.assertEqual((a, b), (272 * 1024**2, 384 * 1024**2))
+        self.assertEqual(sum(x["valid_m"] * x["n_width"] * 8192 * 2 for x in schedule["tasks"]), 2 * 448 * 8192**2)
+        self.assertLess(schedule["modeled_max_input_row_units"], panel_schedule((64, 128, 256))["modeled_max_input_row_units"])
+
+    def test_v007_control_and_non_f02_routes_unchanged(self):
+        for name, sizes in CASES.items():
+            if name != "F02":
+                self.assertEqual(kernel_configuration(sizes), kernel_configuration(sizes, "v007"))
+                self.assertEqual(kernel_schedule(sizes), kernel_schedule(sizes, route_policy="v007"))
+        self.assertEqual(kernel_schedule((64, 128, 256), route_policy="v007")["total_tasks"], 96)
+        self.assertEqual(kernel_configuration((64, 128, 256), n=4096)["route"], "panel256-v006")
+
+    def test_tail_factory_accumulators_clear_only_first_k(self):
+        tree = ast.parse((ROOT / "grouped_gemm.py").read_text())
+        fn = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "_grouped_gemm_tail256")
+        clears = [
+            kw.value
+            for n in ast.walk(fn)
+            if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and n.func.attr == "gemm"
+            for kw in n.keywords
+            if kw.arg == "clear_accum"
+        ]
+        self.assertEqual(len(clears), 6)
+        for clear in clears:
+            self.assertEqual([kt for kt in range(64) if eval(compile(ast.Expression(clear), "<clear>", "eval"), {}, {"kt": kt})], [0])
 
     def test_user_f06_shape_route_and_output_ownership(self):
         import run as runner

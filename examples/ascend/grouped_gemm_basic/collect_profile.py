@@ -8,7 +8,7 @@ import shutil
 import subprocess
 import sys
 import traceback
-from tile_plan import kernel_configuration, run_configuration_id
+from tile_plan import kernel_configuration, kernel_schedule, run_configuration_id
 
 DEVICE_METRICS = "Default,PipeTimeline,Occupancy,Roofline,Memory"
 SIMULATOR_METRICS = "PipeUtilization,ResourceConflictRatio"
@@ -142,6 +142,9 @@ def collect_profiles(args, cases, output, runner, candidate):
             "K": cases[case]["K"],
             "N": cases[case]["N"],
             "kernel_configuration": report["kernel_configuration"]["per_case"][case],
+            "task_schedule": kernel_schedule(
+                cases[case]["sizes"], args.cores, args.route_policy, args.task_order, cases[case]["N"], cases[case]["K"]
+            ),
             "argv": argv,
             "shell_display": shlex.join(argv),
             "status": "planned",
@@ -191,6 +194,8 @@ def collect_profiles(args, cases, output, runner, candidate):
                 declared = child.get("kernel_configuration", {}).get("per_case", {}).get(record["case"])
                 if actual != record["kernel_configuration"] or declared != actual:
                     raise RuntimeError("profile worker shape route does not match the collection plan")
+                if child["cases"][0].get("panel_schedule") != record["task_schedule"]:
+                    raise RuntimeError("profile worker task schedule does not match the collection plan")
                 if child["cases"][0].get("accuracy") != "passed":
                     raise RuntimeError("profile worker did not pass accuracy")
                 record["validation_status"] = child["status"]

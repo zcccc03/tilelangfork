@@ -122,11 +122,78 @@ def panel_schedule(batch_sizes, cores=28, order="balanced", n_blocks=32):
     }
 
 
+def tail_wave_schedule(batch_sizes, cores=28, order="balanced", n_blocks=32):
+    """Split only a short last wave into N128 halves, preserving B reuse.
+
+    Full waves retain N256 tasks. A last wave is split only when both
+    halves fit in one wave. Costs describe logical bytes, never time.
+    """
+    sizes = tuple(batch_sizes)
+    parent = panel_schedule(sizes, cores, order, n_blocks)
+    total, launch = parent["total_tasks"], parent["launch_cores"]
+    remainder = total % launch
+    split = remainder > 0 and 2 * remainder <= launch
+    tail_start = total - remainder if split else total
+    descriptors = []
+    for plan in make_group_plans(sizes, 256, n_blocks):
+        for task in range(plan.task_begin, plan.task_end):
+            local = task - plan.task_begin
+            m_begin = local % plan.m_tiles * 256
+            valid_m = min(256, sizes[plan.group] - m_begin)
+            halves = (0, 1) if task >= tail_start else (0,)
+            for half in halves:
+                descriptors.append(
+                    {
+                        "base_task": task,
+                        "group": plan.group,
+                        "row_start": sum(sizes[: plan.group]) + m_begin,
+                        "valid_m": valid_m,
+                        "n_start": local // plan.m_tiles * 256 + half * 128,
+                        "n_width": 128 if task >= tail_start else 256,
+                    }
+                )
+
+    def model(rotation):
+        per_core = []
+        for core in range(launch):
+            tasks = [rotate_task(t, len(descriptors), launch, rotation) for t in range(core, len(descriptors), launch)]
+            per_core.append(
+                {
+                    "core": core,
+                    "tasks": tasks,
+                    "valid_m_rows": sum(descriptors[t]["valid_m"] for t in tasks),
+                    "padded_m_rows": sum((descriptors[t]["valid_m"] + 15) // 16 * 16 for t in tasks),
+                    "input_row_units": sum(descriptors[t]["valid_m"] + descriptors[t]["n_width"] for t in tasks),
+                }
+            )
+        loads = [x["input_row_units"] for x in per_core]
+        return (max(loads), sum(x * x for x in loads), max(x["padded_m_rows"] for x in per_core), rotation), per_core
+
+    baseline, linear = model(0)
+    rotation = min(range(launch), key=lambda r: model(r)[0]) if order == "balanced" else 0
+    score, selected = model(rotation)
+    return {
+        "order": order,
+        "rotation": rotation,
+        "total_tasks": len(descriptors),
+        "base_total_tasks": total,
+        "launch_cores": launch,
+        "tail_split_enabled": split,
+        "tail_start": tail_start,
+        "tasks": descriptors,
+        "per_core": selected,
+        "linear_per_core": linear,
+        "modeled_max_input_row_units": score[0],
+        "linear_max_input_row_units": baseline[0],
+        "scope": "static mixed N256/N128 GM-to-L1 input/work model; not measured bytes, latency or speedup",
+    }
+
+
 def kernel_configuration(batch_sizes, route_policy="auto", task_order="balanced", k=8192, n=8192):
     """One shared static-shape policy for factory, runner and profiler metadata."""
     sizes = tuple(batch_sizes)
     make_tile_segments(sizes, 128)
-    if route_policy not in ("auto", "panel256") or task_order not in ("balanced", "linear"):
+    if route_policy not in ("auto", "v007", "panel256") or task_order not in ("balanced", "linear"):
         raise ValueError("invalid route policy or task order")
     if n < 128:
         if sizes != (256, 256) or (k, n) != (256, 4):
@@ -144,9 +211,10 @@ def kernel_configuration(batch_sizes, route_policy="auto", task_order="balanced"
             "task_order": "group-m",
             "output_path": "L0C->UB(N16)->GM(N4); no GM workspace",
         }
-    small = route_policy == "auto" and len(sizes) == 1 and sizes[0] <= 128
+    small = route_policy != "panel256" and len(sizes) == 1 and sizes[0] <= 128
+    tail = route_policy == "auto" and sizes == (64, 128, 256) and k == n == 8192
     return {
-        "route": "small128-v005" if small else "panel256-v006",
+        "route": "small128-v005" if small else "panel256-tail-v008" if tail else "panel256-v006",
         "implementation_parent": "group3-v005" if small else "group3-v006",
         "block_m": 128,
         "block_n": 128,
@@ -166,6 +234,8 @@ def kernel_schedule(batch_sizes, cores=28, route_policy="auto", task_order="bala
         raise ValueError("N must be positive and divisible by the selected L1 N")
     if config["route"] == "panel256-v006":
         return panel_schedule(sizes, cores, task_order, n // config["l1_n"])
+    if config["route"] == "panel256-tail-v008":
+        return tail_wave_schedule(sizes, cores, task_order, n // config["l1_n"])
     if not isinstance(cores, int) or isinstance(cores, bool) or cores <= 0:
         raise ValueError("positive integer core count required")
     total = sum(sizes) // 16 if narrow else n // 128
