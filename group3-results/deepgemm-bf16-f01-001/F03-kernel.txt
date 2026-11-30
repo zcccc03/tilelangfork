@@ -1,0 +1,663 @@
+#include <tl_templates/ascend/common.h>
+#include <tl_templates/ascend/debug.h>
+extern "C" __global__ __mix__(1, 2) void kernel_kernel(__gm__ bfloat16_t* gm_a, __gm__ bfloat16_t* gm_b, __gm__ bfloat16_t* gm_d, __gm__ int32_t* grouped_layout, int64_t a_outer_stride, int64_t b_group_stride, int64_t b_outer_stride, int64_t d_outer_stride, int32_t num_groups) {
+  asc_init();
+  __cbuf__ uint8_t *buf_dyn_l1 = (__cbuf__ uint8_t *)0;
+  __ubuf__ uint8_t *buf_dyn_shmem = (__ubuf__ uint8_t *)0;
+  int32_t v = 0;
+  int32_t v_1 = 0;
+  int32_t v_2 = 0;
+  int32_t v_3 = 0;
+  int32_t v_4 = 0;
+  int32_t v_5 = 0;
+  int32_t v_6 = 0;
+  int32_t v_7 = 0;
+  int32_t v_8 = 0;
+  int32_t v_9 = 0;
+  int32_t v_10 = 0;
+  __ca__ bfloat16_t *l0a = (__ca__ bfloat16_t *)0;
+  __cb__ bfloat16_t *l0b = (__cb__ bfloat16_t *)0;
+  __cc__ float *l0c = (__cc__ float *)0;
+  int32_t epilogue_idx = 0;
+  int32_t l0a_version_counter_1 = 0;
+  int32_t l1a_version_counter_2 = 0;
+  int32_t output_ub_aiv0_version_counter_3 = 0;
+  int32_t output_ub_aiv1_version_counter_4 = 0;
+  if ASC_IS_AIC {
+    asc_sync_notify(PIPE_MTE1, PIPE_MTE2, static_cast<event_t>(0));
+    asc_sync_notify(PIPE_MTE1, PIPE_MTE2, static_cast<event_t>(1));
+    asc_sync_notify(PIPE_MTE1, PIPE_MTE2, static_cast<event_t>(2));
+    asc_sync_notify(PIPE_MTE1, PIPE_MTE2, static_cast<event_t>(3));
+    asc_sync_notify(PIPE_M, PIPE_MTE1, static_cast<event_t>(0));
+    asc_sync_notify(PIPE_M, PIPE_MTE1, static_cast<event_t>(1));
+    l0a_version_counter_1 = 0;
+    l1a_version_counter_2 = 0;
+    output_ub_aiv0_version_counter_3 = 0;
+    output_ub_aiv1_version_counter_4 = 0;
+    epilogue_idx = 0;
+    asc_set_mmad_direction_n();
+    v_3 = -1;
+    v_4 = ((int32_t)block_idx);
+    v_6 = 0;
+    v_8 = 0;
+    v_10 = 0;
+    v_9 = grouped_layout[0];
+    v_7 = ((v_9 + 255) >> 8);
+    v_3 = (v_3 + 1);
+    v_2 = ((v_3 * 28) + v_4);
+    int32_t block_idx_1 = v_2;
+    v_5 = 1;
+    while (1) {
+      bool __cond_2 = (num_groups <= v_6);
+      if (__cond_2) {
+        break;
+      }
+      bool __cond_0 = (block_idx_1 < ((v_10 * 32) + (v_7 * 32)));
+      if (__cond_0) {
+        break;
+      }
+      v_6 = (v_6 + 1);
+      bool __cond_1 = (v_6 == num_groups);
+      if (__cond_1) {
+        v_5 = 0;
+        break;
+      }
+      v_8 = (((v_9 + 255) >> 8) * 256);
+      v_10 = (v_10 + v_7);
+      int32_t condval;
+      if (((0 <= v_6) && (v_6 < num_groups))) {
+        condval = grouped_layout[v_6];
+      } else {
+        condval = 0;
+      }
+      v_9 = condval;
+      v_7 = (((v_9 + 255) - v_8) >> 8);
+    }
+    int32_t in_group = (block_idx_1 - (v_10 * 32));
+    int32_t condval_1;
+    if ((v_7 < 4)) {
+      condval_1 = (in_group >> 5);
+    } else {
+      int32_t condval_2;
+      if ((((v_7 * 32) - ((v_7 & 3) * 32)) <= in_group)) {
+        condval_2 = (in_group >> 5);
+      } else {
+        condval_2 = (((in_group >> 7) * 4) + (in_group & 3));
+      }
+      condval_1 = condval_2;
+    }
+    int32_t m = condval_1;
+    int32_t condval_3;
+    if ((v_7 < 4)) {
+      condval_3 = (in_group & 31);
+    } else {
+      int32_t condval_4;
+      if ((((v_7 * 32) - ((v_7 & 3) * 32)) <= in_group)) {
+        condval_4 = (in_group & 31);
+      } else {
+        int32_t condval_5;
+        if ((((in_group & 255) >> 7) == 1)) {
+          condval_5 = ((((in_group >> 7) * 4) + 3) - (in_group >> 5));
+        } else {
+          condval_5 = ((in_group >> 5) - ((in_group >> 7) * 4));
+        }
+        condval_4 = ((condval_5 * 8) + (((in_group >> 2) - ((in_group >> 5) * 8)) ^ (in_group & 3)));
+      }
+      condval_3 = condval_4;
+    }
+    int32_t n = condval_3;
+    v = ((v_8 >> 8) + m);
+    v_1 = n;
+    while (1) {
+      bool __cond_8 = (v_5 == 0);
+      if (__cond_8) {
+        break;
+      }
+      int32_t batch_idx = v_6;
+      int32_t m_tile = 0;
+      m_tile = v;
+      int32_t n_tile = 0;
+      n_tile = v_1;
+      int32_t m_idx = 0;
+      m_idx = (m_tile * 256);
+      int32_t n_idx = 0;
+      n_idx = (n_tile * 256);
+      int32_t actual_n = 0;
+      actual_n = (8192 - (max(n_tile, 31) * 256));
+      for (int32_t k_block_idx = 0; k_block_idx < 64; ++k_block_idx) {
+        asc_sync_wait(PIPE_MTE1, PIPE_MTE2, static_cast<event_t>((l1a_version_counter_2 & 3)));
+        asc_set_gm2l1_nz_para(1, 1, static_cast<uint16_t>(256), 0);
+        asc_copy_gm2l1_nd2nz(((__cbuf__ bfloat16_t*)buf_dyn_l1 + ((l1a_version_counter_2 & 3) * 32768)), (&(gm_a[(((((int64_t)m_tile) * a_outer_stride) * (int64_t)256) + (((int64_t)k_block_idx) * (int64_t)128))])), (((int32_t)a_outer_stride) * 2), static_cast<asc_load_l2_cache_mode>(0), 256, 128, 0, 0);
+        asc_set_gm2l1_nz_para(1, 1, static_cast<uint16_t>(256), 0);
+        asc_copy_gm2l1_nd2nz(((__cbuf__ bfloat16_t*)buf_dyn_l1 + (((l1a_version_counter_2 & 3) * 32768) + 131072)), (&(gm_b[((((((int64_t)n_tile) * b_outer_stride) * (int64_t)256) + (((int64_t)k_block_idx) * (int64_t)128)) + (((int64_t)batch_idx) * b_group_stride))])), (((int32_t)b_outer_stride) * 2), static_cast<asc_load_l2_cache_mode>(4), 256, 128, 0, 0);
+        asc_sync_notify(PIPE_MTE2, PIPE_MTE1, static_cast<event_t>((l1a_version_counter_2 & 3)));
+        for (int32_t k_mad_tile_idx = 0; k_mad_tile_idx < 2; ++k_mad_tile_idx) {
+          if (k_mad_tile_idx == 0) {
+            asc_sync_wait(PIPE_MTE2, PIPE_MTE1, static_cast<event_t>((l1a_version_counter_2 & 3)));
+          }
+          asc_sync_wait(PIPE_M, PIPE_MTE1, static_cast<event_t>((l0a_version_counter_1 & 1)));
+          asc_copy_l12l0a(((__ca__ bfloat16_t*)l0a + ((l0a_version_counter_1 & 1) * 16384)), ((__cbuf__ bfloat16_t*)buf_dyn_l1 + ((l1a_version_counter_2 & 3) * 32768)), 0, (k_mad_tile_idx * 4), 16, 4, 16, 16);
+          asc_copy_l12l0b(((__cb__ bfloat16_t*)l0b + ((l0a_version_counter_1 & 1) * 8192)), ((__cbuf__ bfloat16_t*)buf_dyn_l1 + (((l1a_version_counter_2 & 3) * 32768) + 131072)), 0, (k_mad_tile_idx * 4), 8, 4, 16, 8);
+          asc_sync_notify(PIPE_MTE1, PIPE_M, static_cast<event_t>((l0a_version_counter_1 & 1)));
+          asc_sync_wait(PIPE_MTE1, PIPE_M, static_cast<event_t>((l0a_version_counter_1 & 1)));
+          asc_mmad(((__cc__ float*)l0c), ((__ca__ bfloat16_t*)l0a + ((l0a_version_counter_1 & 1) * 16384)), ((__cb__ bfloat16_t*)l0b + ((l0a_version_counter_1 & 1) * 8192)), 256, 64, 128, (((k_block_idx == 63) && (k_mad_tile_idx == 1)) ? 3 : 2), 1, 0, ((k_block_idx == 0) && (k_mad_tile_idx == 0)));
+          asc_sync_notify(PIPE_M, PIPE_MTE1, static_cast<event_t>((l0a_version_counter_1 & 1)));
+          l0a_version_counter_1 = (l0a_version_counter_1 + 1);
+        }
+        for (int32_t k_mad_tile_idx_1 = 0; k_mad_tile_idx_1 < 2; ++k_mad_tile_idx_1) {
+          asc_sync_wait(PIPE_M, PIPE_MTE1, static_cast<event_t>((l0a_version_counter_1 & 1)));
+          asc_copy_l12l0b(((__cb__ bfloat16_t*)l0b + ((l0a_version_counter_1 & 1) * 8192)), ((__cbuf__ bfloat16_t*)buf_dyn_l1 + (((l1a_version_counter_2 & 3) * 32768) + 131072)), 8, (k_mad_tile_idx_1 * 4), 8, 4, 16, 8);
+          asc_sync_notify(PIPE_MTE1, PIPE_M, static_cast<event_t>((l0a_version_counter_1 & 1)));
+          if (k_mad_tile_idx_1 == 1) {
+            asc_sync_notify(PIPE_MTE1, PIPE_MTE2, static_cast<event_t>((l1a_version_counter_2 & 3)));
+          }
+          asc_sync_wait(PIPE_MTE1, PIPE_M, static_cast<event_t>((l0a_version_counter_1 & 1)));
+          asc_mmad(((__cc__ float*)l0c + 32768), ((__ca__ bfloat16_t*)l0a + ((l0a_version_counter_1 & 1) * 16384)), ((__cb__ bfloat16_t*)l0b + ((l0a_version_counter_1 & 1) * 8192)), 256, 64, 128, (((k_block_idx == 63) && (k_mad_tile_idx_1 == 1)) ? 3 : 2), 1, 0, ((k_block_idx == 0) && (k_mad_tile_idx_1 == 0)));
+          asc_sync_notify(PIPE_M, PIPE_MTE1, static_cast<event_t>((l0a_version_counter_1 & 1)));
+          l0a_version_counter_1 = (l0a_version_counter_1 + 1);
+        }
+        l1a_version_counter_2 = (l1a_version_counter_2 + 1);
+      }
+      int8_t __cond_3_aiv0 = ((int8_t)(bool)0);
+      __cond_3_aiv0 = ((int8_t)((epilogue_idx & 1) == 0));
+      int8_t __cond_3_aiv1 = ((int8_t)(bool)0);
+      __cond_3_aiv1 = ((int8_t)((epilogue_idx & 1) == 1));
+      epilogue_idx = (epilogue_idx + 1);
+      int8_t __cond_4_aiv0 = ((int8_t)(bool)0);
+      __cond_4_aiv0 = ((int8_t)((epilogue_idx & 1) == 0));
+      int8_t __cond_4_aiv1 = ((int8_t)(bool)0);
+      __cond_4_aiv1 = ((int8_t)((epilogue_idx & 1) == 1));
+      epilogue_idx = (epilogue_idx + 1);
+      v_3 = (v_3 + 1);
+      v_2 = ((v_3 * 28) + v_4);
+      int32_t block_idx_2 = 0;
+      block_idx_2 = v_2;
+      v_5 = 1;
+      while (1) {
+        bool __cond_7 = (num_groups <= v_6);
+        if (__cond_7) {
+          break;
+        }
+        bool __cond_5 = (block_idx_2 < ((v_10 * 32) + (v_7 * 32)));
+        if (__cond_5) {
+          break;
+        }
+        v_6 = (v_6 + 1);
+        bool __cond_6 = (v_6 == num_groups);
+        if (__cond_6) {
+          v_5 = 0;
+          break;
+        }
+        v_8 = (((v_9 + 255) >> 8) * 256);
+        v_10 = (v_10 + v_7);
+        int32_t condval_6;
+        if (((0 <= v_6) && (v_6 < num_groups))) {
+          condval_6 = grouped_layout[v_6];
+        } else {
+          condval_6 = 0;
+        }
+        v_9 = condval_6;
+        v_7 = (((v_9 + 255) - v_8) >> 8);
+      }
+      int32_t in_group_1 = 0;
+      in_group_1 = (block_idx_2 - (v_10 * 32));
+      int32_t m_1 = 0;
+      int32_t condval_7;
+      if ((v_7 < 4)) {
+        condval_7 = (in_group_1 >> 5);
+      } else {
+        int32_t condval_8;
+        if ((((v_7 * 32) - ((v_7 & 3) * 32)) <= in_group_1)) {
+          condval_8 = (in_group_1 >> 5);
+        } else {
+          condval_8 = (((in_group_1 >> 7) * 4) + (in_group_1 & 3));
+        }
+        condval_7 = condval_8;
+      }
+      m_1 = condval_7;
+      int32_t n_1 = 0;
+      int32_t condval_9;
+      if ((v_7 < 4)) {
+        condval_9 = (in_group_1 & 31);
+      } else {
+        int32_t condval_10;
+        if ((((v_7 * 32) - ((v_7 & 3) * 32)) <= in_group_1)) {
+          condval_10 = (in_group_1 & 31);
+        } else {
+          int32_t condval_11;
+          if ((((in_group_1 & 255) >> 7) == 1)) {
+            condval_11 = ((((in_group_1 >> 7) * 4) + 3) - (in_group_1 >> 5));
+          } else {
+            condval_11 = ((in_group_1 >> 5) - ((in_group_1 >> 7) * 4));
+          }
+          condval_10 = ((condval_11 * 8) + (((in_group_1 >> 2) - ((in_group_1 >> 5) * 8)) ^ (in_group_1 & 3)));
+        }
+        condval_9 = condval_10;
+      }
+      n_1 = condval_9;
+      v = ((v_8 >> 8) + m_1);
+      v_1 = n_1;
+      if ((bool)__cond_3_aiv0) {
+        asc_sync_intra_wait(PIPE_FIX, (output_ub_aiv0_version_counter_3 & 3));
+        asc_set_l0c_copy_nz_para(1, 0, 0);
+        asc_copy_l0c2ub((&(((__ubuf__ bfloat16_t*)buf_dyn_shmem)[((((int64_t)output_ub_aiv0_version_counter_3) & (int64_t)3) * (int64_t)32768)])), ((__cc__ float*)l0c), 128, 256, 128, 256, 0, static_cast<asc_dual_dst_mode>(0), static_cast<asc_unit_flag_mode>(3), static_cast<asc_quant_mode>(16), static_cast<asc_relu_pre_mode>(0), 0, 1, 0, 0);
+        asc_sync_intra_arrive(PIPE_FIX, ((output_ub_aiv0_version_counter_3 & 3) + 4));
+        output_ub_aiv0_version_counter_3 = (output_ub_aiv0_version_counter_3 + 1);
+      }
+      if ((bool)__cond_3_aiv1) {
+        asc_sync_intra_wait(PIPE_FIX, ((output_ub_aiv1_version_counter_4 & 3) + 16));
+        asc_set_l0c_copy_nz_para(1, 0, 0);
+        asc_copy_l0c2ub((&(((__ubuf__ bfloat16_t*)buf_dyn_shmem)[((((int64_t)output_ub_aiv1_version_counter_4) & (int64_t)3) * (int64_t)32768)])), ((__cc__ float*)l0c), 128, 256, 128, 256, 1, static_cast<asc_dual_dst_mode>(0), static_cast<asc_unit_flag_mode>(3), static_cast<asc_quant_mode>(16), static_cast<asc_relu_pre_mode>(0), 0, 1, 0, 0);
+        asc_sync_intra_arrive(PIPE_FIX, ((output_ub_aiv1_version_counter_4 & 3) + 20));
+        output_ub_aiv1_version_counter_4 = (output_ub_aiv1_version_counter_4 + 1);
+      }
+      if ((bool)__cond_4_aiv0) {
+        asc_sync_intra_wait(PIPE_FIX, (output_ub_aiv0_version_counter_3 & 3));
+        asc_set_l0c_copy_nz_para(1, 0, 0);
+        asc_copy_l0c2ub((&(((__ubuf__ bfloat16_t*)buf_dyn_shmem)[((((int64_t)output_ub_aiv0_version_counter_3) & (int64_t)3) * (int64_t)32768)])), ((__cc__ float*)l0c + 32768), 128, 256, 128, 256, 0, static_cast<asc_dual_dst_mode>(0), static_cast<asc_unit_flag_mode>(3), static_cast<asc_quant_mode>(16), static_cast<asc_relu_pre_mode>(0), 0, 1, 0, 0);
+        asc_sync_intra_arrive(PIPE_FIX, ((output_ub_aiv0_version_counter_3 & 3) + 4));
+        output_ub_aiv0_version_counter_3 = (output_ub_aiv0_version_counter_3 + 1);
+      }
+      if ((bool)__cond_4_aiv1) {
+        asc_sync_intra_wait(PIPE_FIX, ((output_ub_aiv1_version_counter_4 & 3) + 16));
+        asc_set_l0c_copy_nz_para(1, 0, 0);
+        asc_copy_l0c2ub((&(((__ubuf__ bfloat16_t*)buf_dyn_shmem)[((((int64_t)output_ub_aiv1_version_counter_4) & (int64_t)3) * (int64_t)32768)])), ((__cc__ float*)l0c + 32768), 128, 256, 128, 256, 1, static_cast<asc_dual_dst_mode>(0), static_cast<asc_unit_flag_mode>(3), static_cast<asc_quant_mode>(16), static_cast<asc_relu_pre_mode>(0), 0, 1, 0, 0);
+        asc_sync_intra_arrive(PIPE_FIX, ((output_ub_aiv1_version_counter_4 & 3) + 20));
+        output_ub_aiv1_version_counter_4 = (output_ub_aiv1_version_counter_4 + 1);
+      }
+    }
+    asc_sync_wait(PIPE_MTE1, PIPE_MTE2, static_cast<event_t>(0));
+    asc_sync_wait(PIPE_MTE1, PIPE_MTE2, static_cast<event_t>(1));
+    asc_sync_wait(PIPE_MTE1, PIPE_MTE2, static_cast<event_t>(2));
+    asc_sync_wait(PIPE_MTE1, PIPE_MTE2, static_cast<event_t>(3));
+    asc_sync_intra_wait(PIPE_FIX, 0);
+    asc_sync_intra_wait(PIPE_FIX, 1);
+    asc_sync_intra_wait(PIPE_FIX, 2);
+    asc_sync_intra_wait(PIPE_FIX, 3);
+    asc_sync_intra_wait(PIPE_FIX, 16);
+    asc_sync_intra_wait(PIPE_FIX, 17);
+    asc_sync_intra_wait(PIPE_FIX, 18);
+    asc_sync_intra_wait(PIPE_FIX, 19);
+    asc_sync_wait(PIPE_M, PIPE_MTE1, static_cast<event_t>(0));
+    asc_sync_wait(PIPE_M, PIPE_MTE1, static_cast<event_t>(1));
+  }
+  if ASC_IS_AIV {
+    int32_t sid = asc_get_sub_block_id();
+    if (sid == 0) {
+      asc_sync_intra_arrive(PIPE_MTE3, 0);
+      asc_sync_intra_arrive(PIPE_MTE3, 1);
+      asc_sync_intra_arrive(PIPE_MTE3, 2);
+      asc_sync_intra_arrive(PIPE_MTE3, 3);
+      output_ub_aiv0_version_counter_3 = 0;
+      epilogue_idx = 0;
+      v_3 = -1;
+      v_4 = ((int32_t)block_idx);
+      v_6 = 0;
+      v_8 = 0;
+      v_10 = 0;
+      v_9 = grouped_layout[0];
+      v_7 = ((v_9 + 255) >> 8);
+      v_3 = (v_3 + 1);
+      v_2 = ((v_3 * 28) + v_4);
+      int32_t block_idx_3 = v_2;
+      v_5 = 1;
+      while (1) {
+        bool __cond_2_1 = (num_groups <= v_6);
+        if (__cond_2_1) {
+          break;
+        }
+        bool __cond_0_1 = (block_idx_3 < ((v_10 * 32) + (v_7 * 32)));
+        if (__cond_0_1) {
+          break;
+        }
+        v_6 = (v_6 + 1);
+        bool __cond_1_1 = (v_6 == num_groups);
+        if (__cond_1_1) {
+          v_5 = 0;
+          break;
+        }
+        v_8 = (((v_9 + 255) >> 8) * 256);
+        v_10 = (v_10 + v_7);
+        int32_t condval_12;
+        if (((0 <= v_6) && (v_6 < num_groups))) {
+          condval_12 = grouped_layout[v_6];
+        } else {
+          condval_12 = 0;
+        }
+        v_9 = condval_12;
+        v_7 = (((v_9 + 255) - v_8) >> 8);
+      }
+      int32_t in_group_2 = (block_idx_3 - (v_10 * 32));
+      int32_t condval_13;
+      if ((v_7 < 4)) {
+        condval_13 = (in_group_2 >> 5);
+      } else {
+        int32_t condval_14;
+        if ((((v_7 * 32) - ((v_7 & 3) * 32)) <= in_group_2)) {
+          condval_14 = (in_group_2 >> 5);
+        } else {
+          condval_14 = (((in_group_2 >> 7) * 4) + (in_group_2 & 3));
+        }
+        condval_13 = condval_14;
+      }
+      int32_t m_2 = condval_13;
+      int32_t condval_15;
+      if ((v_7 < 4)) {
+        condval_15 = (in_group_2 & 31);
+      } else {
+        int32_t condval_16;
+        if ((((v_7 * 32) - ((v_7 & 3) * 32)) <= in_group_2)) {
+          condval_16 = (in_group_2 & 31);
+        } else {
+          int32_t condval_17;
+          if ((((in_group_2 & 255) >> 7) == 1)) {
+            condval_17 = ((((in_group_2 >> 7) * 4) + 3) - (in_group_2 >> 5));
+          } else {
+            condval_17 = ((in_group_2 >> 5) - ((in_group_2 >> 7) * 4));
+          }
+          condval_16 = ((condval_17 * 8) + (((in_group_2 >> 2) - ((in_group_2 >> 5) * 8)) ^ (in_group_2 & 3)));
+        }
+        condval_15 = condval_16;
+      }
+      int32_t n_2 = condval_15;
+      v = ((v_8 >> 8) + m_2);
+      v_1 = n_2;
+      while (1) {
+        bool __cond_8_1 = (v_5 == 0);
+        if (__cond_8_1) {
+          break;
+        }
+        int32_t batch_idx_1 = v_6;
+        int32_t m_tile_1 = 0;
+        m_tile_1 = v;
+        int32_t n_tile_1 = 0;
+        n_tile_1 = v_1;
+        int32_t m_idx_1 = 0;
+        m_idx_1 = (m_tile_1 * 256);
+        int32_t n_idx_1 = 0;
+        n_idx_1 = (n_tile_1 * 256);
+        int32_t actual_n_1 = 0;
+        actual_n_1 = (8192 - (max(n_tile_1, 31) * 256));
+        int8_t __cond_3_aiv0_1 = ((int8_t)(bool)0);
+        __cond_3_aiv0_1 = ((int8_t)((epilogue_idx & 1) == 0));
+        int8_t __cond_3_aiv1_1 = ((int8_t)(bool)0);
+        __cond_3_aiv1_1 = ((int8_t)((epilogue_idx & 1) == 1));
+        epilogue_idx = (epilogue_idx + 1);
+        int8_t __cond_4_aiv0_1 = ((int8_t)(bool)0);
+        __cond_4_aiv0_1 = ((int8_t)((epilogue_idx & 1) == 0));
+        int8_t __cond_4_aiv1_1 = ((int8_t)(bool)0);
+        __cond_4_aiv1_1 = ((int8_t)((epilogue_idx & 1) == 1));
+        epilogue_idx = (epilogue_idx + 1);
+        v_3 = (v_3 + 1);
+        v_2 = ((v_3 * 28) + v_4);
+        int32_t block_idx_4 = 0;
+        block_idx_4 = v_2;
+        v_5 = 1;
+        while (1) {
+          bool __cond_7_1 = (num_groups <= v_6);
+          if (__cond_7_1) {
+            break;
+          }
+          bool __cond_5_1 = (block_idx_4 < ((v_10 * 32) + (v_7 * 32)));
+          if (__cond_5_1) {
+            break;
+          }
+          v_6 = (v_6 + 1);
+          bool __cond_6_1 = (v_6 == num_groups);
+          if (__cond_6_1) {
+            v_5 = 0;
+            break;
+          }
+          v_8 = (((v_9 + 255) >> 8) * 256);
+          v_10 = (v_10 + v_7);
+          int32_t condval_18;
+          if (((0 <= v_6) && (v_6 < num_groups))) {
+            condval_18 = grouped_layout[v_6];
+          } else {
+            condval_18 = 0;
+          }
+          v_9 = condval_18;
+          v_7 = (((v_9 + 255) - v_8) >> 8);
+        }
+        int32_t in_group_3 = 0;
+        in_group_3 = (block_idx_4 - (v_10 * 32));
+        int32_t m_3 = 0;
+        int32_t condval_19;
+        if ((v_7 < 4)) {
+          condval_19 = (in_group_3 >> 5);
+        } else {
+          int32_t condval_20;
+          if ((((v_7 * 32) - ((v_7 & 3) * 32)) <= in_group_3)) {
+            condval_20 = (in_group_3 >> 5);
+          } else {
+            condval_20 = (((in_group_3 >> 7) * 4) + (in_group_3 & 3));
+          }
+          condval_19 = condval_20;
+        }
+        m_3 = condval_19;
+        int32_t n_3 = 0;
+        int32_t condval_21;
+        if ((v_7 < 4)) {
+          condval_21 = (in_group_3 & 31);
+        } else {
+          int32_t condval_22;
+          if ((((v_7 * 32) - ((v_7 & 3) * 32)) <= in_group_3)) {
+            condval_22 = (in_group_3 & 31);
+          } else {
+            int32_t condval_23;
+            if ((((in_group_3 & 255) >> 7) == 1)) {
+              condval_23 = ((((in_group_3 >> 7) * 4) + 3) - (in_group_3 >> 5));
+            } else {
+              condval_23 = ((in_group_3 >> 5) - ((in_group_3 >> 7) * 4));
+            }
+            condval_22 = ((condval_23 * 8) + (((in_group_3 >> 2) - ((in_group_3 >> 5) * 8)) ^ (in_group_3 & 3)));
+          }
+          condval_21 = condval_22;
+        }
+        n_3 = condval_21;
+        v = ((v_8 >> 8) + m_3);
+        v_1 = n_3;
+        if ((bool)__cond_3_aiv0_1) {
+          asc_sync_intra_wait(PIPE_MTE3, ((output_ub_aiv0_version_counter_3 & 3) + 4));
+          asc_copy_ub2gm_align((__gm__ uint8_t*)((&(gm_d[((((int64_t)n_tile_1) * (int64_t)256) + ((((int64_t)m_tile_1) * d_outer_stride) * (int64_t)256))]))), (__ubuf__ uint8_t*)((&(((__ubuf__ bfloat16_t*)buf_dyn_shmem)[((((int64_t)output_ub_aiv0_version_counter_3) & (int64_t)3) * (int64_t)32768)]))), 256, 256, static_cast<asc_store_l2_cache_mode>(4), (d_outer_stride * (int64_t)2), 256);
+          asc_sync_intra_arrive(PIPE_MTE3, (output_ub_aiv0_version_counter_3 & 3));
+          output_ub_aiv0_version_counter_3 = (output_ub_aiv0_version_counter_3 + 1);
+        }
+        if ((bool)__cond_4_aiv0_1) {
+          asc_sync_intra_wait(PIPE_MTE3, ((output_ub_aiv0_version_counter_3 & 3) + 4));
+          asc_copy_ub2gm_align((__gm__ uint8_t*)((&(gm_d[(((((int64_t)n_tile_1) * (int64_t)256) + ((((int64_t)m_tile_1) * d_outer_stride) * (int64_t)256)) + (int64_t)128)]))), (__ubuf__ uint8_t*)((&(((__ubuf__ bfloat16_t*)buf_dyn_shmem)[((((int64_t)output_ub_aiv0_version_counter_3) & (int64_t)3) * (int64_t)32768)]))), 256, 256, static_cast<asc_store_l2_cache_mode>(4), (d_outer_stride * (int64_t)2), 256);
+          asc_sync_intra_arrive(PIPE_MTE3, (output_ub_aiv0_version_counter_3 & 3));
+          output_ub_aiv0_version_counter_3 = (output_ub_aiv0_version_counter_3 + 1);
+        }
+      }
+    } else {
+      asc_sync_intra_arrive(PIPE_MTE3, 0);
+      asc_sync_intra_arrive(PIPE_MTE3, 1);
+      asc_sync_intra_arrive(PIPE_MTE3, 2);
+      asc_sync_intra_arrive(PIPE_MTE3, 3);
+      output_ub_aiv1_version_counter_4 = 0;
+      epilogue_idx = 0;
+      v_3 = -1;
+      v_4 = ((int32_t)block_idx);
+      v_6 = 0;
+      v_8 = 0;
+      v_10 = 0;
+      v_9 = grouped_layout[0];
+      v_7 = ((v_9 + 255) >> 8);
+      v_3 = (v_3 + 1);
+      v_2 = ((v_3 * 28) + v_4);
+      int32_t block_idx_5 = v_2;
+      v_5 = 1;
+      while (1) {
+        bool __cond_2_2 = (num_groups <= v_6);
+        if (__cond_2_2) {
+          break;
+        }
+        bool __cond_0_2 = (block_idx_5 < ((v_10 * 32) + (v_7 * 32)));
+        if (__cond_0_2) {
+          break;
+        }
+        v_6 = (v_6 + 1);
+        bool __cond_1_2 = (v_6 == num_groups);
+        if (__cond_1_2) {
+          v_5 = 0;
+          break;
+        }
+        v_8 = (((v_9 + 255) >> 8) * 256);
+        v_10 = (v_10 + v_7);
+        int32_t condval_24;
+        if (((0 <= v_6) && (v_6 < num_groups))) {
+          condval_24 = grouped_layout[v_6];
+        } else {
+          condval_24 = 0;
+        }
+        v_9 = condval_24;
+        v_7 = (((v_9 + 255) - v_8) >> 8);
+      }
+      int32_t in_group_4 = (block_idx_5 - (v_10 * 32));
+      int32_t condval_25;
+      if ((v_7 < 4)) {
+        condval_25 = (in_group_4 >> 5);
+      } else {
+        int32_t condval_26;
+        if ((((v_7 * 32) - ((v_7 & 3) * 32)) <= in_group_4)) {
+          condval_26 = (in_group_4 >> 5);
+        } else {
+          condval_26 = (((in_group_4 >> 7) * 4) + (in_group_4 & 3));
+        }
+        condval_25 = condval_26;
+      }
+      int32_t m_4 = condval_25;
+      int32_t condval_27;
+      if ((v_7 < 4)) {
+        condval_27 = (in_group_4 & 31);
+      } else {
+        int32_t condval_28;
+        if ((((v_7 * 32) - ((v_7 & 3) * 32)) <= in_group_4)) {
+          condval_28 = (in_group_4 & 31);
+        } else {
+          int32_t condval_29;
+          if ((((in_group_4 & 255) >> 7) == 1)) {
+            condval_29 = ((((in_group_4 >> 7) * 4) + 3) - (in_group_4 >> 5));
+          } else {
+            condval_29 = ((in_group_4 >> 5) - ((in_group_4 >> 7) * 4));
+          }
+          condval_28 = ((condval_29 * 8) + (((in_group_4 >> 2) - ((in_group_4 >> 5) * 8)) ^ (in_group_4 & 3)));
+        }
+        condval_27 = condval_28;
+      }
+      int32_t n_4 = condval_27;
+      v = ((v_8 >> 8) + m_4);
+      v_1 = n_4;
+      while (1) {
+        bool __cond_8_2 = (v_5 == 0);
+        if (__cond_8_2) {
+          break;
+        }
+        int32_t batch_idx_2 = v_6;
+        int32_t m_tile_2 = 0;
+        m_tile_2 = v;
+        int32_t n_tile_2 = 0;
+        n_tile_2 = v_1;
+        int32_t m_idx_2 = 0;
+        m_idx_2 = (m_tile_2 * 256);
+        int32_t n_idx_2 = 0;
+        n_idx_2 = (n_tile_2 * 256);
+        int32_t actual_n_2 = 0;
+        actual_n_2 = (8192 - (max(n_tile_2, 31) * 256));
+        int8_t __cond_3_aiv0_2 = ((int8_t)(bool)0);
+        __cond_3_aiv0_2 = ((int8_t)((epilogue_idx & 1) == 0));
+        int8_t __cond_3_aiv1_2 = ((int8_t)(bool)0);
+        __cond_3_aiv1_2 = ((int8_t)((epilogue_idx & 1) == 1));
+        epilogue_idx = (epilogue_idx + 1);
+        int8_t __cond_4_aiv0_2 = ((int8_t)(bool)0);
+        __cond_4_aiv0_2 = ((int8_t)((epilogue_idx & 1) == 0));
+        int8_t __cond_4_aiv1_2 = ((int8_t)(bool)0);
+        __cond_4_aiv1_2 = ((int8_t)((epilogue_idx & 1) == 1));
+        epilogue_idx = (epilogue_idx + 1);
+        v_3 = (v_3 + 1);
+        v_2 = ((v_3 * 28) + v_4);
+        int32_t block_idx_6 = 0;
+        block_idx_6 = v_2;
+        v_5 = 1;
+        while (1) {
+          bool __cond_7_2 = (num_groups <= v_6);
+          if (__cond_7_2) {
+            break;
+          }
+          bool __cond_5_2 = (block_idx_6 < ((v_10 * 32) + (v_7 * 32)));
+          if (__cond_5_2) {
+            break;
+          }
+          v_6 = (v_6 + 1);
+          bool __cond_6_2 = (v_6 == num_groups);
+          if (__cond_6_2) {
+            v_5 = 0;
+            break;
+          }
+          v_8 = (((v_9 + 255) >> 8) * 256);
+          v_10 = (v_10 + v_7);
+          int32_t condval_30;
+          if (((0 <= v_6) && (v_6 < num_groups))) {
+            condval_30 = grouped_layout[v_6];
+          } else {
+            condval_30 = 0;
+          }
+          v_9 = condval_30;
+          v_7 = (((v_9 + 255) - v_8) >> 8);
+        }
+        int32_t in_group_5 = 0;
+        in_group_5 = (block_idx_6 - (v_10 * 32));
+        int32_t m_5 = 0;
+        int32_t condval_31;
+        if ((v_7 < 4)) {
+          condval_31 = (in_group_5 >> 5);
+        } else {
+          int32_t condval_32;
+          if ((((v_7 * 32) - ((v_7 & 3) * 32)) <= in_group_5)) {
+            condval_32 = (in_group_5 >> 5);
+          } else {
+            condval_32 = (((in_group_5 >> 7) * 4) + (in_group_5 & 3));
+          }
+          condval_31 = condval_32;
+        }
+        m_5 = condval_31;
+        int32_t n_5 = 0;
+        int32_t condval_33;
+        if ((v_7 < 4)) {
+          condval_33 = (in_group_5 & 31);
+        } else {
+          int32_t condval_34;
+          if ((((v_7 * 32) - ((v_7 & 3) * 32)) <= in_group_5)) {
+            condval_34 = (in_group_5 & 31);
+          } else {
+            int32_t condval_35;
+            if ((((in_group_5 & 255) >> 7) == 1)) {
+              condval_35 = ((((in_group_5 >> 7) * 4) + 3) - (in_group_5 >> 5));
+            } else {
+              condval_35 = ((in_group_5 >> 5) - ((in_group_5 >> 7) * 4));
+            }
+            condval_34 = ((condval_35 * 8) + (((in_group_5 >> 2) - ((in_group_5 >> 5) * 8)) ^ (in_group_5 & 3)));
+          }
+          condval_33 = condval_34;
+        }
+        n_5 = condval_33;
+        v = ((v_8 >> 8) + m_5);
+        v_1 = n_5;
+        if ((bool)__cond_3_aiv1_2) {
+          asc_sync_intra_wait(PIPE_MTE3, ((output_ub_aiv1_version_counter_4 & 3) + 4));
+          asc_copy_ub2gm_align((__gm__ uint8_t*)((&(gm_d[((((int64_t)n_tile_2) * (int64_t)256) + ((((int64_t)m_tile_2) * d_outer_stride) * (int64_t)256))]))), (__ubuf__ uint8_t*)((&(((__ubuf__ bfloat16_t*)buf_dyn_shmem)[((((int64_t)output_ub_aiv1_version_counter_4) & (int64_t)3) * (int64_t)32768)]))), 256, 256, static_cast<asc_store_l2_cache_mode>(4), (d_outer_stride * (int64_t)2), 256);
+          asc_sync_intra_arrive(PIPE_MTE3, (output_ub_aiv1_version_counter_4 & 3));
+          output_ub_aiv1_version_counter_4 = (output_ub_aiv1_version_counter_4 + 1);
+        }
+        if ((bool)__cond_4_aiv1_2) {
+          asc_sync_intra_wait(PIPE_MTE3, ((output_ub_aiv1_version_counter_4 & 3) + 4));
+          asc_copy_ub2gm_align((__gm__ uint8_t*)((&(gm_d[(((((int64_t)n_tile_2) * (int64_t)256) + ((((int64_t)m_tile_2) * d_outer_stride) * (int64_t)256)) + (int64_t)128)]))), (__ubuf__ uint8_t*)((&(((__ubuf__ bfloat16_t*)buf_dyn_shmem)[((((int64_t)output_ub_aiv1_version_counter_4) & (int64_t)3) * (int64_t)32768)]))), 256, 256, static_cast<asc_store_l2_cache_mode>(4), (d_outer_stride * (int64_t)2), 256);
+          asc_sync_intra_arrive(PIPE_MTE3, (output_ub_aiv1_version_counter_4 & 3));
+          output_ub_aiv1_version_counter_4 = (output_ub_aiv1_version_counter_4 + 1);
+        }
+      }
+    }
+  }
+}
+

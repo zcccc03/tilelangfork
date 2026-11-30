@@ -1,0 +1,539 @@
+{
+  "schema": "deepgemm/bf16-mgroup-benchmark@1",
+  "status": "completed",
+  "mode": "device",
+  "cases": [
+    {
+      "case": "F01",
+      "sizes": [
+        64
+      ],
+      "logical_M": 64,
+      "physical_M": 256,
+      "N": 8192,
+      "K": 8192,
+      "group_starts": [
+        0
+      ],
+      "grouped_layout": [
+        64
+      ],
+      "dtype": "bfloat16",
+      "reference": "FP32 per-group matmul, HF32 disabled, converted to BF16",
+      "status": "completed",
+      "phase": "completed",
+      "seed": 2026,
+      "config": {
+        "block_m": 256,
+        "block_n": 256,
+        "block_k": 128,
+        "mad_m": 256,
+        "mad_n": 128,
+        "mad_k": 64,
+        "num_l1_stages": 4,
+        "num_l0_stages": 2,
+        "num_epilogue_stages": 4,
+        "num_l1_sf_stages": 0,
+        "sf_k_blocks": 0,
+        "l2_ctrl_a": 0,
+        "l2_ctrl_b": 4,
+        "l2_ctrl_store_cd": 4,
+        "num_blocks": 28,
+        "direct_store": false,
+        "dual_aiv_dequant": false,
+        "resident_a": false,
+        "resident_b": false,
+        "resident_sf": false
+      },
+      "errors": [
+        {
+          "group": 0,
+          "max_abs": 0.0
+        }
+      ],
+      "accuracy": "passed",
+      "latency_ms_samples": [
+        0.16603389978408814,
+        0.16513960361480712,
+        0.16495029926300048,
+        0.16507710218429567,
+        0.16448559761047363,
+        0.1661473035812378,
+        0.16503050327301025,
+        0.16547290086746216,
+        0.16545369625091552,
+        0.16580810546875,
+        0.165528404712677,
+        0.16516469717025756,
+        0.1655830979347229,
+        0.16511410474777222,
+        0.16487250328063965,
+        0.16510210037231446,
+        0.16534219980239867,
+        0.16545519828796387,
+        0.16520169973373414,
+        0.16499099731445313,
+        0.16502369642257692,
+        0.16552189588546753,
+        0.16542719602584838,
+        0.1651319980621338,
+        0.16507099866867064,
+        0.1655846953392029,
+        0.16656559705734253,
+        0.16509050130844116,
+        0.16467690467834473,
+        0.16476089954376222
+      ],
+      "latency_ms_median": 0.16515215039253234,
+      "latency_ms_mean": 0.16529361327489217,
+      "useful_flops": 8589934592,
+      "useful_tflops": 52.01224792764436,
+      "mfu_nominal_percent": 13.759853949112264
+    },
+    {
+      "case": "F02",
+      "sizes": [
+        64,
+        128,
+        256
+      ],
+      "logical_M": 448,
+      "physical_M": 768,
+      "N": 8192,
+      "K": 8192,
+      "group_starts": [
+        0,
+        256,
+        512
+      ],
+      "grouped_layout": [
+        64,
+        384,
+        768
+      ],
+      "dtype": "bfloat16",
+      "reference": "FP32 per-group matmul, HF32 disabled, converted to BF16",
+      "status": "completed",
+      "phase": "completed",
+      "seed": 2027,
+      "config": {
+        "block_m": 256,
+        "block_n": 256,
+        "block_k": 128,
+        "mad_m": 256,
+        "mad_n": 128,
+        "mad_k": 64,
+        "num_l1_stages": 4,
+        "num_l0_stages": 2,
+        "num_epilogue_stages": 4,
+        "num_l1_sf_stages": 0,
+        "sf_k_blocks": 0,
+        "l2_ctrl_a": 0,
+        "l2_ctrl_b": 0,
+        "l2_ctrl_store_cd": 4,
+        "num_blocks": 28,
+        "direct_store": false,
+        "dual_aiv_dequant": false,
+        "resident_a": false,
+        "resident_b": false,
+        "resident_sf": false
+      },
+      "errors": [
+        {
+          "group": 0,
+          "max_abs": 0.0
+        },
+        {
+          "group": 1,
+          "max_abs": 0.0
+        },
+        {
+          "group": 2,
+          "max_abs": 0.0
+        }
+      ],
+      "accuracy": "passed",
+      "latency_ms_samples": [
+        0.35596599578857424,
+        0.35790441036224363,
+        0.35914928913116456,
+        0.35769870281219485,
+        0.3566693067550659,
+        0.3576308012008667,
+        0.35817339420318606,
+        0.36158440113067625,
+        0.3590373992919922,
+        0.3584656000137329,
+        0.3596487045288086,
+        0.35847361087799073,
+        0.3617027044296265,
+        0.3559067964553833,
+        0.3596179008483887,
+        0.35645809173583987,
+        0.35872159004211424,
+        0.3583664894104004,
+        0.35836009979248046,
+        0.35883030891418455,
+        0.3565217018127441,
+        0.356990909576416,
+        0.3557234048843384,
+        0.3562514066696167,
+        0.3569480895996094,
+        0.353366494178772,
+        0.3585903882980347,
+        0.3589060068130493,
+        0.3570537090301514,
+        0.3598929882049561
+      ],
+      "latency_ms_median": 0.35826674699783323,
+      "latency_ms_mean": 0.35795368989308674,
+      "useful_flops": 60129542144,
+      "useful_tflops": 167.83456083453834,
+      "mfu_nominal_percent": 44.400677469454585
+    },
+    {
+      "case": "F03",
+      "sizes": [
+        63
+      ],
+      "logical_M": 63,
+      "physical_M": 256,
+      "N": 8192,
+      "K": 8192,
+      "group_starts": [
+        0
+      ],
+      "grouped_layout": [
+        63
+      ],
+      "dtype": "bfloat16",
+      "reference": "FP32 per-group matmul, HF32 disabled, converted to BF16",
+      "status": "completed",
+      "phase": "completed",
+      "seed": 2028,
+      "config": {
+        "block_m": 256,
+        "block_n": 256,
+        "block_k": 128,
+        "mad_m": 256,
+        "mad_n": 128,
+        "mad_k": 64,
+        "num_l1_stages": 4,
+        "num_l0_stages": 2,
+        "num_epilogue_stages": 4,
+        "num_l1_sf_stages": 0,
+        "sf_k_blocks": 0,
+        "l2_ctrl_a": 0,
+        "l2_ctrl_b": 4,
+        "l2_ctrl_store_cd": 4,
+        "num_blocks": 28,
+        "direct_store": false,
+        "dual_aiv_dequant": false,
+        "resident_a": false,
+        "resident_b": false,
+        "resident_sf": false
+      },
+      "errors": [
+        {
+          "group": 0,
+          "max_abs": 0.0
+        }
+      ],
+      "accuracy": "passed",
+      "latency_ms_samples": [
+        0.16510430574417115,
+        0.16484589576721193,
+        0.16563090085983276,
+        0.1652724027633667,
+        0.165372097492218,
+        0.16513340473175048,
+        0.1654644012451172,
+        0.16499849557876586,
+        0.16563819646835326,
+        0.16475750207901002,
+        0.16493279933929444,
+        0.1654302954673767,
+        0.16658099889755248,
+        0.16569780111312865,
+        0.16499539613723754,
+        0.16533249616622925,
+        0.16489310264587403,
+        0.16483559608459472,
+        0.16498730182647706,
+        0.16474709510803223,
+        0.1647413969039917,
+        0.1650370955467224,
+        0.16472580432891845,
+        0.16485249996185303,
+        0.16441930532455445,
+        0.16472350358963012,
+        0.1654041051864624,
+        0.1651608943939209,
+        0.16598360538482665,
+        0.16650999784469606
+      ],
+      "latency_ms_median": 0.16507070064544677,
+      "latency_ms_mean": 0.16520695646603903,
+      "useful_flops": 8455716864,
+      "useful_tflops": 51.224819613275436,
+      "mfu_nominal_percent": 13.551539580231598
+    },
+    {
+      "case": "F04",
+      "sizes": [
+        100,
+        200,
+        300,
+        400
+      ],
+      "logical_M": 1000,
+      "physical_M": 1536,
+      "N": 8192,
+      "K": 8192,
+      "group_starts": [
+        0,
+        256,
+        512,
+        1024
+      ],
+      "grouped_layout": [
+        100,
+        456,
+        812,
+        1424
+      ],
+      "dtype": "bfloat16",
+      "reference": "FP32 per-group matmul, HF32 disabled, converted to BF16",
+      "status": "completed",
+      "phase": "completed",
+      "seed": 2029,
+      "config": {
+        "block_m": 256,
+        "block_n": 256,
+        "block_k": 128,
+        "mad_m": 256,
+        "mad_n": 128,
+        "mad_k": 64,
+        "num_l1_stages": 4,
+        "num_l0_stages": 2,
+        "num_epilogue_stages": 4,
+        "num_l1_sf_stages": 0,
+        "sf_k_blocks": 0,
+        "l2_ctrl_a": 0,
+        "l2_ctrl_b": 0,
+        "l2_ctrl_store_cd": 4,
+        "num_blocks": 28,
+        "direct_store": false,
+        "dual_aiv_dequant": false,
+        "resident_a": false,
+        "resident_b": false,
+        "resident_sf": false
+      },
+      "errors": [
+        {
+          "group": 0,
+          "max_abs": 0.0
+        },
+        {
+          "group": 1,
+          "max_abs": 0.0
+        },
+        {
+          "group": 2,
+          "max_abs": 0.0
+        },
+        {
+          "group": 3,
+          "max_abs": 0.0
+        }
+      ],
+      "accuracy": "passed",
+      "latency_ms_samples": [
+        0.6110641956329346,
+        0.6107883930206299,
+        0.6091931819915771,
+        0.6093309879302978,
+        0.6119108200073242,
+        0.6103423118591309,
+        0.6113140106201171,
+        0.6101571083068847,
+        0.6107662200927735,
+        0.6115107059478759,
+        0.6130027770996094,
+        0.6081381797790527,
+        0.6124258995056152,
+        0.6116972923278808,
+        0.6104650020599365,
+        0.613027811050415,
+        0.611762523651123,
+        0.6107532978057861,
+        0.6112771987915039,
+        0.6098268032073975,
+        0.6126933097839355,
+        0.6098777770996093,
+        0.6115921974182129,
+        0.6080249786376953,
+        0.6117307186126709,
+        0.6095991134643555,
+        0.6094744205474854,
+        0.6104605197906494,
+        0.6107429981231689,
+        0.6094509124755859
+      ],
+      "latency_ms_median": 0.6107597589492798,
+      "latency_ms_mean": 0.6107467222213745,
+      "useful_flops": 134217728000,
+      "useful_tflops": 219.75535557696432,
+      "mfu_nominal_percent": 58.136337454223366
+    },
+    {
+      "case": "F05",
+      "sizes": [
+        63,
+        77,
+        111,
+        280
+      ],
+      "logical_M": 531,
+      "physical_M": 1280,
+      "N": 8192,
+      "K": 8192,
+      "group_starts": [
+        0,
+        256,
+        512,
+        768
+      ],
+      "grouped_layout": [
+        63,
+        333,
+        623,
+        1048
+      ],
+      "dtype": "bfloat16",
+      "reference": "FP32 per-group matmul, HF32 disabled, converted to BF16",
+      "status": "completed",
+      "phase": "completed",
+      "seed": 2030,
+      "config": {
+        "block_m": 256,
+        "block_n": 256,
+        "block_k": 128,
+        "mad_m": 256,
+        "mad_n": 128,
+        "mad_k": 64,
+        "num_l1_stages": 4,
+        "num_l0_stages": 2,
+        "num_epilogue_stages": 4,
+        "num_l1_sf_stages": 0,
+        "sf_k_blocks": 0,
+        "l2_ctrl_a": 0,
+        "l2_ctrl_b": 0,
+        "l2_ctrl_store_cd": 4,
+        "num_blocks": 28,
+        "direct_store": false,
+        "dual_aiv_dequant": false,
+        "resident_a": false,
+        "resident_b": false,
+        "resident_sf": false
+      },
+      "errors": [
+        {
+          "group": 0,
+          "max_abs": 0.0
+        },
+        {
+          "group": 1,
+          "max_abs": 0.0
+        },
+        {
+          "group": 2,
+          "max_abs": 0.0
+        },
+        {
+          "group": 3,
+          "max_abs": 0.0
+        }
+      ],
+      "accuracy": "passed",
+      "latency_ms_samples": [
+        0.5464836120605469,
+        0.5465631008148193,
+        0.5465263843536377,
+        0.5452807903289795,
+        0.5469864845275879,
+        0.5491601943969726,
+        0.5478035926818847,
+        0.5481843948364258,
+        0.5459787845611572,
+        0.5496729850769043,
+        0.547330379486084,
+        0.547914981842041,
+        0.5470652103424072,
+        0.5482984066009522,
+        0.5461215972900391,
+        0.5448423862457276,
+        0.5513135910034179,
+        0.5474072933197022,
+        0.545102596282959,
+        0.5462542057037354,
+        0.5448520183563232,
+        0.5473988056182861,
+        0.5465447902679443,
+        0.5483956813812256,
+        0.5471075057983399,
+        0.545127010345459,
+        0.5489545822143554,
+        0.5469305992126465,
+        0.5454050064086914,
+        0.5490507125854492
+      ],
+      "latency_ms_median": 0.5470258474349976,
+      "latency_ms_mean": 0.54713525613149,
+      "useful_flops": 71269613568,
+      "useful_tflops": 130.28564171543812,
+      "mfu_nominal_percent": 34.46710098292014
+    }
+  ],
+  "arguments": {
+    "case": "all",
+    "batch_sizes": null,
+    "K": 8192,
+    "N": 8192,
+    "cores": 28,
+    "device": 0,
+    "mode": "device",
+    "peak_tflops": null,
+    "warmup": 5,
+    "repeat": 30,
+    "inner_repeat": 10,
+    "seed": 2026,
+    "output": "group3-results/deepgemm-bf16-f01-001",
+    "list_cases": false
+  },
+  "timing_scope": "NPU event batch interval / inner-repeat; includes possible host submission gaps; warm cache",
+  "mfu_definition": "2 * sum(logical_group_M) * N * K / event_seconds / (whole_chip_BF16_Cube_peak_TFLOPS * 1e12)",
+  "mfu_scope": "nominal whole-chip useful MFU; allocation padding excluded from FLOPs; no frequency normalization",
+  "environment": {
+    "device": "Ascend950PR_9579",
+    "detected_cube_cores": 28,
+    "requested_cores": 28,
+    "torch": "2.10.0+cpu",
+    "torch_npu": "2.10.0",
+    "tilelang": "0.1.16+git183195e2",
+    "tilelang_file": "/home/z00957486/workspace/tilelang/tilelang/__init__.py",
+    "peak_tflops": 378.0
+  },
+  "source_sha256": {
+    "bench_bf16_m_grouped.py": "5574b8c687179750fe018d37e5f048591c6c09a3b5a04d49795a8b5b35d1068c",
+    "config.py": "f96ed98fe98237971620c316d98e8acff4f1f91a8c5d0bb8b78fcd83c7249045",
+    "kernels/__init__.py": "0f7a90204083a3cd2b63bab12a09568eb7cacc6cf41a0140069f186defa1aff2",
+    "kernels/bf16_gemm.py": "7a2998c0451f8df91644c52007a0bf03ee120f1389908889821f5b08f3d724d2",
+    "kernels/common.py": "7ee115c0e684bed80a323151d67fedd45376bff6a674cff8d7be630a8afd2546",
+    "kernels/compute.py": "286f131a10b129854151fa455269f532f352fd1cd7f66ff10a5e5e872d39763d",
+    "kernels/copy.py": "747db7d4d1a5670fe548abe98fa823dd327c102b8e2e98a770d09ee2c2d32749",
+    "kernels/epilogue.py": "661a35a15acdd4518f6f59a84f2ce70bbbe4497f678ab287d89f37581abc7f68",
+    "kernels/fp8_gemm.py": "c8304c036e858d8a64ceff9cae1fdab245fff8a4165caa8b9162478a0d073cd9",
+    "kernels/transform_sf.py": "f28a7f9bbf998e67f87b0c8efa9f44cb7006cc88db5cc731a70328526c119217"
+  }
+}
