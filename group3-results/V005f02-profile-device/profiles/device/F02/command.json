@@ -1,0 +1,31 @@
+{
+  "case": "F02",
+  "argv": [
+    "msprof",
+    "op",
+    "--aic-metrics=Default,PipeTimeline,Occupancy,Roofline,Memory",
+    "--kernel-name=main_kernel",
+    "--launch-count=1",
+    "--output=/home/z00957486/workspace/tilelang/group3-results/V005f02-profile-device/profiles/device/F02/tool",
+    "--replay-mode=kernel",
+    "--warm-up=0",
+    "/usr/local/python3.12.14/bin/python3",
+    "/home/z00957486/workspace/tilelang/examples/ascend/grouped_gemm_basic/run.py",
+    "--case",
+    "F02",
+    "--output",
+    "/home/z00957486/workspace/tilelang/group3-results/V005f02-profile-device/profiles/device/F02/validation",
+    "--cores",
+    "28",
+    "--stages",
+    "2",
+    "--l0-slots",
+    "2",
+    "--seed",
+    "2026",
+    "--device",
+    "0"
+  ],
+  "shell_display": "msprof op --aic-metrics=Default,PipeTimeline,Occupancy,Roofline,Memory --kernel-name=main_kernel --launch-count=1 --output=/home/z00957486/workspace/tilelang/group3-results/V005f02-profile-device/profiles/device/F02/tool --replay-mode=kernel --warm-up=0 /usr/local/python3.12.14/bin/python3 /home/z00957486/workspace/tilelang/examples/ascend/grouped_gemm_basic/run.py --case F02 --output /home/z00957486/workspace/tilelang/group3-results/V005f02-profile-device/profiles/device/F02/validation --cores 28 --stages 2 --l0-slots 2 --seed 2026 --device 0",
+  "status": "planned"
+}
