@@ -1,0 +1,93 @@
+{
+  "root_index": 13,
+  "nodes": [
+    {
+      "type": "ffi.String",
+      "data": "dtype"
+    },
+    {
+      "type": "ffi.String",
+      "data": "float16"
+    },
+    {
+      "type": "ffi.String",
+      "data": "shape"
+    },
+    {
+      "type": "int",
+      "data": 512
+    },
+    {
+      "type": "int",
+      "data": 256
+    },
+    {
+      "type": "ffi.Array",
+      "data": [
+        3,
+        4
+      ]
+    },
+    {
+      "type": "ffi.Map",
+      "data": [
+        0,
+        1,
+        2,
+        5
+      ]
+    },
+    {
+      "type": "int",
+      "data": 2
+    },
+    {
+      "type": "int",
+      "data": 4
+    },
+    {
+      "type": "ffi.Array",
+      "data": [
+        7,
+        4,
+        8
+      ]
+    },
+    {
+      "type": "ffi.Map",
+      "data": [
+        0,
+        1,
+        2,
+        9
+      ]
+    },
+    {
+      "type": "ffi.Array",
+      "data": [
+        3,
+        8
+      ]
+    },
+    {
+      "type": "ffi.Map",
+      "data": [
+        0,
+        1,
+        2,
+        11
+      ]
+    },
+    {
+      "type": "ffi.Array",
+      "data": [
+        6,
+        10,
+        12
+      ]
+    }
+  ],
+  "metadata": {
+    "tvm_version": "0.25.dev0"
+  }
+}
