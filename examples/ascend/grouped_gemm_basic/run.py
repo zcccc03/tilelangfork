@@ -13,6 +13,7 @@ import traceback
 
 from tile_plan import make_tile_segments, resolve_core_count
 from check_l0b import check_l0b_bounds
+from collect_profile import add_profile_arguments, collect_profiles
 
 CASES = {
     "F01": (64,),
@@ -21,7 +22,7 @@ CASES = {
     "F04": (100, 200, 300, 400),
     "F05": (63, 77, 111, 280),
 }
-CANDIDATE_ID = "group3-v003"
+CANDIDATE_ID = "group3-v004"
 K = N = 8192
 
 
@@ -53,10 +54,12 @@ def main():
     parser.add_argument("--device", type=int, default=0)
     parser.add_argument("--cores", type=int, default=28)
     parser.add_argument("--stages", type=int, choices=[1, 2], default=2)
+    parser.add_argument("--l0-slots", type=int, choices=[1, 2], default=2, help="2: v004; 1: same-source control")
     parser.add_argument("--seed", type=int, default=2026)
     parser.add_argument("--warmup", type=int, default=5)
     parser.add_argument("--repeat", type=int, default=30)
     parser.add_argument("--inner-repeat", type=int, default=10)
+    add_profile_arguments(parser)
     args = parser.parse_args()
     selected = list(CASES) if args.case == "all" else [args.case]
     if args.list_cases:
@@ -66,22 +69,34 @@ def main():
         return 0
     if args.cores <= 0 or args.device < 0 or args.warmup < 0 or args.repeat <= 0 or args.inner_repeat <= 0:
         parser.error("invalid device/cores or timing counts")
+    if args.profile_plan_only and args.profile == "none":
+        parser.error("--profile-plan-only requires --profile device or simulator")
+    if args.profile != "none" and args.bench:
+        parser.error("profiling and --bench are separate runs; profile overhead is not benchmark latency")
+    if not 1 <= args.profile_launch_count <= 5000 or not 1 <= args.sim_timeout <= 2880:
+        parser.error("invalid profiler launch count or simulator timeout")
 
     output = args.output or Path("group3-results") / f"{CANDIDATE_ID}-{time.time_ns()}"
     output = output.resolve()
+    if args.profile != "none":
+        return collect_profiles(args, selected, output, Path(__file__), CANDIDATE_ID)
     output.mkdir(parents=True, exist_ok=False)
     # Set before importing TileLang. Keep every run's mutable JIT cache private.
     os.environ["TILELANG_CACHE_DIR"] = str(output / "cache")
     report = {
         "schema": "group3/manual-device-result@1",
         "candidate_id": CANDIDATE_ID,
-        "parent_candidate_id": "group3-v002",
-        "source_sha256": {p: digest(Path(__file__).with_name(p)) for p in ("grouped_gemm.py", "run.py", "tile_plan.py", "check_l0b.py")},
+        "configuration_id": f"{CANDIDATE_ID}-l0slots{args.l0_slots}-stages{args.stages}-cores{args.cores}",
+        "parent_candidate_id": "group3-v003",
+        "source_sha256": {
+            p: digest(Path(__file__).with_name(p))
+            for p in ("grouped_gemm.py", "run.py", "tile_plan.py", "check_l0b.py", "collect_profile.py")
+        },
         "upstream_base": "20f39b93c48fd98b930fac68adfe2b2ccbebebe9",
         "arguments": {key: str(value) if isinstance(value, Path) else value for key, value in vars(args).items()},
         "python": sys.version,
         "host": platform.node(),
-        "timing": "NPU event elapsed time / inner-repeat; kernel only; no reference/allocation/compilation",
+        "timing": "NPU event batch elapsed / inner-repeat; may include host submission gaps; no reference/allocation/compilation",
         "timing_comparison": "cross-run descriptive only; controlled paired measurements needed for optimization claims",
         "row_mismatch_diagnostic": "FP32 abs diff > atol + rtol * abs(reference); assert_close is authoritative",
         "status": "running",
@@ -155,7 +170,7 @@ def main():
             }
             report["cases"].append(record)
             save_report(report_path, report)
-            program = grouped_gemm(CASES[name], K, N, num_cores=args.cores, num_stages=args.stages)
+            program = grouped_gemm(CASES[name], K, N, num_cores=args.cores, num_stages=args.stages, l0_slots=args.l0_slots)
             kernel = tilelang.compile(program, out_idx=None)
             record["compilation"] = "passed"
             kernels[name] = kernel

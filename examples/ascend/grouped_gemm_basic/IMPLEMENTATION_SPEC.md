@@ -1,4 +1,4 @@
-# Ascend 950 基础 Group GEMM 规格 r4（v003，含实测性能）
+# Ascend 950 基础 Group GEMM 规格 r5（v004待运行，保留v003实测）
 
 用户决定：采用上游 `examples/grouped_gemm/example_grouped_gemm_fwd.py::test_grouped_gemm()` 的五个case作为初版规格；仅编写，B机由用户运行，后续逐轮反馈、分析、记录。
 
@@ -27,6 +27,7 @@
 | launch | 默认28个Cube核（可指定cores），不得超出探测核数；探针缺失时按用户报告28核限制。persistent遍历各组M tile与N tile；一次kernel调用 |
 | 搬运与计算 | GM→L1→显式L0A/L0B→FP32 L0C→FP16 GM；使用NN L0 GEMM，保持原始B布局 |
 | 流水 | K循环T.Pipelined，默认2 stages，可用--stages 1诊断；实际调度与分配待B机生成代码确认 |
+| v004 L0版本 | 默认L0A/L0B各2个counter版本；--l0-slots 1为同源码单槽对照，configuration_id分开记录。L0C仍单份 |
 | 尾块 | 每组完整块与尾块拆成独立静态M分支，所有分支共用每核一套L1/L0工作区；显式统一L0A/FIXP compact pitch，K每轮清零L1物理M padding；N/K只支持整tile |
 | 编译后保护 | 首次kernel调用前检查当前FP16 L1→L0B目的地址范围不超过64KiB；未知表达式停止。仅检查此路径，不能替代设备正确性 |
 | 不包含 | backward、MoE routing/activation、运行时组长、量化、性能启发式、AICPU/host矩阵计算回退 |
@@ -51,7 +52,7 @@
 
 r1已冻结于runs/001-code-only/snapshots/及runs/003-v002-tail-fix/snapshots/。r2保持所有case、FP16输入输出、FP32参考与rtol/atol=1e-2、计时统计方式；新增静态分支、物理padding初始化、显式pitch及核数探针，不声称性能提升。
 
-| case | 尾块静态M（64行完整块省略） | 对应16行fractal pitch | 设备状态 |
+| case | 尾块静态M（64行完整块省略） | 对应16行fractal pitch | 已验证v003设备状态 |
 | --- | --- | --- | --- |
 | F01 | 无 | 完整块4 | v003精度通过 |
 | F02 | 无 | 完整块4 | v003精度通过 |
@@ -87,3 +88,24 @@ A机现有0.1.15+cpu.git9630aad8离线lowering五case通过；每case实际IR仅
 - 用户确认008的507015来自忘记拉取分支，不计为v003失败；旧日志原样保留。新结果不覆盖历史失败或006离线快照。
 
 原始性能来源：[v003-bench/result.json](https://github.com/zcccc03/tilelangfork/blob/d42ec9336522bc2bfe12fb92fc9de5119733148f/group3-results/v003-bench/result.json)。本地核验及可复算输出：`runs/009-v003-results/analyze.py`、`performance.json`、`FETCHED_ARTIFACTS.json`；14个原始文本的Git blob、源码/生成代码SHA256和30项计时样本均已核验。
+
+## r5 单轮优化与采集契约
+
+当前开发候选group3-v004，父候选v003；已验证实现与性能起点仍为v003。按010分析，本轮只固定L0A/L0B双版本，尝试解除下一K轮MTE1装载与当前Cube消费共用单槽的限制。tile、K/N、核数、静态尾M、显式pitch、padding清零、输入输出、参考及容差不变；不同时增加L1块或改变M/N分块。
+
+| 资源/状态 | v003已记录 | v004本轮离线观察 |
+| --- | --- | --- |
+| 每核L1动态池 | 80KiB（A IR） | 80KiB，容量512KiB |
+| 每核L0A | 16KiB、单槽 | 32KiB、双槽，容量64KiB |
+| 每核L0B | 32KiB、单槽 | 64KiB、双槽，恰达容量64KiB |
+| 每核L0C | 32KiB | 32KiB，容量256KiB |
+| 全五case尾pitch/容量 | 已核验，B精度通过 | A五case IR/C静态检查通过；slots1另检F02，L0B32KiB |
+| 设备编译、执行、精度、性能 | r4已记录 | 全部待用户运行，不继承v003结果 |
+
+v004 A离线编译器仍为9630aad8，B已验证父版编译器9b742cd4，两者不同。A对F04/F05部分跨轮同步环报告reverse ordering/malformed及flag高水位警告；最终生成C的事件编号已静态检查在[0,8)，双槽偏移及尾pitch一致，但这不证明无竞争/死锁或B编译器行为相同，须用户重新编译核验。本轮未生成设备二进制、执行NPU或仿真，不报告v004收益。
+
+采集入口run.py新增--profile device/simulator、--profile-plan-only和--kernel-name。上板保留完整`msprof op --aic-metrics=Default,PipeTimeline,Occupancy,Roofline,Memory --kernel-name=main_kernel`，仿真使用`msprof op simulator --aic-metrics=PipeUtilization,ResourceConflictRatio --soc-version=Ascend950PR_9579 --dump=true`。可显式--profiler-command msopprof；A帮助未列上板PipeTimeline/Occupancy，运行端检查必需选项，不静默减少指标。
+
+每次新RUN统一保存collection.json、工具帮助/版本、每case命令/日志、profiles/{device|simulator}/Fxx/tool原始数据及validation/结果/源码/cache；工具文件有SHA256清单。采集子进程单case单目标调用、不跑benchmark；profile与--bench互斥。成功生成文件仅标files_saved_pending_review，目标命中、全核覆盖、指标完整性及Insight仍需核查。模拟结果和正式NPU Event时延分开，不将多轮重放合成表当作单次同步观测。
+
+必须共同部署五份运行Python文件（新增collect_profile.py），JSON记录五源码hash及slots/stages/cores配置身份。先运行五case精度，再做同工具链slots1/2 AB/BA计时并采代表case。具体命令见README；本轮交付后停止，等用户运行反馈再分析，不自动继续下一轮。

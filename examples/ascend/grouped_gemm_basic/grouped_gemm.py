@@ -8,7 +8,7 @@ import tilelang.ascend.language as T
 from tile_plan import make_tile_segments
 
 
-def grouped_gemm(batch_sizes, K=8192, N=8192, block_M=64, block_N=128, block_K=128, num_cores=28, num_stages=2):
+def grouped_gemm(batch_sizes, K=8192, N=8192, block_M=64, block_N=128, block_K=128, num_cores=28, num_stages=2, l0_slots=2):
     """Build one persistent Cube kernel specialized to positive per-group sizes.
 
     The first version supports FP16 contiguous tensors and full N/K tiles.
@@ -19,11 +19,13 @@ def grouped_gemm(batch_sizes, K=8192, N=8192, block_M=64, block_N=128, block_K=1
     if not sizes or any(not isinstance(m, int) or isinstance(m, bool) or m <= 0 for m in sizes):
         raise ValueError("batch_sizes must contain positive integers")
     if (block_M, block_N, block_K) != (64, 128, 128):
-        raise ValueError("v003 supports only tile 64x128x128; change it in a new candidate")
+        raise ValueError("v004 supports only tile 64x128x128; change it in a new candidate")
     if N <= 0 or K <= 0 or N % block_N or K % block_K:
         raise ValueError("N and K must be positive and divisible by block_N/block_K")
     if num_cores <= 0 or num_stages not in (1, 2):
         raise ValueError("num_cores must be positive and num_stages must be 1 or 2")
+    if l0_slots not in (1, 2):
+        raise ValueError("l0_slots must be 1 or 2; L0B cannot fit more than two slots")
 
     groups = len(sizes)
     rows = sum(sizes)
@@ -75,6 +77,9 @@ def grouped_gemm(batch_sizes, K=8192, N=8192, block_M=64, block_N=128, block_K=1
             a_l0 = T.alloc_l0a((block_M, block_K), "float16")
             b_l0 = T.alloc_l0b((block_K, block_N), "float16")
             acc = T.alloc_l0c((block_M, block_N), "float32")
+            # Version existing storage rather than adding a second slot axis.
+            # Counter epochs follow active K loops across disjoint segments.
+            T.annotate_buffer_versions({a_l0: (l0_slots, "counter"), b_l0: (l0_slots, "counter")})
             for tile in T.Persistent([total_tiles], launch_cores, core):
                 m_tile = tile // n_blocks
                 n_start = tile % n_blocks * block_N

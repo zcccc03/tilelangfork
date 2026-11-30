@@ -1,110 +1,80 @@
-# Basic Group GEMM on Ascend 950
+# Ascend 950 基础 Group GEMM：v004
 
-`grouped_gemm.py` implements packed, static-shape FP16 forward Group GEMM:
-`C_g = A_g @ B_g`, with A `[sum(M_g), K]`, B `[G, K, N]`, C `[sum(M_g), N]`.
-It uses one persistent Cube kernel, explicit L0 operands for NN GEMM, FP32
-accumulation, and partial M regions. It does not use the DeepGEMM API.
+当前候选 **group3-v004**，父版本v003已完成五case精度及性能验证。v004只做一轮优化：固定L0A/L0B双版本，让下一轮MTE1搬运有机会与当前Cube计算重叠。tile64×128×128、K=N=8192、28核、FP16输入/输出、FP32累加、packed布局和原容差不变。静态尾M、显式compact pitch、逐K padding初始化及共享工作区保留。
 
-Candidate **group3-v003** has passed all five device accuracy cases on the
-28-core Ascend950PR_9579. Results at commit `d42ec933` also contain 30 timing
-samples per case. See [the implementation specification and performance
-table](IMPLEMENTATION_SPEC.md#r4-b机实测性能) and [machine-readable metrics](performance-v003.json).
-The tested compiler and runner are both `9b742cd4`; all four Python source
-hashes match the frozen v003 candidate.
+v004尚未上板或仿真，不能继承v003精度通过或性能。`--l0-slots 2`为默认候选，`--l0-slots 1`为同源码控制配置，两者JSON有独立configuration_id；单槽控制不自动视为与历史v003二进制完全相同。
 
-Compared with v002, all full/tail macro bodies share one per-core L1/L0
-workspace. This removes per-segment L0B allocations that exceeded 64 KiB
-in the previous F02 generated code. Static M, compact L0A/FIXP pitch and
-per-K-iteration L1 padding initialization are retained. Packed A/B/C and
-the FP16 numerical contract are unchanged. Deploy all four Python files:
-`grouped_gemm.py`, `run.py`, `tile_plan.py`, and `check_l0b.py`.
+必须共同部署五份运行源码：grouped_gemm.py、run.py、tile_plan.py、check_l0b.py、collect_profile.py。test_collect_profile.py是纯CPU回归。规格与v003实测数据见[IMPLEMENTATION_SPEC.md](IMPLEMENTATION_SPEC.md)，本轮分析/资源/未测项见[V004_ANALYSIS.md](V004_ANALYSIS.md)。
 
-Before any kernel call, the runner checks the generated FP16 L1-to-L0B
-destination ranges against the total 64 KiB L0B capacity. Unsafe or unknown
-address syntax stops the run and is recorded in `result.json`. This check
-does not establish other resource bounds, synchronization or correctness.
+## 正确性与性能（用户B机运行）
 
-| Case | Per-group M | Total M | K | N |
-| --- | --- | --- | --- | --- |
-| F01 | 64 | 64 | 8192 | 8192 |
-| F02 | 64, 128, 256 | 448 | 8192 | 8192 |
-| F03 | 63 | 63 | 8192 | 8192 |
-| F04 | 100, 200, 300, 400 | 1000 | 8192 | 8192 |
-| F05 | 63, 77, 111, 280 | 531 | 8192 | 8192 |
-
-These are the five cases in `examples/grouped_gemm/example_grouped_gemm_fwd.py`.
-The logical input/output shapes and FP16 dtype are retained; the Ascend tile
-is 64x128x128, independently of the original GPU tile.
-
-## Run on machine B
-
-Use an environment with a build of this TileLang revision that supports
-Ascend 950, plus compatible torch, torch_npu and CANN. Copy this directory
-into the matching checkout or use the installed matching package. Run from
-the TileLang repository root. Do not change a shared installation for this test.
-
-Inspect shapes without loading device dependencies:
+从仓库根目录运行，输出目录必须全新；下列目录已用过时换新名字。
 
 ```bash
 python3 examples/ascend/grouped_gemm_basic/run.py --list-cases
+python3 examples/ascend/grouped_gemm_basic/run.py --cores 28 --l0-slots 2 --output group3-results/v004-check
+python3 examples/ascend/grouped_gemm_basic/run.py --cores 28 --l0-slots 2 --bench --warmup 5 --repeat 30 --inner-repeat 10 --output group3-results/v004-bench
 ```
 
-First validate the previously failing F02 with 28 cores, without timing:
+全部所选case精度通过后才计时；独立FP32参考关闭HF32，输出转FP16，以rtol=atol=0.01判定，输出先填NaN。编译后、首次设备调用前检查当前FP16 L0B目的范围，未知语法停止。JSON分别保存编译、边界检查、执行和精度结果及五源码哈希。
+
+事件时间为每批10次调用的平均，报告30样本中位数，可能包含host提交间隙。采集重放/插桩耗时不用于该表。后续正式比较在同编译器、同设备/频率和协议下以slots1/2作AB/BA对照；目前没有v004收益数字。计时次数可按本次需要指定，包括warmup0，不强制额外预热。
+
+## 统一上板流水采集
 
 ```bash
-python3 examples/ascend/grouped_gemm_basic/run.py --case F02 --cores 28 --output group3-results/v003-f02-check
+python3 examples/ascend/grouped_gemm_basic/run.py --profile device --case F02 --cores 28 --kernel-name main_kernel --output group3-results/v004-profile-device
 ```
 
-Then validate all five cases:
+每case由独立外层进程使用无shell argv运行：
 
 ```bash
-python3 examples/ascend/grouped_gemm_basic/run.py --cores 28 --output group3-results/v003-check
+msprof op --aic-metrics=Default,PipeTimeline,Occupancy,Roofline,Memory --kernel-name=main_kernel --launch-count=1 --output=CASE_DIR/tool --replay-mode=kernel --warm-up=0 python3 examples/ascend/grouped_gemm_basic/run.py --case F02 --cores 28 --l0-slots 2 --output CASE_DIR/validation
 ```
 
-Validate and then benchmark all cases, with explicit timing counts:
+`--case all`会按顺序分别采五case，各自有独立tool/validation/cache。正常使用先跑完整精度，再采代表case；采集子进程只调用一次目标，不运行benchmark或Python预热循环。初始化与参考仍有辅助算子，依靠真实kernel名过滤；`main_kernel`来自当前生成源码。过滤可能是前缀匹配，实际命中/核覆盖须核查原始报告；launch-count是最大匹配数量，不表示PMU重放次数。
+
+在执行应用前保存并检查本机profiler --help，要求完整五指标和所需开关；不支持则保存错误并停止，不删去指标。A机现有工具帮助未列PipeTimeline/Occupancy，B机版本需实查。可用`--profiler-command msopprof`选择等价入口；不会自动改变指标。
+
+## 仿真采集开关
 
 ```bash
-python3 examples/ascend/grouped_gemm_basic/run.py --cores 28 --bench --warmup 5 --repeat 30 --inner-repeat 10 --output group3-results/v003-bench
+python3 examples/ascend/grouped_gemm_basic/run.py --profile simulator --case F01 --cores 28 --kernel-name main_kernel --soc-version Ascend950PR_9579 --sim-timeout 60 --output group3-results/v004-profile-simulator
 ```
 
-Output directories must be new so earlier results cannot be overwritten.
-To capture the terminal log as well, create its parent separately and use
-`2>&1 | tee group3-v003.log` with `set -o pipefail` in Bash.
-`--case F03` selects one diagnostic case; it is not full-suite validation.
-`--cores` defaults to 28, matching the user's reported machine. The runner
-records `cube_core_num` when available and rejects requests above the detected
-limit, or above the reported 28-core limit if the property is unavailable.
-Every case records its actual launch count and static segment plan.
-`--stages 1` is available to diagnose pipeline issues;
-report any change because it changes the compiled configuration.
+生成`msprof op simulator --aic-metrics=PipeUtilization,ResourceConflictRatio --kernel-name=main_kernel --launch-count=1 --soc-version=Ascend950PR_9579 --dump=true --timeout=60 ...`。仿真和上板指标不同，完整五指标组不传给simulator。需要匹配的CANN/runtime/模型与编译环境；开关实现不代表该环境已经验证。全尺寸仿真可能很慢，timeout单位分钟，保留所有部分输出；不把仿真周期或墙钟当实卡耗时。
 
-All selected accuracy checks complete before timing begins. The runner checks
-every logical output element against independent FP32 per-group matmul with
-HF32 disabled, cast to FP16, using rtol=atol=0.01. Output starts as NaN.
-The runner records errors and failures incrementally in `result.json`.
-It also saves per-row mismatch counts for diagnosis; the existing
-`assert_close` comparison and its tolerances remain authoritative.
+原始dump/trace整体保留。本入口不自动拼接不同launch，也没有声称已完成GET/RLS增强、Insight导入或覆盖验证。未来若增强trace，沿同次dump按ascend950-simulation skill另存输出并记录依据。
 
-For F04, inspect the generated M=36 tail: compact pitch must be 3 fractals
-and FIXP source stride 48 rows, consistently with the MAD. The 8/44/16-row
-tails similarly use 1/3/1 fractals. All five v003 device accuracy cases now
-pass; preserve these pitch relationships in future changes. The measured
-v003 compiler and runner are both `9b742cd4`. The v002 report used `de7cb70e`;
-future performance comparisons must control the actual toolchain as well
-as the input and timing protocol.
+## 只生成采集命令（零设备调用）
 
-Timing uses NPU events around batches of `inner-repeat` calls and saves every
-sample, median and mean. Compilation, reference calculations and allocations
-are excluded. Event intervals can include host submission gaps; they are not
-identical to msprof kernel durations. Cross-run differences alone are not
-controlled optimization speedups.
+```bash
+python3 examples/ascend/grouped_gemm_basic/run.py --profile device --profile-plan-only --case F02 --output group3-results/v004-plan-device
+python3 examples/ascend/grouped_gemm_basic/run.py --profile simulator --profile-plan-only --case F01 --output group3-results/v004-plan-simulator
+```
 
-Return `result.json`, generated `Fxx-kernel.txt` files, and the complete console
-log. Attach the CANN/driver versions and `npu-smi info` output as available.
-On a failure, return the traceback and saved JSON before modifying the source.
-The JSON identifies source hashes, actual package paths, versions, case subset,
-device and launch/timing options. CANN/driver exact versions are not inferred
-from environment path names. The recorded v003 values use NPU Event batch
-timing and the nominal 378 TFLOPS Cube peak, without frequency correction.
-There is no valid parent timing for a speedup claim. Earlier reports from
-an unpulled checkout are excluded from the v003 result.
+计划模式只使用Python标准库，写command.json和collection.json，不运行profiler --help、编译、Torch、NPU或仿真。`--profile`不能与`--bench`混用。
+
+## 输出与回传
+
+```text
+RUN/
+  collection.json                  # 配置、源码hash、完整argv、各case回执
+  profiler-help.txt                 # 实际执行模式保存
+  profiler-version.txt
+  profiles/device/F02/              # 或 simulator/F01；每case独立
+    command.json
+    profiler.log
+    tool/                          # 原生profiler全部输出，保留原始目录树
+    validation/result.json
+    validation/F02-kernel.txt
+    validation/cache/
+```
+
+原始tool文件逐个记录相对路径/字节数/SHA256。错误保留日志、部分数据、退出码和traceback。工具成功、验证通过且有输出只标记`files_saved_pending_review`，不能自动断言五指标、目标命中、全核流水或Insight已经完整。回传整个RUN目录；独立benchmark目录也一并带回，不用详细采集时间替换正式时延。
+
+CPU回归：
+
+```bash
+python3 -m unittest discover -s examples/ascend/grouped_gemm_basic -p test_collect_profile.py
+```
