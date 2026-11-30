@@ -1,0 +1,180 @@
+{
+  "schema": "group3/profile-collection@1",
+  "candidate_id": "group3-v006",
+  "configuration_id": "group3-v006-l1m256n256k128-l0m128n128k128-balanced-l0slots2-stages2-cores28",
+  "kernel_configuration": {
+    "block_m": 128,
+    "block_n": 128,
+    "l0_k": 128,
+    "l1_m": 256,
+    "l1_n": 256,
+    "l1_k": 128,
+    "task_order": "balanced"
+  },
+  "mode": "device",
+  "source_sha256": {
+    "grouped_gemm.py": "6dd959da630fc72cdb462a7915dc7ead2bf0a2122ce2b736df3cccab583723bd",
+    "run.py": "2cf8385ff87851fbac378e8203ba768d157d852a5beb9860239ba955c55d502f",
+    "tile_plan.py": "ea0a800ae92b8dc7cd8ec7d9a73adc1730c203c42d07e94510c10331c202432c",
+    "check_l0b.py": "e195faff7ec9402f08f0462fb6cd1d0a01819f08b678acea7650687aa92cca69",
+    "collect_profile.py": "9309a06627e6598857697de8006002e89db850cc1b69b9171225516a9d4c7801",
+    "benchmark_metrics.py": "5209700372ead229dfbd2bfd395348fdf07460211f7ccc3fcf6d192e07991b49"
+  },
+  "plan_only": false,
+  "status": "files_saved_pending_review",
+  "cases": [
+    {
+      "case": "F04",
+      "argv": [
+        "msprof",
+        "op",
+        "--aic-metrics=Default,PipeTimeline,Occupancy,Roofline,Memory",
+        "--kernel-name=main_kernel",
+        "--launch-count=1",
+        "--output=/home/z00957486/workspace/tilelang/group3-results/V006f04-profile-device/profiles/device/F04/tool",
+        "--replay-mode=kernel",
+        "--warm-up=0",
+        "/usr/local/python3.12.14/bin/python3",
+        "/home/z00957486/workspace/tilelang/examples/ascend/grouped_gemm_basic/run.py",
+        "--case",
+        "F04",
+        "--output",
+        "/home/z00957486/workspace/tilelang/group3-results/V006f04-profile-device/profiles/device/F04/validation",
+        "--cores",
+        "28",
+        "--stages",
+        "2",
+        "--l0-slots",
+        "2",
+        "--seed",
+        "2026",
+        "--device",
+        "0",
+        "--task-order",
+        "balanced"
+      ],
+      "shell_display": "msprof op --aic-metrics=Default,PipeTimeline,Occupancy,Roofline,Memory --kernel-name=main_kernel --launch-count=1 --output=/home/z00957486/workspace/tilelang/group3-results/V006f04-profile-device/profiles/device/F04/tool --replay-mode=kernel --warm-up=0 /usr/local/python3.12.14/bin/python3 /home/z00957486/workspace/tilelang/examples/ascend/grouped_gemm_basic/run.py --case F04 --output /home/z00957486/workspace/tilelang/group3-results/V006f04-profile-device/profiles/device/F04/validation --cores 28 --stages 2 --l0-slots 2 --seed 2026 --device 0 --task-order balanced",
+      "status": "files_saved_pending_review",
+      "exit_code": 0,
+      "raw_files": [
+        {
+          "path": "OPPROF_20261130203007_SGEXHKQJUMSADTOG/ArithmeticUtilization.csv",
+          "bytes": 2705,
+          "sha256": "d496756eef46b7774d76b2379653f047e9f29479e29f0558545cb448fb30b0d4"
+        },
+        {
+          "path": "OPPROF_20261130203007_SGEXHKQJUMSADTOG/L2Cache.csv",
+          "bytes": 4734,
+          "sha256": "e6357bbdd261ee3d4d635418c9f1ddb1c8e7511bc7211f90f643d30d010812ba"
+        },
+        {
+          "path": "OPPROF_20261130203007_SGEXHKQJUMSADTOG/Memory.csv",
+          "bytes": 7291,
+          "sha256": "85e3186175247df65409200f67e0e3704a6d52313f7d8683d325b5852948e8e0"
+        },
+        {
+          "path": "OPPROF_20261130203007_SGEXHKQJUMSADTOG/MemoryL0.csv",
+          "bytes": 2906,
+          "sha256": "6437bbfcf69f1af3ca326ebe1cacdd43ccdff06e65105b317ceac4fa98ddead4"
+        },
+        {
+          "path": "OPPROF_20261130203007_SGEXHKQJUMSADTOG/MemoryUB.csv",
+          "bytes": 1467,
+          "sha256": "5181fa8d9fd23afd2f9c64f380884ea8f9ac2f35055842e3e3a60927c0fbbba0"
+        },
+        {
+          "path": "OPPROF_20261130203007_SGEXHKQJUMSADTOG/OpBasicInfo.csv",
+          "bytes": 150,
+          "sha256": "60c013d7ca2318643186d790da68a0234b1e99efd13f70165609879c2f7a809a"
+        },
+        {
+          "path": "OPPROF_20261130203007_SGEXHKQJUMSADTOG/PipeUtilization.csv",
+          "bytes": 7222,
+          "sha256": "463429423ca8393e2a6a7753dd0da5c29ba7626f880f5d81ecf63875e03d1c33"
+        },
+        {
+          "path": "OPPROF_20261130203007_SGEXHKQJUMSADTOG/ResourceConflictRatio.csv",
+          "bytes": 2745,
+          "sha256": "00f2226f8451194ea245a5157dd8b3fa394f98b57ac2b50bdf9e1de68382222f"
+        },
+        {
+          "path": "OPPROF_20261130203007_SGEXHKQJUMSADTOG/dump/DeviceProf1.bin",
+          "bytes": 3712,
+          "sha256": "77d8883f61694bed78f868837c4ad0d5770f9a01767123e87e942a28c95989a2"
+        },
+        {
+          "path": "OPPROF_20261130203007_SGEXHKQJUMSADTOG/dump/DeviceProf2.bin",
+          "bytes": 3712,
+          "sha256": "33f4050d4e027b3024e243e5ae89c95f7e94172e44b0d6b8835464360bbeb3d8"
+        },
+        {
+          "path": "OPPROF_20261130203007_SGEXHKQJUMSADTOG/dump/DeviceProf3.bin",
+          "bytes": 3712,
+          "sha256": "90af66bbaa1dd43e1551ed607ab7630dade2fe3f8133ae78522c3e5b9d71f4ca"
+        },
+        {
+          "path": "OPPROF_20261130203007_SGEXHKQJUMSADTOG/dump/DeviceProf4.bin",
+          "bytes": 3712,
+          "sha256": "2e9a37f972037c397897819f0bc7255cb906d5acd71ca69b79575feadbbf97a4"
+        },
+        {
+          "path": "OPPROF_20261130203007_SGEXHKQJUMSADTOG/dump/DeviceProf5.bin",
+          "bytes": 3712,
+          "sha256": "84fdb0fa903e891c7db5b4c5706ad76b1997a98c4fe7c26ba51c3cebc96b5940"
+        },
+        {
+          "path": "OPPROF_20261130203007_SGEXHKQJUMSADTOG/dump/DeviceProf6.bin",
+          "bytes": 3712,
+          "sha256": "1fd82c5172da4f51b8629b5d588cc4d44b28f918171933bd596880b381d473f5"
+        },
+        {
+          "path": "OPPROF_20261130203007_SGEXHKQJUMSADTOG/dump/aicore_binary.o",
+          "bytes": 9488,
+          "sha256": "888321b70af3c3f836c855ddd2556510d6c8b935b77be4fd5607a31e5f2eb814"
+        },
+        {
+          "path": "OPPROF_20261130203007_SGEXHKQJUMSADTOG/dump/duration.bin",
+          "bytes": 64,
+          "sha256": "2dcd7ead2a58a0886afda89d8969ea2785995c12b697220842adbbb92ccb6aef"
+        },
+        {
+          "path": "OPPROF_20261130203007_SGEXHKQJUMSADTOG/dump/op_basic_info.txt",
+          "bytes": 152,
+          "sha256": "f551d76c9501047643e90b0cfd3a2b5894ecb0f4373a4f1120498be79c14644d"
+        },
+        {
+          "path": "OPPROF_20261130203007_SGEXHKQJUMSADTOG/dump/pc_start_addr.txt",
+          "bytes": 14,
+          "sha256": "96cf0496afe18f15027c4d4ce464d4af40e178e89d86e7cc119978177e434d49"
+        },
+        {
+          "path": "OPPROF_20261130203007_SGEXHKQJUMSADTOG/dump/timeline.bin.0",
+          "bytes": 12582960,
+          "sha256": "18be9d2235f67786862eca16ac3a003cb0423d05e4804c9b4832028632701105"
+        },
+        {
+          "path": "OPPROF_20261130203007_SGEXHKQJUMSADTOG/trace.json",
+          "bytes": 1898584,
+          "sha256": "402919a0cc521bac38cd8bec7c815954a519ee54e3914e1b73b69249d786dfaf"
+        },
+        {
+          "path": "OPPROF_20261130203007_SGEXHKQJUMSADTOG/visualize_data.bin",
+          "bytes": 2044348,
+          "sha256": "7251e5b74b7e5e37d5016daff681b373f8081dc2c6391e6ef53420f1801badb0"
+        }
+      ],
+      "validation_status": "completed",
+      "validation_cases": [
+        {
+          "case": "F04",
+          "compilation": "passed",
+          "execution": "passed",
+          "accuracy": "passed"
+        }
+      ]
+    }
+  ],
+  "scope": "diagnostic replay; not benchmark latency; file presence does not prove metric/target coverage",
+  "launch_selection": "kernel prefix filter; first matching target; inspect actual captured kernel and core coverage",
+  "tool_version_exit_code": 0
+}

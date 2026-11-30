@@ -1,0 +1,63 @@
+=================================================================
+                   >>>>>   MindStudio   <<<<<
+    THE END-TO-END TOOLCHAIN TO UNLEASH HUAWEI ASCEND COMPUTE
+=================================================================
+
+grep: write error: Broken pipe
+Loading tilelang libs from dev root: /home/z00957486/workspace/tilelang/build
+[WARN]  Currently, the root permission is used, which is unrecommended. Please ensure the security of the execution environment and programs.
+[INFO]  Op profiling analysis start.
+[INFO]  Running device task: DeviceProf
+[20:28:54] /home/z00957486/workspace/tilelang/src/ascend/transform/insert_sync.cc:1872: Warning: flag MTE2->MTE1: reverse ordering too loose to bound flag reuse.
+[20:28:54] /home/z00957486/workspace/tilelang/src/ascend/transform/insert_sync.cc:1872: Warning: flag MTE1->MTE2: reverse ordering too loose to bound flag reuse.
+[INFO]  Kernel StatelessRandomNormalV3_1ea4bd0e3cd9df67072d9z7amgc9c583_high_performance_100 skipped: not selected via --kernel-name.
+[INFO]  Kernel StatelessRandomNormalV3_1ea4bd0e3cd9df67072d9z7amgc9c583_high_performance_100 skipped: not selected via --kernel-name.
+[INFO]  Kernel Fill_INT64_FLOAT16_high_performance_3 skipped: not selected via --kernel-name.
+[2026-11-30 20:29:00] [75108] [ProfTask.cpp:788] [WARN] InstrProf channel 11 (core0.cubecore0) has data loss
+[2026-11-30 20:29:30] [75108] [ProfTask.cpp:788] [WARN] InstrProf channel 20 (core3.cubecore0) has data loss
+[2026-11-30 20:29:51] [75108] [ProfTask.cpp:788] [WARN] InstrProf channel 26 (core5.cubecore0) has data loss
+[2026-11-30 20:29:59] [75108] [ProfDataCollect.cpp:1270] [INFO] Start profiling on device 0, kernel: main_kernel
+2026-11-30 20:28:42  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `main` with `out_idx=None`
+2026-11-30 20:28:57  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `main`
+F02: accuracy passed; max_abs=0.25
+Result: /home/z00957486/workspace/tilelang/group3-results/V006f02-profile-device/profiles/device/F02/validation/result.json
+[INFO]  Profiling running finished. All task success.
+[INFO]  Start analyze kernel on device: device0, kernel: main_kernel, name is: 0
+[INFO]  Save profiling data with metric [PipeUtilization] success.
+[INFO]  Save profiling data with metric [ArithmeticUtilization] success.
+[INFO]  Save profiling data with metric [L2Cache] success.
+[INFO]  Save profiling data with metric [Memory] success.
+[INFO]  Save profiling data with metric [ResourceConflictRatio] success.
+[INFO]  Save profiling data with metric [MemoryL0] success.
+[INFO]  Save profiling data with metric [MemoryUB] success.
+[INFO]  Occupancy Summary Report:
+
+	1) cube0 of core[0,1,2,3,4,5,6,7,8,9,10,11] take more time than other cube cores.
+	2) cube0 of core[0,1,2,3,4,5,6,7,8,9,10,11] write/read more data than other cube cores.
+	3) cube0 of core[3,4,5,12,14,17,19] cache hit rate lower than other cube cores.
+
+[INFO]  RoofLine Summary Report:
+
+	latency bound:memory caused
+
+[INFO]  Performance Summary Report:
+
+	1) MTE1 bandwidth utilization lower than 80% when active.
+	2) MTE2 bandwidth utilization lower than 80% when active.
+	3) MTE3 bandwidth utilization lower than 80% when active.
+
+[INFO]  Operator Basic Information:
+
+	Op Name: main_kernel
+	Op Type: cube
+	Task Duration(us): 334.737000
+	Block Dim: 28
+	Mix Block Dim: 
+	Device Id: 0
+	Pid: 75108
+	Current Freq: 1650
+	Rated Freq: 1650
+
+[INFO]  Profiling results saved in /home/z00957486/workspace/tilelang/group3-results/V006f02-profile-device/profiles/device/F02/tool/OPPROF_20261130202824_UINUBSZIVFAZHYUY
+[INFO]  Profiling data parse finished.
+[INFO]  Op profiling finish. Welcome to next use.

@@ -1,0 +1,14 @@
+msopprof 26.2.0 (922e6372df0590231e75fa6ee9104543d4204da7)
+Copyright (c) 2026 Huawei Technologies Co., Ltd.
+License: Mulan PSL v2.
+
+Build Info:
+  Date: 2026-09-29T13:23:18Z
+  Repo: https://gitcode.com/Ascend/msopprof
+Dependencies:
+  msopscommon: d132ba781b24502aabdc1c1e6d6f0a825452abb9
+=================================================================
+                   >>>>>   MindStudio   <<<<<
+    THE END-TO-END TOOLCHAIN TO UNLEASH HUAWEI ASCEND COMPUTE
+=================================================================
+
