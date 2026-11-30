@@ -1,0 +1,509 @@
+{
+  "input_commit": "88e0e2756b606eddb1cd5c427d5cfbc6145331cd",
+  "files": [
+    {
+      "path": "group3-results/V006f02-profile-device/profiles/device/F02/tool/OPPROF_20261130202824_UINUBSZIVFAZHYUY/ArithmeticUtilization.csv",
+      "bytes": 2655,
+      "sha256": "db7ed3a16d4aad6b8e8a3060501fd6ec1140d147d4977b347f1014e2ae403d70",
+      "verified": true,
+      "actual_bytes": 2655,
+      "actual_sha256": "db7ed3a16d4aad6b8e8a3060501fd6ec1140d147d4977b347f1014e2ae403d70"
+    },
+    {
+      "path": "group3-results/V006f02-profile-device/profiles/device/F02/tool/OPPROF_20261130202824_UINUBSZIVFAZHYUY/L2Cache.csv",
+      "bytes": 4665,
+      "sha256": "7f3053726b94a0629c2491812f94653340e84377b3d893edeae125bda2ed1662",
+      "verified": true,
+      "actual_bytes": 4665,
+      "actual_sha256": "7f3053726b94a0629c2491812f94653340e84377b3d893edeae125bda2ed1662"
+    },
+    {
+      "path": "group3-results/V006f02-profile-device/profiles/device/F02/tool/OPPROF_20261130202824_UINUBSZIVFAZHYUY/Memory.csv",
+      "bytes": 7255,
+      "sha256": "4833feee650df11ad46ebb2291220b996d8a6a375e5ce5366a3ce52055b55bfa",
+      "verified": true,
+      "actual_bytes": 7255,
+      "actual_sha256": "4833feee650df11ad46ebb2291220b996d8a6a375e5ce5366a3ce52055b55bfa"
+    },
+    {
+      "path": "group3-results/V006f02-profile-device/profiles/device/F02/tool/OPPROF_20261130202824_UINUBSZIVFAZHYUY/MemoryL0.csv",
+      "bytes": 2902,
+      "sha256": "d9b528dfe4940cd538be9f1451ded27adc70de750587a558f8306848150c166c",
+      "verified": true,
+      "actual_bytes": 2902,
+      "actual_sha256": "d9b528dfe4940cd538be9f1451ded27adc70de750587a558f8306848150c166c"
+    },
+    {
+      "path": "group3-results/V006f02-profile-device/profiles/device/F02/tool/OPPROF_20261130202824_UINUBSZIVFAZHYUY/MemoryUB.csv",
+      "bytes": 1467,
+      "sha256": "fdeb1ea9389583177d73b3e8043d13c9653eacdb2b8c164e0fb02ac14670c46e",
+      "verified": true,
+      "actual_bytes": 1467,
+      "actual_sha256": "fdeb1ea9389583177d73b3e8043d13c9653eacdb2b8c164e0fb02ac14670c46e"
+    },
+    {
+      "path": "group3-results/V006f02-profile-device/profiles/device/F02/tool/OPPROF_20261130202824_UINUBSZIVFAZHYUY/OpBasicInfo.csv",
+      "bytes": 150,
+      "sha256": "7784cb7f077fd818c97951dfc75f35bd09a02354aee78571f18f33b044d72ee8",
+      "verified": true,
+      "actual_bytes": 150,
+      "actual_sha256": "7784cb7f077fd818c97951dfc75f35bd09a02354aee78571f18f33b044d72ee8"
+    },
+    {
+      "path": "group3-results/V006f02-profile-device/profiles/device/F02/tool/OPPROF_20261130202824_UINUBSZIVFAZHYUY/PipeUtilization.csv",
+      "bytes": 7034,
+      "sha256": "a5ed651e32db9cca1ab57a93d5563923811ac68d7e493453dd107d18a54d1ef1",
+      "verified": true,
+      "actual_bytes": 7034,
+      "actual_sha256": "a5ed651e32db9cca1ab57a93d5563923811ac68d7e493453dd107d18a54d1ef1"
+    },
+    {
+      "path": "group3-results/V006f02-profile-device/profiles/device/F02/tool/OPPROF_20261130202824_UINUBSZIVFAZHYUY/ResourceConflictRatio.csv",
+      "bytes": 2745,
+      "sha256": "027caffbe5a51cbf090286f5e5c0f45667ca165411fc2f714d511f157f16e531",
+      "verified": true,
+      "actual_bytes": 2745,
+      "actual_sha256": "027caffbe5a51cbf090286f5e5c0f45667ca165411fc2f714d511f157f16e531"
+    },
+    {
+      "path": "group3-results/V006f02-profile-device/profiles/device/F02/tool/OPPROF_20261130202824_UINUBSZIVFAZHYUY/dump/DeviceProf1.bin",
+      "bytes": 3712,
+      "sha256": "2aec1db7c00034a78d943a32dea427390a0bea048df3b12e3f139c95226d32b3",
+      "verified": true,
+      "actual_bytes": 3712,
+      "actual_sha256": "2aec1db7c00034a78d943a32dea427390a0bea048df3b12e3f139c95226d32b3"
+    },
+    {
+      "path": "group3-results/V006f02-profile-device/profiles/device/F02/tool/OPPROF_20261130202824_UINUBSZIVFAZHYUY/dump/DeviceProf2.bin",
+      "bytes": 3712,
+      "sha256": "6f48b9baafadb72549cf62be32dd47d6f6ba41bd5b8fd5e48810e1099191b0b6",
+      "verified": true,
+      "actual_bytes": 3712,
+      "actual_sha256": "6f48b9baafadb72549cf62be32dd47d6f6ba41bd5b8fd5e48810e1099191b0b6"
+    },
+    {
+      "path": "group3-results/V006f02-profile-device/profiles/device/F02/tool/OPPROF_20261130202824_UINUBSZIVFAZHYUY/dump/DeviceProf3.bin",
+      "bytes": 3712,
+      "sha256": "b4354af4a5ce3700ee50fe0d1b5b6bd1eb9bd7283e0da695f2594f557fe031d1",
+      "verified": true,
+      "actual_bytes": 3712,
+      "actual_sha256": "b4354af4a5ce3700ee50fe0d1b5b6bd1eb9bd7283e0da695f2594f557fe031d1"
+    },
+    {
+      "path": "group3-results/V006f02-profile-device/profiles/device/F02/tool/OPPROF_20261130202824_UINUBSZIVFAZHYUY/dump/DeviceProf4.bin",
+      "bytes": 3712,
+      "sha256": "d55928fd0ddfb265c1c72f4b6175f3a8f5658ee3833dd1135a2de80271a74c00",
+      "verified": true,
+      "actual_bytes": 3712,
+      "actual_sha256": "d55928fd0ddfb265c1c72f4b6175f3a8f5658ee3833dd1135a2de80271a74c00"
+    },
+    {
+      "path": "group3-results/V006f02-profile-device/profiles/device/F02/tool/OPPROF_20261130202824_UINUBSZIVFAZHYUY/dump/DeviceProf5.bin",
+      "bytes": 3712,
+      "sha256": "677411f3c9f0d9b01c0cfe8e23971d7d4f1909301ade930ab9b4154aff45d04f",
+      "verified": true,
+      "actual_bytes": 3712,
+      "actual_sha256": "677411f3c9f0d9b01c0cfe8e23971d7d4f1909301ade930ab9b4154aff45d04f"
+    },
+    {
+      "path": "group3-results/V006f02-profile-device/profiles/device/F02/tool/OPPROF_20261130202824_UINUBSZIVFAZHYUY/dump/DeviceProf6.bin",
+      "bytes": 3712,
+      "sha256": "d1bfe448bed2cc69bf091c17e88a3fb56e6b4ee6ab36295229e49d316110ecf0",
+      "verified": true,
+      "actual_bytes": 3712,
+      "actual_sha256": "d1bfe448bed2cc69bf091c17e88a3fb56e6b4ee6ab36295229e49d316110ecf0"
+    },
+    {
+      "path": "group3-results/V006f02-profile-device/profiles/device/F02/tool/OPPROF_20261130202824_UINUBSZIVFAZHYUY/dump/aicore_binary.o",
+      "bytes": 5880,
+      "sha256": "93664f83bb5551ad3e36598b448c96eae98cfe544b3bb5acf3fd22ce1d9a6fa3",
+      "verified": true,
+      "actual_bytes": 5880,
+      "actual_sha256": "93664f83bb5551ad3e36598b448c96eae98cfe544b3bb5acf3fd22ce1d9a6fa3"
+    },
+    {
+      "path": "group3-results/V006f02-profile-device/profiles/device/F02/tool/OPPROF_20261130202824_UINUBSZIVFAZHYUY/dump/duration.bin",
+      "bytes": 64,
+      "sha256": "f82b0076044f27d7d9eb5bf4a28202734e282a2b43ca3c271d52e315054f5998",
+      "verified": true,
+      "actual_bytes": 64,
+      "actual_sha256": "f82b0076044f27d7d9eb5bf4a28202734e282a2b43ca3c271d52e315054f5998"
+    },
+    {
+      "path": "group3-results/V006f02-profile-device/profiles/device/F02/tool/OPPROF_20261130202824_UINUBSZIVFAZHYUY/dump/op_basic_info.txt",
+      "bytes": 152,
+      "sha256": "c5207b36318b09f783fe864bc20a42a3b42cd3b1ba3268b5e146c0843f7cad81",
+      "verified": true,
+      "actual_bytes": 152,
+      "actual_sha256": "c5207b36318b09f783fe864bc20a42a3b42cd3b1ba3268b5e146c0843f7cad81"
+    },
+    {
+      "path": "group3-results/V006f02-profile-device/profiles/device/F02/tool/OPPROF_20261130202824_UINUBSZIVFAZHYUY/dump/pc_start_addr.txt",
+      "bytes": 14,
+      "sha256": "96cf0496afe18f15027c4d4ce464d4af40e178e89d86e7cc119978177e434d49",
+      "verified": true,
+      "actual_bytes": 14,
+      "actual_sha256": "96cf0496afe18f15027c4d4ce464d4af40e178e89d86e7cc119978177e434d49"
+    },
+    {
+      "path": "group3-results/V006f02-profile-device/profiles/device/F02/tool/OPPROF_20261130202824_UINUBSZIVFAZHYUY/dump/timeline.bin.0",
+      "bytes": 12582960,
+      "sha256": "9c9859895c0e0f12aff16f8b1a27dce9f0973d64d9ab5078810af39fc6a516f1",
+      "verified": true,
+      "actual_bytes": 12582960,
+      "actual_sha256": "9c9859895c0e0f12aff16f8b1a27dce9f0973d64d9ab5078810af39fc6a516f1"
+    },
+    {
+      "path": "group3-results/V006f02-profile-device/profiles/device/F02/tool/OPPROF_20261130202824_UINUBSZIVFAZHYUY/trace.json",
+      "bytes": 767279,
+      "sha256": "e5a5450449d8e70151eda09b56fef9ffc08f88018ebdac08f035f55adead4035",
+      "verified": true,
+      "actual_bytes": 767279,
+      "actual_sha256": "e5a5450449d8e70151eda09b56fef9ffc08f88018ebdac08f035f55adead4035"
+    },
+    {
+      "path": "group3-results/V006f02-profile-device/profiles/device/F02/tool/OPPROF_20261130202824_UINUBSZIVFAZHYUY/visualize_data.bin",
+      "bytes": 913764,
+      "sha256": "aace1b68c27e6096a717c7c0ceeeb3a162a0279193283ce24900c8c4b4880587",
+      "verified": true,
+      "actual_bytes": 913764,
+      "actual_sha256": "aace1b68c27e6096a717c7c0ceeeb3a162a0279193283ce24900c8c4b4880587"
+    },
+    {
+      "path": "group3-results/V006f04-profile-device/profiles/device/F04/tool/OPPROF_20261130203007_SGEXHKQJUMSADTOG/ArithmeticUtilization.csv",
+      "bytes": 2705,
+      "sha256": "d496756eef46b7774d76b2379653f047e9f29479e29f0558545cb448fb30b0d4",
+      "verified": true,
+      "actual_bytes": 2705,
+      "actual_sha256": "d496756eef46b7774d76b2379653f047e9f29479e29f0558545cb448fb30b0d4"
+    },
+    {
+      "path": "group3-results/V006f04-profile-device/profiles/device/F04/tool/OPPROF_20261130203007_SGEXHKQJUMSADTOG/L2Cache.csv",
+      "bytes": 4734,
+      "sha256": "e6357bbdd261ee3d4d635418c9f1ddb1c8e7511bc7211f90f643d30d010812ba",
+      "verified": true,
+      "actual_bytes": 4734,
+      "actual_sha256": "e6357bbdd261ee3d4d635418c9f1ddb1c8e7511bc7211f90f643d30d010812ba"
+    },
+    {
+      "path": "group3-results/V006f04-profile-device/profiles/device/F04/tool/OPPROF_20261130203007_SGEXHKQJUMSADTOG/Memory.csv",
+      "bytes": 7291,
+      "sha256": "85e3186175247df65409200f67e0e3704a6d52313f7d8683d325b5852948e8e0",
+      "verified": true,
+      "actual_bytes": 7291,
+      "actual_sha256": "85e3186175247df65409200f67e0e3704a6d52313f7d8683d325b5852948e8e0"
+    },
+    {
+      "path": "group3-results/V006f04-profile-device/profiles/device/F04/tool/OPPROF_20261130203007_SGEXHKQJUMSADTOG/MemoryL0.csv",
+      "bytes": 2906,
+      "sha256": "6437bbfcf69f1af3ca326ebe1cacdd43ccdff06e65105b317ceac4fa98ddead4",
+      "verified": true,
+      "actual_bytes": 2906,
+      "actual_sha256": "6437bbfcf69f1af3ca326ebe1cacdd43ccdff06e65105b317ceac4fa98ddead4"
+    },
+    {
+      "path": "group3-results/V006f04-profile-device/profiles/device/F04/tool/OPPROF_20261130203007_SGEXHKQJUMSADTOG/MemoryUB.csv",
+      "bytes": 1467,
+      "sha256": "5181fa8d9fd23afd2f9c64f380884ea8f9ac2f35055842e3e3a60927c0fbbba0",
+      "verified": true,
+      "actual_bytes": 1467,
+      "actual_sha256": "5181fa8d9fd23afd2f9c64f380884ea8f9ac2f35055842e3e3a60927c0fbbba0"
+    },
+    {
+      "path": "group3-results/V006f04-profile-device/profiles/device/F04/tool/OPPROF_20261130203007_SGEXHKQJUMSADTOG/OpBasicInfo.csv",
+      "bytes": 150,
+      "sha256": "60c013d7ca2318643186d790da68a0234b1e99efd13f70165609879c2f7a809a",
+      "verified": true,
+      "actual_bytes": 150,
+      "actual_sha256": "60c013d7ca2318643186d790da68a0234b1e99efd13f70165609879c2f7a809a"
+    },
+    {
+      "path": "group3-results/V006f04-profile-device/profiles/device/F04/tool/OPPROF_20261130203007_SGEXHKQJUMSADTOG/PipeUtilization.csv",
+      "bytes": 7222,
+      "sha256": "463429423ca8393e2a6a7753dd0da5c29ba7626f880f5d81ecf63875e03d1c33",
+      "verified": true,
+      "actual_bytes": 7222,
+      "actual_sha256": "463429423ca8393e2a6a7753dd0da5c29ba7626f880f5d81ecf63875e03d1c33"
+    },
+    {
+      "path": "group3-results/V006f04-profile-device/profiles/device/F04/tool/OPPROF_20261130203007_SGEXHKQJUMSADTOG/ResourceConflictRatio.csv",
+      "bytes": 2745,
+      "sha256": "00f2226f8451194ea245a5157dd8b3fa394f98b57ac2b50bdf9e1de68382222f",
+      "verified": true,
+      "actual_bytes": 2745,
+      "actual_sha256": "00f2226f8451194ea245a5157dd8b3fa394f98b57ac2b50bdf9e1de68382222f"
+    },
+    {
+      "path": "group3-results/V006f04-profile-device/profiles/device/F04/tool/OPPROF_20261130203007_SGEXHKQJUMSADTOG/dump/DeviceProf1.bin",
+      "bytes": 3712,
+      "sha256": "77d8883f61694bed78f868837c4ad0d5770f9a01767123e87e942a28c95989a2",
+      "verified": true,
+      "actual_bytes": 3712,
+      "actual_sha256": "77d8883f61694bed78f868837c4ad0d5770f9a01767123e87e942a28c95989a2"
+    },
+    {
+      "path": "group3-results/V006f04-profile-device/profiles/device/F04/tool/OPPROF_20261130203007_SGEXHKQJUMSADTOG/dump/DeviceProf2.bin",
+      "bytes": 3712,
+      "sha256": "33f4050d4e027b3024e243e5ae89c95f7e94172e44b0d6b8835464360bbeb3d8",
+      "verified": true,
+      "actual_bytes": 3712,
+      "actual_sha256": "33f4050d4e027b3024e243e5ae89c95f7e94172e44b0d6b8835464360bbeb3d8"
+    },
+    {
+      "path": "group3-results/V006f04-profile-device/profiles/device/F04/tool/OPPROF_20261130203007_SGEXHKQJUMSADTOG/dump/DeviceProf3.bin",
+      "bytes": 3712,
+      "sha256": "90af66bbaa1dd43e1551ed607ab7630dade2fe3f8133ae78522c3e5b9d71f4ca",
+      "verified": true,
+      "actual_bytes": 3712,
+      "actual_sha256": "90af66bbaa1dd43e1551ed607ab7630dade2fe3f8133ae78522c3e5b9d71f4ca"
+    },
+    {
+      "path": "group3-results/V006f04-profile-device/profiles/device/F04/tool/OPPROF_20261130203007_SGEXHKQJUMSADTOG/dump/DeviceProf4.bin",
+      "bytes": 3712,
+      "sha256": "2e9a37f972037c397897819f0bc7255cb906d5acd71ca69b79575feadbbf97a4",
+      "verified": true,
+      "actual_bytes": 3712,
+      "actual_sha256": "2e9a37f972037c397897819f0bc7255cb906d5acd71ca69b79575feadbbf97a4"
+    },
+    {
+      "path": "group3-results/V006f04-profile-device/profiles/device/F04/tool/OPPROF_20261130203007_SGEXHKQJUMSADTOG/dump/DeviceProf5.bin",
+      "bytes": 3712,
+      "sha256": "84fdb0fa903e891c7db5b4c5706ad76b1997a98c4fe7c26ba51c3cebc96b5940",
+      "verified": true,
+      "actual_bytes": 3712,
+      "actual_sha256": "84fdb0fa903e891c7db5b4c5706ad76b1997a98c4fe7c26ba51c3cebc96b5940"
+    },
+    {
+      "path": "group3-results/V006f04-profile-device/profiles/device/F04/tool/OPPROF_20261130203007_SGEXHKQJUMSADTOG/dump/DeviceProf6.bin",
+      "bytes": 3712,
+      "sha256": "1fd82c5172da4f51b8629b5d588cc4d44b28f918171933bd596880b381d473f5",
+      "verified": true,
+      "actual_bytes": 3712,
+      "actual_sha256": "1fd82c5172da4f51b8629b5d588cc4d44b28f918171933bd596880b381d473f5"
+    },
+    {
+      "path": "group3-results/V006f04-profile-device/profiles/device/F04/tool/OPPROF_20261130203007_SGEXHKQJUMSADTOG/dump/aicore_binary.o",
+      "bytes": 9488,
+      "sha256": "888321b70af3c3f836c855ddd2556510d6c8b935b77be4fd5607a31e5f2eb814",
+      "verified": true,
+      "actual_bytes": 9488,
+      "actual_sha256": "888321b70af3c3f836c855ddd2556510d6c8b935b77be4fd5607a31e5f2eb814"
+    },
+    {
+      "path": "group3-results/V006f04-profile-device/profiles/device/F04/tool/OPPROF_20261130203007_SGEXHKQJUMSADTOG/dump/duration.bin",
+      "bytes": 64,
+      "sha256": "2dcd7ead2a58a0886afda89d8969ea2785995c12b697220842adbbb92ccb6aef",
+      "verified": true,
+      "actual_bytes": 64,
+      "actual_sha256": "2dcd7ead2a58a0886afda89d8969ea2785995c12b697220842adbbb92ccb6aef"
+    },
+    {
+      "path": "group3-results/V006f04-profile-device/profiles/device/F04/tool/OPPROF_20261130203007_SGEXHKQJUMSADTOG/dump/op_basic_info.txt",
+      "bytes": 152,
+      "sha256": "f551d76c9501047643e90b0cfd3a2b5894ecb0f4373a4f1120498be79c14644d",
+      "verified": true,
+      "actual_bytes": 152,
+      "actual_sha256": "f551d76c9501047643e90b0cfd3a2b5894ecb0f4373a4f1120498be79c14644d"
+    },
+    {
+      "path": "group3-results/V006f04-profile-device/profiles/device/F04/tool/OPPROF_20261130203007_SGEXHKQJUMSADTOG/dump/pc_start_addr.txt",
+      "bytes": 14,
+      "sha256": "96cf0496afe18f15027c4d4ce464d4af40e178e89d86e7cc119978177e434d49",
+      "verified": true,
+      "actual_bytes": 14,
+      "actual_sha256": "96cf0496afe18f15027c4d4ce464d4af40e178e89d86e7cc119978177e434d49"
+    },
+    {
+      "path": "group3-results/V006f04-profile-device/profiles/device/F04/tool/OPPROF_20261130203007_SGEXHKQJUMSADTOG/dump/timeline.bin.0",
+      "bytes": 12582960,
+      "sha256": "18be9d2235f67786862eca16ac3a003cb0423d05e4804c9b4832028632701105",
+      "verified": true,
+      "actual_bytes": 12582960,
+      "actual_sha256": "18be9d2235f67786862eca16ac3a003cb0423d05e4804c9b4832028632701105"
+    },
+    {
+      "path": "group3-results/V006f04-profile-device/profiles/device/F04/tool/OPPROF_20261130203007_SGEXHKQJUMSADTOG/trace.json",
+      "bytes": 1898584,
+      "sha256": "402919a0cc521bac38cd8bec7c815954a519ee54e3914e1b73b69249d786dfaf",
+      "verified": true,
+      "actual_bytes": 1898584,
+      "actual_sha256": "402919a0cc521bac38cd8bec7c815954a519ee54e3914e1b73b69249d786dfaf"
+    },
+    {
+      "path": "group3-results/V006f04-profile-device/profiles/device/F04/tool/OPPROF_20261130203007_SGEXHKQJUMSADTOG/visualize_data.bin",
+      "bytes": 2044348,
+      "sha256": "7251e5b74b7e5e37d5016daff681b373f8081dc2c6391e6ef53420f1801badb0",
+      "verified": true,
+      "actual_bytes": 2044348,
+      "actual_sha256": "7251e5b74b7e5e37d5016daff681b373f8081dc2c6391e6ef53420f1801badb0"
+    },
+    {
+      "path": "group3-results/V006f05-profile-device/profiles/device/F05/tool/OPPROF_20261130203238_QOGJIAVMLONIYQNA/ArithmeticUtilization.csv",
+      "bytes": 2659,
+      "sha256": "22c1dbc5cdefde921d94aefc32c9edf3cfa9ff32b6046124f955c5755ba9cd92",
+      "verified": true,
+      "actual_bytes": 2659,
+      "actual_sha256": "22c1dbc5cdefde921d94aefc32c9edf3cfa9ff32b6046124f955c5755ba9cd92"
+    },
+    {
+      "path": "group3-results/V006f05-profile-device/profiles/device/F05/tool/OPPROF_20261130203238_QOGJIAVMLONIYQNA/L2Cache.csv",
+      "bytes": 4683,
+      "sha256": "16a53481f016da0cb3d77e769243a78b2132cccaba704cceab48dd643599c097",
+      "verified": true,
+      "actual_bytes": 4683,
+      "actual_sha256": "16a53481f016da0cb3d77e769243a78b2132cccaba704cceab48dd643599c097"
+    },
+    {
+      "path": "group3-results/V006f05-profile-device/profiles/device/F05/tool/OPPROF_20261130203238_QOGJIAVMLONIYQNA/Memory.csv",
+      "bytes": 7282,
+      "sha256": "d67dcaec7e8c07cbbda9460d4211f6fe482c8b89f8108f189b2725ac966d2251",
+      "verified": true,
+      "actual_bytes": 7282,
+      "actual_sha256": "d67dcaec7e8c07cbbda9460d4211f6fe482c8b89f8108f189b2725ac966d2251"
+    },
+    {
+      "path": "group3-results/V006f05-profile-device/profiles/device/F05/tool/OPPROF_20261130203238_QOGJIAVMLONIYQNA/MemoryL0.csv",
+      "bytes": 2858,
+      "sha256": "af5d830c3b2f6d7910687e95b4f9be31ed2a3fb247ef9c0373fec3c75dafad10",
+      "verified": true,
+      "actual_bytes": 2858,
+      "actual_sha256": "af5d830c3b2f6d7910687e95b4f9be31ed2a3fb247ef9c0373fec3c75dafad10"
+    },
+    {
+      "path": "group3-results/V006f05-profile-device/profiles/device/F05/tool/OPPROF_20261130203238_QOGJIAVMLONIYQNA/MemoryUB.csv",
+      "bytes": 1467,
+      "sha256": "749e6fc241b575214a2a1e63a3dbfbb46437e706f3b7370e25bb3b185c3a7757",
+      "verified": true,
+      "actual_bytes": 1467,
+      "actual_sha256": "749e6fc241b575214a2a1e63a3dbfbb46437e706f3b7370e25bb3b185c3a7757"
+    },
+    {
+      "path": "group3-results/V006f05-profile-device/profiles/device/F05/tool/OPPROF_20261130203238_QOGJIAVMLONIYQNA/OpBasicInfo.csv",
+      "bytes": 150,
+      "sha256": "2d90c3ca327d2a3a6c8527d16884ec430ffbbb8329784c0ba2792c0180964916",
+      "verified": true,
+      "actual_bytes": 150,
+      "actual_sha256": "2d90c3ca327d2a3a6c8527d16884ec430ffbbb8329784c0ba2792c0180964916"
+    },
+    {
+      "path": "group3-results/V006f05-profile-device/profiles/device/F05/tool/OPPROF_20261130203238_QOGJIAVMLONIYQNA/PipeUtilization.csv",
+      "bytes": 7225,
+      "sha256": "4013e9efe1a9ed3e7ccdd969b29e355cd679a07a589a9661b5a601ce438eb95a",
+      "verified": true,
+      "actual_bytes": 7225,
+      "actual_sha256": "4013e9efe1a9ed3e7ccdd969b29e355cd679a07a589a9661b5a601ce438eb95a"
+    },
+    {
+      "path": "group3-results/V006f05-profile-device/profiles/device/F05/tool/OPPROF_20261130203238_QOGJIAVMLONIYQNA/ResourceConflictRatio.csv",
+      "bytes": 2745,
+      "sha256": "8ae237f8711f7d1b65e737cbe77c8c05dc2f8951a31093d35246ed947be05bda",
+      "verified": true,
+      "actual_bytes": 2745,
+      "actual_sha256": "8ae237f8711f7d1b65e737cbe77c8c05dc2f8951a31093d35246ed947be05bda"
+    },
+    {
+      "path": "group3-results/V006f05-profile-device/profiles/device/F05/tool/OPPROF_20261130203238_QOGJIAVMLONIYQNA/dump/DeviceProf1.bin",
+      "bytes": 3712,
+      "sha256": "152fafc57ccc380d77bf854f1f10cb7bc894c5efb91c0a888d0559702a959947",
+      "verified": true,
+      "actual_bytes": 3712,
+      "actual_sha256": "152fafc57ccc380d77bf854f1f10cb7bc894c5efb91c0a888d0559702a959947"
+    },
+    {
+      "path": "group3-results/V006f05-profile-device/profiles/device/F05/tool/OPPROF_20261130203238_QOGJIAVMLONIYQNA/dump/DeviceProf2.bin",
+      "bytes": 3712,
+      "sha256": "abdbc20847274875cd13f8ba2f0cef178d1ba032af1d77907c78319aceb0fda7",
+      "verified": true,
+      "actual_bytes": 3712,
+      "actual_sha256": "abdbc20847274875cd13f8ba2f0cef178d1ba032af1d77907c78319aceb0fda7"
+    },
+    {
+      "path": "group3-results/V006f05-profile-device/profiles/device/F05/tool/OPPROF_20261130203238_QOGJIAVMLONIYQNA/dump/DeviceProf3.bin",
+      "bytes": 3712,
+      "sha256": "f12a88655bdca110525c5c821a4f30663618c629923272631017d8da0fe3e31b",
+      "verified": true,
+      "actual_bytes": 3712,
+      "actual_sha256": "f12a88655bdca110525c5c821a4f30663618c629923272631017d8da0fe3e31b"
+    },
+    {
+      "path": "group3-results/V006f05-profile-device/profiles/device/F05/tool/OPPROF_20261130203238_QOGJIAVMLONIYQNA/dump/DeviceProf4.bin",
+      "bytes": 3712,
+      "sha256": "6d020d50f0a520a3d6c06fae8b6c09703156273c1599e4b8b70ab3184ffd8ab3",
+      "verified": true,
+      "actual_bytes": 3712,
+      "actual_sha256": "6d020d50f0a520a3d6c06fae8b6c09703156273c1599e4b8b70ab3184ffd8ab3"
+    },
+    {
+      "path": "group3-results/V006f05-profile-device/profiles/device/F05/tool/OPPROF_20261130203238_QOGJIAVMLONIYQNA/dump/DeviceProf5.bin",
+      "bytes": 3712,
+      "sha256": "41b2bcd3af380fba84b6b915a73a923da6664d7a229bd541a9127a218bdd8e84",
+      "verified": true,
+      "actual_bytes": 3712,
+      "actual_sha256": "41b2bcd3af380fba84b6b915a73a923da6664d7a229bd541a9127a218bdd8e84"
+    },
+    {
+      "path": "group3-results/V006f05-profile-device/profiles/device/F05/tool/OPPROF_20261130203238_QOGJIAVMLONIYQNA/dump/DeviceProf6.bin",
+      "bytes": 3712,
+      "sha256": "f779c475f3e250a2034b4d6e85001493415f9e7600152f018f306682be931a3d",
+      "verified": true,
+      "actual_bytes": 3712,
+      "actual_sha256": "f779c475f3e250a2034b4d6e85001493415f9e7600152f018f306682be931a3d"
+    },
+    {
+      "path": "group3-results/V006f05-profile-device/profiles/device/F05/tool/OPPROF_20261130203238_QOGJIAVMLONIYQNA/dump/aicore_binary.o",
+      "bytes": 7896,
+      "sha256": "6fc9d3b0958df8c79d939abf9218f40552b2b4da9a685b709aed164e7eafae98",
+      "verified": true,
+      "actual_bytes": 7896,
+      "actual_sha256": "6fc9d3b0958df8c79d939abf9218f40552b2b4da9a685b709aed164e7eafae98"
+    },
+    {
+      "path": "group3-results/V006f05-profile-device/profiles/device/F05/tool/OPPROF_20261130203238_QOGJIAVMLONIYQNA/dump/duration.bin",
+      "bytes": 64,
+      "sha256": "ec9cd50f934fdfbf716e9253a76567e2579510482b535bf87e3e97cf50000942",
+      "verified": true,
+      "actual_bytes": 64,
+      "actual_sha256": "ec9cd50f934fdfbf716e9253a76567e2579510482b535bf87e3e97cf50000942"
+    },
+    {
+      "path": "group3-results/V006f05-profile-device/profiles/device/F05/tool/OPPROF_20261130203238_QOGJIAVMLONIYQNA/dump/op_basic_info.txt",
+      "bytes": 152,
+      "sha256": "75ff5a7fc62a34acde9832f03400bb7d65fb3be82655752bde3fe444f2dcabbd",
+      "verified": true,
+      "actual_bytes": 152,
+      "actual_sha256": "75ff5a7fc62a34acde9832f03400bb7d65fb3be82655752bde3fe444f2dcabbd"
+    },
+    {
+      "path": "group3-results/V006f05-profile-device/profiles/device/F05/tool/OPPROF_20261130203238_QOGJIAVMLONIYQNA/dump/pc_start_addr.txt",
+      "bytes": 14,
+      "sha256": "96cf0496afe18f15027c4d4ce464d4af40e178e89d86e7cc119978177e434d49",
+      "verified": true,
+      "actual_bytes": 14,
+      "actual_sha256": "96cf0496afe18f15027c4d4ce464d4af40e178e89d86e7cc119978177e434d49"
+    },
+    {
+      "path": "group3-results/V006f05-profile-device/profiles/device/F05/tool/OPPROF_20261130203238_QOGJIAVMLONIYQNA/dump/timeline.bin.0",
+      "bytes": 12582960,
+      "sha256": "1088972447f574be88610a4c122826d9d764ed2fa21eafa2f691a555f0d175c0",
+      "verified": true,
+      "actual_bytes": 12582960,
+      "actual_sha256": "1088972447f574be88610a4c122826d9d764ed2fa21eafa2f691a555f0d175c0"
+    },
+    {
+      "path": "group3-results/V006f05-profile-device/profiles/device/F05/tool/OPPROF_20261130203238_QOGJIAVMLONIYQNA/trace.json",
+      "bytes": 1337101,
+      "sha256": "89f418d918fbcd66154b3cded8c30763dc869c53d9e94bb540227d282e99f085",
+      "verified": true,
+      "actual_bytes": 1337101,
+      "actual_sha256": "89f418d918fbcd66154b3cded8c30763dc869c53d9e94bb540227d282e99f085"
+    },
+    {
+      "path": "group3-results/V006f05-profile-device/profiles/device/F05/tool/OPPROF_20261130203238_QOGJIAVMLONIYQNA/visualize_data.bin",
+      "bytes": 1482456,
+      "sha256": "50dc9973cd5f8abc8ec0741bd7d904a296c237e8af6ea61300d61c89ec3c2ef5",
+      "verified": true,
+      "actual_bytes": 1482456,
+      "actual_sha256": "50dc9973cd5f8abc8ec0741bd7d904a296c237e8af6ea61300d61c89ec3c2ef5"
+    }
+  ]
+}

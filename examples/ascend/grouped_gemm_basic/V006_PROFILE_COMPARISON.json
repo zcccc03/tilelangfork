@@ -1,0 +1,176 @@
+[
+  {
+    "case": "F02",
+    "versions": {
+      "V005": {
+        "core_duration_us": {
+          "min": 319.269104,
+          "median": 328.11969,
+          "max": 350.275757
+        },
+        "spread_us": 31.00665299999997,
+        "core_time_mean_over_max": 0.9420854551583646,
+        "cache_raw_totals": {
+          "aic_read_close_hit": 4598806.0,
+          "aic_read_close_miss": 768020.0,
+          "aic_read_close_victim": 1698605.0,
+          "aic_read_far_hit": 31535.0,
+          "aic_read_far_miss": 767942.0,
+          "aic_read_far_victim": 0.0
+        },
+        "tool_l2_hits": 4630341.0,
+        "tool_l2_nonhits_including_victims": 3234567.0,
+        "tool_l2_total": 7864908.0,
+        "weighted_l2_hit_percent": 58.873428652948,
+        "gm_to_l1_tool_kb": 983047.0,
+        "c_store_tool_kb": 7168.0,
+        "cube_active_median_percent": 48.28815,
+        "mte2_active_median_percent": 99.5077
+      },
+      "V006": {
+        "core_duration_us": {
+          "min": 252.863037,
+          "median": 253.91030899999998,
+          "max": 333.875763
+        },
+        "spread_us": 81.01272600000001,
+        "core_time_mean_over_max": 0.8485673847362027,
+        "cache_raw_totals": {
+          "aic_read_close_hit": 1692796.0,
+          "aic_read_close_miss": 803349.0,
+          "aic_read_close_victim": 1644269.0,
+          "aic_read_far_hit": 39416.0,
+          "aic_read_far_miss": 801618.0,
+          "aic_read_far_victim": 0.0
+        },
+        "tool_l2_hits": 1732212.0,
+        "tool_l2_nonhits_including_victims": 3249236.0,
+        "tool_l2_total": 4981448.0,
+        "weighted_l2_hit_percent": 34.77326271397393,
+        "gm_to_l1_tool_kb": 622599.0,
+        "c_store_tool_kb": 7168.0,
+        "cube_active_median_percent": 54.787049999999994,
+        "mte2_active_median_percent": 98.3081
+      }
+    },
+    "gm_to_l1_counter_reduction_percent": 36.666405573690774,
+    "l2_nonhit_counter_change_percent": 0.453507378267326,
+    "scope": "same msopprof tool counters, not measured HBM bytes/BWU; profiles separate from benchmark events"
+  },
+  {
+    "case": "F04",
+    "versions": {
+      "V005": {
+        "core_duration_us": {
+          "min": 553.700012,
+          "median": 642.522125,
+          "max": 655.102417
+        },
+        "spread_us": 101.40240499999993,
+        "core_time_mean_over_max": 0.9554861003512372,
+        "cache_raw_totals": {
+          "aic_read_close_hit": 13429932.0,
+          "aic_read_close_miss": 1021563.0,
+          "aic_read_close_victim": 2970273.0,
+          "aic_read_far_hit": 245638.0,
+          "aic_read_far_miss": 1011390.0,
+          "aic_read_far_victim": 0.0
+        },
+        "tool_l2_hits": 13675570.0,
+        "tool_l2_nonhits_including_victims": 5003226.0,
+        "tool_l2_total": 18678796.0,
+        "weighted_l2_hit_percent": 73.21440846615596,
+        "gm_to_l1_tool_kb": 2334727.0,
+        "c_store_tool_kb": 16000.0,
+        "cube_active_median_percent": 62.104549999999996,
+        "mte2_active_median_percent": 98.90615
+      },
+      "V006": {
+        "core_duration_us": {
+          "min": 436.099396,
+          "median": 508.276062,
+          "max": 524.009705
+        },
+        "spread_us": 87.91030900000004,
+        "core_time_mean_over_max": 0.9558824217905331,
+        "cache_raw_totals": {
+          "aic_read_close_hit": 5741142.0,
+          "aic_read_close_miss": 1085351.0,
+          "aic_read_close_victim": 2323871.0,
+          "aic_read_far_hit": 153820.0,
+          "aic_read_far_miss": 1084756.0,
+          "aic_read_far_victim": 0.0
+        },
+        "tool_l2_hits": 5894962.0,
+        "tool_l2_nonhits_including_victims": 4493978.0,
+        "tool_l2_total": 10388940.0,
+        "weighted_l2_hit_percent": 56.74267057081859,
+        "gm_to_l1_tool_kb": 1298439.0,
+        "c_store_tool_kb": 16000.0,
+        "cube_active_median_percent": 73.77185,
+        "mte2_active_median_percent": 93.42405
+      }
+    },
+    "gm_to_l1_counter_reduction_percent": 44.385831833871805,
+    "l2_nonhit_counter_change_percent": -10.178392900900334,
+    "scope": "same msopprof tool counters, not measured HBM bytes/BWU; profiles separate from benchmark events"
+  },
+  {
+    "case": "F05",
+    "versions": {
+      "V005": {
+        "core_duration_us": {
+          "min": 426.112732,
+          "median": 450.7388,
+          "max": 461.901825
+        },
+        "spread_us": 35.78909299999998,
+        "core_time_mean_over_max": 0.965861816368817,
+        "cache_raw_totals": {
+          "aic_read_close_hit": 6138578.0,
+          "aic_read_close_miss": 1026331.0,
+          "aic_read_close_victim": 2326529.0,
+          "aic_read_far_hit": 124835.0,
+          "aic_read_far_miss": 1026031.0,
+          "aic_read_far_victim": 0.0
+        },
+        "tool_l2_hits": 6263413.0,
+        "tool_l2_nonhits_including_victims": 4378891.0,
+        "tool_l2_total": 10642304.0,
+        "weighted_l2_hit_percent": 58.853919226513355,
+        "gm_to_l1_tool_kb": 1330183.0,
+        "c_store_tool_kb": 8496.0,
+        "cube_active_median_percent": 43.65905,
+        "mte2_active_median_percent": 99.0164
+      },
+      "V006": {
+        "core_duration_us": {
+          "min": 356.19635,
+          "median": 417.100006,
+          "max": 437.186676
+        },
+        "spread_us": 80.99032599999998,
+        "core_time_mean_over_max": 0.9273739180533882,
+        "cache_raw_totals": {
+          "aic_read_close_hit": 2799578.0,
+          "aic_read_close_miss": 1095793.0,
+          "aic_read_close_victim": 2309678.0,
+          "aic_read_far_hit": 117600.0,
+          "aic_read_far_miss": 1096382.0,
+          "aic_read_far_victim": 0.0
+        },
+        "tool_l2_hits": 2917178.0,
+        "tool_l2_nonhits_including_victims": 4501853.0,
+        "tool_l2_total": 7419031.0,
+        "weighted_l2_hit_percent": 39.32020232830945,
+        "gm_to_l1_tool_kb": 927239.0,
+        "c_store_tool_kb": 8496.0,
+        "cube_active_median_percent": 47.325500000000005,
+        "mte2_active_median_percent": 96.95675
+      }
+    },
+    "gm_to_l1_counter_reduction_percent": 30.292373305026455,
+    "l2_nonhit_counter_change_percent": 2.8080625893633693,
+    "scope": "same msopprof tool counters, not measured HBM bytes/BWU; profiles separate from benchmark events"
+  }
+]

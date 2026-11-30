@@ -1,0 +1,1773 @@
+{
+  "input_commit": "88e0e2756b606eddb1cd5c427d5cfbc6145331cd",
+  "candidate_id": "group3-v006",
+  "configuration_id": "group3-v006-l1m256n256k128-l0m128n128k128-balanced-l0slots2-stages2-cores28",
+  "peak_tflops": 378,
+  "peak_scope": "whole 28-core Ascend950PR_9579 FP16 Cube; nominal, not frequency-corrected",
+  "formula": "F_useful=2*sum(M_g)*K*N; TFLOPS=F/(median_ms*1e9); MFU%=TFLOPS/378*100",
+  "source_sha256": {
+    "grouped_gemm.py": "6dd959da630fc72cdb462a7915dc7ead2bf0a2122ce2b736df3cccab583723bd",
+    "run.py": "2cf8385ff87851fbac378e8203ba768d157d852a5beb9860239ba955c55d502f",
+    "tile_plan.py": "ea0a800ae92b8dc7cd8ec7d9a73adc1730c203c42d07e94510c10331c202432c",
+    "check_l0b.py": "e195faff7ec9402f08f0462fb6cd1d0a01819f08b678acea7650687aa92cca69",
+    "collect_profile.py": "9309a06627e6598857697de8006002e89db850cc1b69b9171225516a9d4c7801",
+    "benchmark_metrics.py": "5209700372ead229dfbd2bfd395348fdf07460211f7ccc3fcf6d192e07991b49"
+  },
+  "arguments": {
+    "list_cases": false,
+    "case": "all",
+    "output": "group3-results/v006-bench",
+    "bench": true,
+    "device": 0,
+    "cores": 28,
+    "stages": 2,
+    "l0_slots": 2,
+    "task_order": "balanced",
+    "seed": 2026,
+    "warmup": 5,
+    "repeat": 30,
+    "inner_repeat": 10,
+    "profile": "none",
+    "profile_plan_only": false,
+    "profiler_command": "msprof",
+    "kernel_name": "main_kernel",
+    "profile_launch_count": 1,
+    "soc_version": "Ascend950PR_9579",
+    "sim_timeout": 60
+  },
+  "environment": {
+    "torch": "2.10.0+cpu",
+    "torch_npu": "2.10.0",
+    "tilelang": "0.1.16+gitd072fb36",
+    "tilelang_file": "/home/z00957486/workspace/tilelang/tilelang/__init__.py",
+    "tilelang_git_head": "d072fb366ef8403903277fe49d3937258732b724",
+    "runner_git_head": "d072fb366ef8403903277fe49d3937258732b724",
+    "device_name": "Ascend950PR_9579",
+    "ASCEND_HOME_PATH": "/usr/local/Ascend/cann-current",
+    "ASCEND_OPP_PATH": "/usr/local/Ascend/cann-current/opp",
+    "TILELANG_DEFAULT_TARGET": "default",
+    "allow_hf32": false,
+    "requested_cube_cores": 28,
+    "detected_cube_cores": 28,
+    "user_reported_cube_cores": 28,
+    "core_limit_source": "device_properties",
+    "driver_cann_exact_versions": "not_auto_detected; attach npu-smi and CANN version with results",
+    "effective_core_limit": 28
+  },
+  "rows": [
+    {
+      "case": "F01",
+      "group_sizes": [
+        64
+      ],
+      "total_m": 64,
+      "k": 8192,
+      "n": 8192,
+      "useful_flops": 8589934592,
+      "median_us": 90.32950103282928,
+      "mean_us": 90.44972995917003,
+      "sample_us_range": {
+        "min": 89.50160145759583,
+        "median": 90.32950103282928,
+        "max": 91.43739938735962
+      },
+      "useful_tflops": 95.09556118192306,
+      "nominal_mfu_percent": 25.157555868233615,
+      "v005_median_us": 76.93904936313629,
+      "descriptive_latency_reduction_percent": -17.403973379620076,
+      "m_tiles": 1,
+      "gm_to_l1_a_logical_bytes": 33554432,
+      "gm_to_l1_b_logical_bytes": 134217728,
+      "group_panel_b_min_bytes": 134217728,
+      "generated_source_sha256": "352f22ab7563136b3a2cd60eaacd216db367c9c71769fb42b9aed01df44dacc1"
+    },
+    {
+      "case": "F02",
+      "group_sizes": [
+        64,
+        128,
+        256
+      ],
+      "total_m": 448,
+      "k": 8192,
+      "n": 8192,
+      "useful_flops": 60129542144,
+      "median_us": 334.37654972076416,
+      "mean_us": 334.3655602137248,
+      "sample_us_range": {
+        "min": 332.82480239868164,
+        "median": 334.37654972076416,
+        "max": 336.76469326019287
+      },
+      "useful_tflops": 179.8258346592003,
+      "nominal_mfu_percent": 47.57297213206357,
+      "v005_median_us": 352.92379856109625,
+      "descriptive_latency_reduction_percent": 5.255312596076256,
+      "m_tiles": 3,
+      "gm_to_l1_a_logical_bytes": 234881024,
+      "gm_to_l1_b_logical_bytes": 402653184,
+      "group_panel_b_min_bytes": 402653184,
+      "generated_source_sha256": "658014a42550194124106e6bece7634b7d2f1d9a44db88e04a74ddc3790520ba"
+    },
+    {
+      "case": "F03",
+      "group_sizes": [
+        63
+      ],
+      "total_m": 63,
+      "k": 8192,
+      "n": 8192,
+      "useful_flops": 8455716864,
+      "median_us": 86.2921506166458,
+      "mean_us": 86.30154967308044,
+      "sample_us_range": {
+        "min": 85.27439832687378,
+        "median": 86.29215061664581,
+        "max": 87.57399916648865
+      },
+      "useful_tflops": 97.98940927506433,
+      "nominal_mfu_percent": 25.92312414684241,
+      "v005_median_us": 77.4397999048233,
+      "descriptive_latency_reduction_percent": -11.431267542920299,
+      "m_tiles": 1,
+      "gm_to_l1_a_logical_bytes": 33030144,
+      "gm_to_l1_b_logical_bytes": 134217728,
+      "group_panel_b_min_bytes": 134217728,
+      "generated_source_sha256": "c761532ccfd02ff51462c482ba812397615459cfebe6bb9d2810aafb95aeef82"
+    },
+    {
+      "case": "F04",
+      "group_sizes": [
+        100,
+        200,
+        300,
+        400
+      ],
+      "total_m": 1000,
+      "k": 8192,
+      "n": 8192,
+      "useful_flops": 134217728000,
+      "median_us": 533.8089942932129,
+      "mean_us": 533.8808043797811,
+      "sample_us_range": {
+        "min": 532.643985748291,
+        "median": 533.8089942932129,
+        "max": 535.8071804046631
+      },
+      "useful_tflops": 251.43399499611334,
+      "nominal_mfu_percent": 66.51692989315168,
+      "v005_median_us": 657.7895402908325,
+      "descriptive_latency_reduction_percent": 18.848056772505583,
+      "m_tiles": 6,
+      "gm_to_l1_a_logical_bytes": 524288000,
+      "gm_to_l1_b_logical_bytes": 805306368,
+      "group_panel_b_min_bytes": 536870912,
+      "generated_source_sha256": "16b82dc0a9a210c5f63028b4390f5485e8b8ab74033c0c916712c8dc24dc1f03"
+    },
+    {
+      "case": "F05",
+      "group_sizes": [
+        63,
+        77,
+        111,
+        280
+      ],
+      "total_m": 531,
+      "k": 8192,
+      "n": 8192,
+      "useful_flops": 71269613568,
+      "median_us": 446.7606544494629,
+      "mean_us": 446.8850040435791,
+      "sample_us_range": {
+        "min": 445.5441951751709,
+        "median": 446.7606544494629,
+        "max": 448.5290050506592
+      },
+      "useful_tflops": 159.5252689738862,
+      "nominal_mfu_percent": 42.202452109493706,
+      "v005_median_us": 465.0303840637207,
+      "descriptive_latency_reduction_percent": 3.9287174000558256,
+      "m_tiles": 5,
+      "gm_to_l1_a_logical_bytes": 278396928,
+      "gm_to_l1_b_logical_bytes": 671088640,
+      "group_panel_b_min_bytes": 536870912,
+      "generated_source_sha256": "6f641755bfa1cc0edc42b6c42241a7cecddec5ac43c62ec03ded639d360f7b83"
+    }
+  ],
+  "profiles": [
+    {
+      "case": "F02",
+      "raw_files_verified": 21,
+      "task_duration_us": 334.73699951171875,
+      "task_useful_nominal_mfu_percent": 47.52174484650774,
+      "current_frequency_mhz": "1650",
+      "rated_frequency_mhz": "1650",
+      "pmu_cores": 28,
+      "trace_pids": [
+        "core0.cubecore",
+        "core1.cubecore",
+        "core2.cubecore",
+        "core3.cubecore",
+        "core4.cubecore",
+        "core5.cubecore"
+      ],
+      "pipe_active_percent": {
+        "cube": {
+          "min": 50.6172,
+          "median": 54.787049999999994,
+          "max": 65.44879999999999
+        },
+        "mte1": {
+          "min": 33.6842,
+          "median": 35.105000000000004,
+          "max": 40.819100000000006
+        },
+        "mte2": {
+          "min": 96.8711,
+          "median": 98.3081,
+          "max": 98.6422
+        },
+        "scalar": {
+          "min": 1.9182000000000001,
+          "median": 2.0978,
+          "max": 2.2997
+        }
+      },
+      "l2_read_hit_percent_weighted": 34.77326271397393,
+      "roofline": {
+        "advice": "latency bound:memory caused",
+        "multiple_rooflines": [
+          {
+            "rooflines": [
+              {
+                "bw": 21.513551712036133,
+                "bw_name": "L1 Read + Write",
+                "computility": 378.47039794921875,
+                "computility_name": "Half Precision",
+                "point": [
+                  39.82222366333008,
+                  179.63218688964844
+                ],
+                "ratio": "0.474627"
+              },
+              {
+                "bw": 21.513551712036133,
+                "bw_name": "Read from L0C",
+                "computility": 378.47039794921875,
+                "computility_name": "Half Precision",
+                "point": [
+                  8192.0,
+                  179.63218688964844
+                ],
+                "ratio": "0.474627"
+              },
+              {
+                "bw": 10.756775856018066,
+                "bw_name": "Read from L1",
+                "computility": 378.47039794921875,
+                "computility_name": "Half Precision",
+                "point": [
+                  68.92308044433594,
+                  179.63218688964844
+                ],
+                "ratio": "0.474627"
+              },
+              {
+                "bw": 10.329375267028809,
+                "bw_name": "Write to L0A",
+                "computility": 378.47039794921875,
+                "computility_name": "Half Precision",
+                "point": [
+                  128.0,
+                  179.63218688964844
+                ],
+                "ratio": "0.474627"
+              },
+              {
+                "bw": 10.3296480178833,
+                "bw_name": "Write to L0B",
+                "computility": 378.47039794921875,
+                "computility_name": "Half Precision",
+                "point": [
+                  149.3333282470703,
+                  179.63218688964844
+                ],
+                "ratio": "0.474627"
+              },
+              {
+                "bw": 10.756775856018066,
+                "bw_name": "Write to L1",
+                "computility": 378.47039794921875,
+                "computility_name": "Half Precision",
+                "point": [
+                  94.31578826904297,
+                  179.63218688964844
+                ],
+                "ratio": "0.474627"
+              }
+            ],
+            "title": "Memory Unit(Cube)"
+          },
+          {
+            "rooflines": [
+              {
+                "bw": 10.33046817779541,
+                "bw_name": "FIXP",
+                "computility": 378.47039794921875,
+                "computility_name": "Half Precision",
+                "point": [
+                  8192.0,
+                  179.63218688964844
+                ],
+                "ratio": "0.474627"
+              },
+              {
+                "bw": 10.3296480178833,
+                "bw_name": "MTE1",
+                "computility": 378.47039794921875,
+                "computility_name": "Half Precision",
+                "point": [
+                  68.92308044433594,
+                  179.63218688964844
+                ],
+                "ratio": "0.474627"
+              },
+              {
+                "bw": 4.450742244720459,
+                "bw_name": "MTE2",
+                "computility": 378.47039794921875,
+                "computility_name": "Half Precision",
+                "point": [
+                  94.31472778320312,
+                  179.63218688964844
+                ],
+                "ratio": "0.474627"
+              }
+            ],
+            "title": "Pipeline(Cube)"
+          },
+          {
+            "rooflines": [
+              {
+                "bw": 10.329375267028809,
+                "bw_name": "GM/L1 to L0A",
+                "computility": 378.47039794921875,
+                "computility_name": "Half Precision",
+                "point": [
+                  128.0,
+                  179.63218688964844
+                ],
+                "ratio": "0.474627"
+              },
+              {
+                "bw": 10.3296480178833,
+                "bw_name": "GM/L1 to L0B",
+                "computility": 378.47039794921875,
+                "computility_name": "Half Precision",
+                "point": [
+                  149.3333282470703,
+                  179.63218688964844
+                ],
+                "ratio": "0.474627"
+              },
+              {
+                "bw": 3.560429811477661,
+                "bw_name": "L0C to GM",
+                "computility": 378.47039794921875,
+                "computility_name": "Half Precision",
+                "point": [
+                  8192.0,
+                  179.63218688964844
+                ],
+                "ratio": "0.474627"
+              }
+            ],
+            "title": "Memory Transfer(Cube)"
+          },
+          {
+            "rooflines": [
+              {
+                "bw": 1.600000023841858,
+                "bw_name": "GM Read + Write",
+                "computility": 378.47039794921875,
+                "computility_name": "Cube Half Precision",
+                "point": [
+                  95.84388732910156,
+                  179.63218688964844
+                ],
+                "ratio": "NA"
+              },
+              {
+                "bw": 8.800000190734863,
+                "bw_name": "L2 Read + Write",
+                "computility": 378.47039794921875,
+                "computility_name": "Cube Half Precision",
+                "point": [
+                  70.59431457519531,
+                  179.63218688964844
+                ],
+                "ratio": "0.474627"
+              }
+            ],
+            "title": "GM/L2"
+          }
+        ]
+      },
+      "generated_source_sha256": "658014a42550194124106e6bece7634b7d2f1d9a44db88e04a74ddc3790520ba",
+      "per_core": [
+        {
+          "core": 0,
+          "time_us": 333.777588,
+          "total_cycles": 550733,
+          "cube_time_us": 218.453339,
+          "mte1_time_us": 135.947266,
+          "mte2_time_us": 327.849701,
+          "mte1_active_bw_gbs": 272.968903,
+          "mte2_active_bw_gbs": 80.425346
+        },
+        {
+          "core": 1,
+          "time_us": 333.859985,
+          "total_cycles": 550869,
+          "cube_time_us": 218.453339,
+          "mte1_time_us": 136.278793,
+          "mte2_time_us": 327.921204,
+          "mte1_active_bw_gbs": 272.30484,
+          "mte2_active_bw_gbs": 80.407806
+        },
+        {
+          "core": 2,
+          "time_us": 333.841217,
+          "total_cycles": 550838,
+          "cube_time_us": 198.593933,
+          "mte1_time_us": 125.957573,
+          "mte2_time_us": 327.542419,
+          "mte1_active_bw_gbs": 279.111847,
+          "mte2_active_bw_gbs": 77.51931
+        },
+        {
+          "core": 3,
+          "time_us": 333.875763,
+          "total_cycles": 550895,
+          "cube_time_us": 198.593933,
+          "mte1_time_us": 125.93515,
+          "mte2_time_us": 327.835754,
+          "mte1_active_bw_gbs": 279.16153,
+          "mte2_active_bw_gbs": 77.449951
+        },
+        {
+          "core": 4,
+          "time_us": 313.875763,
+          "total_cycles": 517895,
+          "cube_time_us": 158.875153,
+          "mte1_time_us": 105.726669,
+          "mte2_time_us": 309.467865,
+          "mte1_active_bw_gbs": 295.573486,
+          "mte2_active_bw_gbs": 75.735611
+        },
+        {
+          "core": 5,
+          "time_us": 313.807892,
+          "total_cycles": 517783,
+          "cube_time_us": 158.875153,
+          "mte1_time_us": 105.870911,
+          "mte2_time_us": 309.395752,
+          "mte1_active_bw_gbs": 295.170776,
+          "mte2_active_bw_gbs": 75.753265
+        },
+        {
+          "core": 6,
+          "time_us": 317.497589,
+          "total_cycles": 523871,
+          "cube_time_us": 178.734543,
+          "mte1_time_us": 112.220604,
+          "mte2_time_us": 310.338776,
+          "mte1_active_bw_gbs": 295.873688,
+          "mte2_active_bw_gbs": 78.669838
+        },
+        {
+          "core": 7,
+          "time_us": 317.507874,
+          "total_cycles": 523888,
+          "cube_time_us": 178.734543,
+          "mte1_time_us": 113.699394,
+          "mte2_time_us": 311.622437,
+          "mte1_active_bw_gbs": 292.025513,
+          "mte2_active_bw_gbs": 78.345772
+        },
+        {
+          "core": 8,
+          "time_us": 317.489685,
+          "total_cycles": 523858,
+          "cube_time_us": 178.734543,
+          "mte1_time_us": 112.180603,
+          "mte2_time_us": 307.555756,
+          "mte1_active_bw_gbs": 295.979187,
+          "mte2_active_bw_gbs": 79.381706
+        },
+        {
+          "core": 9,
+          "time_us": 317.421814,
+          "total_cycles": 523746,
+          "cube_time_us": 178.734543,
+          "mte1_time_us": 113.210907,
+          "mte2_time_us": 311.579987,
+          "mte1_active_bw_gbs": 293.285553,
+          "mte2_active_bw_gbs": 78.356445
+        },
+        {
+          "core": 10,
+          "time_us": 321.865448,
+          "total_cycles": 531078,
+          "cube_time_us": 178.734543,
+          "mte1_time_us": 114.860001,
+          "mte2_time_us": 312.540619,
+          "mte1_active_bw_gbs": 289.074738,
+          "mte2_active_bw_gbs": 78.115608
+        },
+        {
+          "core": 11,
+          "time_us": 318.050903,
+          "total_cycles": 524784,
+          "cube_time_us": 178.734543,
+          "mte1_time_us": 114.380608,
+          "mte2_time_us": 311.365448,
+          "mte1_active_bw_gbs": 290.286316,
+          "mte2_active_bw_gbs": 78.410439
+        },
+        {
+          "core": 12,
+          "time_us": 252.863037,
+          "total_cycles": 417224,
+          "cube_time_us": 139.015762,
+          "mte1_time_us": 88.980606,
+          "mte2_time_us": 249.429703,
+          "mte1_active_bw_gbs": 285.350098,
+          "mte2_active_bw_gbs": 74.389397
+        },
+        {
+          "core": 13,
+          "time_us": 253.574539,
+          "total_cycles": 418398,
+          "cube_time_us": 139.015762,
+          "mte1_time_us": 89.493942,
+          "mte2_time_us": 249.633331,
+          "mte1_active_bw_gbs": 283.713348,
+          "mte2_active_bw_gbs": 74.32872
+        },
+        {
+          "core": 14,
+          "time_us": 253.839401,
+          "total_cycles": 418835,
+          "cube_time_us": 139.015762,
+          "mte1_time_us": 87.610909,
+          "mte2_time_us": 249.60849,
+          "mte1_active_bw_gbs": 289.811218,
+          "mte2_active_bw_gbs": 74.336113
+        },
+        {
+          "core": 15,
+          "time_us": 253.806671,
+          "total_cycles": 418781,
+          "cube_time_us": 139.015762,
+          "mte1_time_us": 85.872726,
+          "mte2_time_us": 249.67334,
+          "mte1_active_bw_gbs": 295.677399,
+          "mte2_active_bw_gbs": 74.316811
+        },
+        {
+          "core": 16,
+          "time_us": 253.830902,
+          "total_cycles": 418821,
+          "cube_time_us": 139.015762,
+          "mte1_time_us": 85.901817,
+          "mte2_time_us": 249.71637,
+          "mte1_active_bw_gbs": 295.577271,
+          "mte2_active_bw_gbs": 74.304001
+        },
+        {
+          "core": 17,
+          "time_us": 253.921219,
+          "total_cycles": 418970,
+          "cube_time_us": 139.015762,
+          "mte1_time_us": 87.797577,
+          "mte2_time_us": 249.530304,
+          "mte1_active_bw_gbs": 289.195068,
+          "mte2_active_bw_gbs": 74.359406
+        },
+        {
+          "core": 18,
+          "time_us": 253.827881,
+          "total_cycles": 418816,
+          "cube_time_us": 139.015762,
+          "mte1_time_us": 86.739998,
+          "mte2_time_us": 249.386673,
+          "mte1_active_bw_gbs": 292.721069,
+          "mte2_active_bw_gbs": 74.402237
+        },
+        {
+          "core": 19,
+          "time_us": 253.535156,
+          "total_cycles": 418333,
+          "cube_time_us": 139.015762,
+          "mte1_time_us": 86.995758,
+          "mte2_time_us": 249.258179,
+          "mte1_active_bw_gbs": 291.860504,
+          "mte2_active_bw_gbs": 74.44059
+        },
+        {
+          "core": 20,
+          "time_us": 254.055145,
+          "total_cycles": 419191,
+          "cube_time_us": 139.015762,
+          "mte1_time_us": 86.655754,
+          "mte2_time_us": 249.506058,
+          "mte1_active_bw_gbs": 293.005646,
+          "mte2_active_bw_gbs": 74.366638
+        },
+        {
+          "core": 21,
+          "time_us": 253.824844,
+          "total_cycles": 418811,
+          "cube_time_us": 139.015762,
+          "mte1_time_us": 88.440002,
+          "mte2_time_us": 249.724243,
+          "mte1_active_bw_gbs": 287.09436,
+          "mte2_active_bw_gbs": 74.301659
+        },
+        {
+          "core": 22,
+          "time_us": 253.800003,
+          "total_cycles": 418770,
+          "cube_time_us": 139.015762,
+          "mte1_time_us": 88.882423,
+          "mte2_time_us": 249.595764,
+          "mte1_active_bw_gbs": 285.665314,
+          "mte2_active_bw_gbs": 74.339905
+        },
+        {
+          "core": 23,
+          "time_us": 253.899399,
+          "total_cycles": 418934,
+          "cube_time_us": 139.015762,
+          "mte1_time_us": 88.637573,
+          "mte2_time_us": 249.847885,
+          "mte1_active_bw_gbs": 286.454437,
+          "mte2_active_bw_gbs": 74.264893
+        },
+        {
+          "core": 24,
+          "time_us": 253.831512,
+          "total_cycles": 418822,
+          "cube_time_us": 139.015762,
+          "mte1_time_us": 88.65818,
+          "mte2_time_us": 249.524246,
+          "mte1_active_bw_gbs": 286.387848,
+          "mte2_active_bw_gbs": 74.361214
+        },
+        {
+          "core": 25,
+          "time_us": 253.892731,
+          "total_cycles": 418923,
+          "cube_time_us": 139.015762,
+          "mte1_time_us": 88.267876,
+          "mte2_time_us": 249.704239,
+          "mte1_active_bw_gbs": 287.654205,
+          "mte2_active_bw_gbs": 74.30761
+        },
+        {
+          "core": 26,
+          "time_us": 253.780609,
+          "total_cycles": 418738,
+          "cube_time_us": 139.015762,
+          "mte1_time_us": 90.196968,
+          "mte2_time_us": 249.773941,
+          "mte1_active_bw_gbs": 281.501984,
+          "mte2_active_bw_gbs": 74.286873
+        },
+        {
+          "core": 27,
+          "time_us": 253.695755,
+          "total_cycles": 418598,
+          "cube_time_us": 139.015762,
+          "mte1_time_us": 89.977577,
+          "mte2_time_us": 249.556366,
+          "mte1_active_bw_gbs": 282.188354,
+          "mte2_active_bw_gbs": 74.351646
+        }
+      ],
+      "core_duration_us": {
+        "min": 252.863037,
+        "median": 253.91030899999998,
+        "max": 333.875763
+      },
+      "core_duration_spread_us": 81.01272600000001,
+      "slowest_core": 3,
+      "instruction_trace_data_loss_warnings": [
+        "[2026-11-30 20:29:00] [75108] [ProfTask.cpp:788] [WARN] InstrProf channel 11 (core0.cubecore0) has data loss",
+        "[2026-11-30 20:29:30] [75108] [ProfTask.cpp:788] [WARN] InstrProf channel 20 (core3.cubecore0) has data loss",
+        "[2026-11-30 20:29:51] [75108] [ProfTask.cpp:788] [WARN] InstrProf channel 26 (core5.cubecore0) has data loss"
+      ],
+      "instruction_trace_status": "partial_data_loss",
+      "trace_vs_pmu_timing": "Different metric replays; trace spans do not equal PMU task duration. Do not combine or quantify recovered microseconds."
+    },
+    {
+      "case": "F04",
+      "raw_files_verified": 21,
+      "task_duration_us": 525.2550048828125,
+      "task_useful_nominal_mfu_percent": 67.60018490001318,
+      "current_frequency_mhz": "1650",
+      "rated_frequency_mhz": "1650",
+      "pmu_cores": 28,
+      "trace_pids": [
+        "core0.cubecore",
+        "core1.cubecore",
+        "core2.cubecore",
+        "core3.cubecore",
+        "core4.cubecore",
+        "core5.cubecore"
+      ],
+      "pipe_active_percent": {
+        "cube": {
+          "min": 62.6992,
+          "median": 73.77185,
+          "max": 77.7139
+        },
+        "mte1": {
+          "min": 42.9002,
+          "median": 46.0597,
+          "max": 48.26
+        },
+        "mte2": {
+          "min": 89.1435,
+          "median": 93.42405,
+          "max": 97.339
+        },
+        "scalar": {
+          "min": 3.0958,
+          "median": 3.42185,
+          "max": 3.7367999999999997
+        }
+      },
+      "l2_read_hit_percent_weighted": 56.74267057081859,
+      "roofline": {
+        "advice": "latency bound:memory caused",
+        "multiple_rooflines": [
+          {
+            "rooflines": [
+              {
+                "bw": 21.513551712036133,
+                "bw_name": "L1 Read + Write",
+                "computility": 378.47039794921875,
+                "computility_name": "Half Precision",
+                "point": [
+                  42.555843353271484,
+                  261.661376953125
+                ],
+                "ratio": "0.691365"
+              },
+              {
+                "bw": 21.513551712036133,
+                "bw_name": "Read from L0C",
+                "computility": 378.47039794921875,
+                "computility_name": "Half Precision",
+                "point": [
+                  8388.6083984375,
+                  261.661376953125
+                ],
+                "ratio": "0.691365"
+              },
+              {
+                "bw": 10.756775856018066,
+                "bw_name": "Read from L1",
+                "computility": 378.47039794921875,
+                "computility_name": "Half Precision",
+                "point": [
+                  73.14286041259766,
+                  261.661376953125
+                ],
+                "ratio": "0.691365"
+              },
+              {
+                "bw": 10.329375267028809,
+                "bw_name": "Write to L0A",
+                "computility": 378.47039794921875,
+                "computility_name": "Half Precision",
+                "point": [
+                  128.0,
+                  261.661376953125
+                ],
+                "ratio": "0.691365"
+              },
+              {
+                "bw": 10.3296480178833,
+                "bw_name": "Write to L0B",
+                "computility": 378.47039794921875,
+                "computility_name": "Half Precision",
+                "point": [
+                  170.6666717529297,
+                  261.661376953125
+                ],
+                "ratio": "0.691365"
+              },
+              {
+                "bw": 10.756775856018066,
+                "bw_name": "Write to L1",
+                "computility": 378.47039794921875,
+                "computility_name": "Half Precision",
+                "point": [
+                  101.76397705078125,
+                  261.661376953125
+                ],
+                "ratio": "0.691365"
+              }
+            ],
+            "title": "Memory Unit(Cube)"
+          },
+          {
+            "rooflines": [
+              {
+                "bw": 10.33046817779541,
+                "bw_name": "FIXP",
+                "computility": 378.47039794921875,
+                "computility_name": "Half Precision",
+                "point": [
+                  8388.6083984375,
+                  261.661376953125
+                ],
+                "ratio": "0.691365"
+              },
+              {
+                "bw": 10.3296480178833,
+                "bw_name": "MTE1",
+                "computility": 378.47039794921875,
+                "computility_name": "Half Precision",
+                "point": [
+                  73.14286041259766,
+                  261.661376953125
+                ],
+                "ratio": "0.691365"
+              },
+              {
+                "bw": 4.450742244720459,
+                "bw_name": "MTE2",
+                "computility": 378.47039794921875,
+                "computility_name": "Half Precision",
+                "point": [
+                  103.3685302734375,
+                  261.661376953125
+                ],
+                "ratio": "0.691365"
+              },
+              {
+                "bw": 5.16769552230835,
+                "bw_name": "MTE3",
+                "computility": 378.47039794921875,
+                "computility_name": "Half Precision",
+                "point": [
+                  6555.8408203125,
+                  261.661376953125
+                ],
+                "ratio": "0.691365"
+              }
+            ],
+            "title": "Pipeline(Cube)"
+          },
+          {
+            "rooflines": [
+              {
+                "bw": 10.329375267028809,
+                "bw_name": "GM/L1 to L0A",
+                "computility": 378.47039794921875,
+                "computility_name": "Half Precision",
+                "point": [
+                  128.0,
+                  261.661376953125
+                ],
+                "ratio": "0.691365"
+              },
+              {
+                "bw": 10.3296480178833,
+                "bw_name": "GM/L1 to L0B",
+                "computility": 378.47039794921875,
+                "computility_name": "Half Precision",
+                "point": [
+                  170.6666717529297,
+                  261.661376953125
+                ],
+                "ratio": "0.691365"
+              },
+              {
+                "bw": 3.560429811477661,
+                "bw_name": "L0C to GM",
+                "computility": 378.47039794921875,
+                "computility_name": "Half Precision",
+                "point": [
+                  8388.6083984375,
+                  261.661376953125
+                ],
+                "ratio": "0.691365"
+              }
+            ],
+            "title": "Memory Transfer(Cube)"
+          },
+          {
+            "rooflines": [
+              {
+                "bw": 1.600000023841858,
+                "bw_name": "GM Read + Write",
+                "computility": 378.47039794921875,
+                "computility_name": "Cube Half Precision",
+                "point": [
+                  157.1099395751953,
+                  261.661376953125
+                ],
+                "ratio": "NA"
+              },
+              {
+                "bw": 8.800000190734863,
+                "bw_name": "L2 Read + Write",
+                "computility": 378.47039794921875,
+                "computility_name": "Cube Half Precision",
+                "point": [
+                  84.038330078125,
+                  261.661376953125
+                ],
+                "ratio": "0.691365"
+              }
+            ],
+            "title": "GM/L2"
+          }
+        ]
+      },
+      "generated_source_sha256": "16b82dc0a9a210c5f63028b4390f5485e8b8ab74033c0c916712c8dc24dc1f03",
+      "per_core": [
+        {
+          "core": 0,
+          "time_us": 524.009705,
+          "total_cycles": 864616,
+          "cube_time_us": 397.187866,
+          "mte1_time_us": 244.461212,
+          "mte2_time_us": 489.733948,
+          "mte1_active_bw_gbs": 271.643311,
+          "mte2_active_bw_gbs": 94.967949
+        },
+        {
+          "core": 1,
+          "time_us": 516.845459,
+          "total_cycles": 852795,
+          "cube_time_us": 362.433929,
+          "mte1_time_us": 229.012726,
+          "mte2_time_us": 478.742432,
+          "mte1_active_bw_gbs": 275.042725,
+          "mte2_active_bw_gbs": 93.57859
+        },
+        {
+          "core": 2,
+          "time_us": 520.863037,
+          "total_cycles": 859424,
+          "cube_time_us": 397.187866,
+          "mte1_time_us": 248.030304,
+          "mte2_time_us": 487.487885,
+          "mte1_active_bw_gbs": 267.734436,
+          "mte2_active_bw_gbs": 95.405502
+        },
+        {
+          "core": 3,
+          "time_us": 517.427246,
+          "total_cycles": 853755,
+          "cube_time_us": 362.433929,
+          "mte1_time_us": 228.187881,
+          "mte2_time_us": 470.659393,
+          "mte1_active_bw_gbs": 276.036926,
+          "mte2_active_bw_gbs": 95.185699
+        },
+        {
+          "core": 4,
+          "time_us": 521.809692,
+          "total_cycles": 860986,
+          "cube_time_us": 397.187866,
+          "mte1_time_us": 247.826065,
+          "mte2_time_us": 492.683044,
+          "mte1_active_bw_gbs": 267.955078,
+          "mte2_active_bw_gbs": 94.39949
+        },
+        {
+          "core": 5,
+          "time_us": 516.924866,
+          "total_cycles": 852926,
+          "cube_time_us": 362.433929,
+          "mte1_time_us": 228.764236,
+          "mte2_time_us": 470.706055,
+          "mte1_active_bw_gbs": 275.341461,
+          "mte2_active_bw_gbs": 95.176262
+        },
+        {
+          "core": 6,
+          "time_us": 520.944824,
+          "total_cycles": 859559,
+          "cube_time_us": 397.187866,
+          "mte1_time_us": 248.285461,
+          "mte2_time_us": 486.466064,
+          "mte1_active_bw_gbs": 267.45929,
+          "mte2_active_bw_gbs": 95.605904
+        },
+        {
+          "core": 7,
+          "time_us": 516.950317,
+          "total_cycles": 852968,
+          "cube_time_us": 362.433929,
+          "mte1_time_us": 228.440002,
+          "mte2_time_us": 477.089691,
+          "mte1_active_bw_gbs": 275.732269,
+          "mte2_active_bw_gbs": 93.902771
+        },
+        {
+          "core": 8,
+          "time_us": 519.663635,
+          "total_cycles": 857445,
+          "cube_time_us": 397.187866,
+          "mte1_time_us": 243.63031,
+          "mte2_time_us": 468.677582,
+          "mte1_active_bw_gbs": 272.569733,
+          "mte2_active_bw_gbs": 99.234589
+        },
+        {
+          "core": 9,
+          "time_us": 483.029694,
+          "total_cycles": 796999,
+          "cube_time_us": 302.855743,
+          "mte1_time_us": 207.220612,
+          "mte2_time_us": 466.165466,
+          "mte1_active_bw_gbs": 275.691223,
+          "mte2_active_bw_gbs": 89.556793
+        },
+        {
+          "core": 10,
+          "time_us": 502.793335,
+          "total_cycles": 829609,
+          "cube_time_us": 367.398773,
+          "mte1_time_us": 231.199997,
+          "mte2_time_us": 454.30545,
+          "mte1_active_bw_gbs": 274.552612,
+          "mte2_active_bw_gbs": 99.015205
+        },
+        {
+          "core": 11,
+          "time_us": 479.932739,
+          "total_cycles": 791889,
+          "cube_time_us": 302.855743,
+          "mte1_time_us": 208.940613,
+          "mte2_time_us": 463.377563,
+          "mte1_active_bw_gbs": 273.421753,
+          "mte2_active_bw_gbs": 90.095612
+        },
+        {
+          "core": 12,
+          "time_us": 502.058777,
+          "total_cycles": 828397,
+          "cube_time_us": 367.398773,
+          "mte1_time_us": 231.41272,
+          "mte2_time_us": 456.276978,
+          "mte1_active_bw_gbs": 274.300232,
+          "mte2_active_bw_gbs": 98.587372
+        },
+        {
+          "core": 13,
+          "time_us": 485.878174,
+          "total_cycles": 801699,
+          "cube_time_us": 332.644836,
+          "mte1_time_us": 227.304245,
+          "mte2_time_us": 472.949097,
+          "mte1_active_bw_gbs": 264.221161,
+          "mte2_active_bw_gbs": 91.498566
+        },
+        {
+          "core": 14,
+          "time_us": 523.238159,
+          "total_cycles": 863343,
+          "cube_time_us": 397.187866,
+          "mte1_time_us": 240.828491,
+          "mte2_time_us": 480.656982,
+          "mte1_active_bw_gbs": 275.740845,
+          "mte2_active_bw_gbs": 96.761368
+        },
+        {
+          "core": 15,
+          "time_us": 496.118774,
+          "total_cycles": 818596,
+          "cube_time_us": 332.644836,
+          "mte1_time_us": 222.367874,
+          "mte2_time_us": 482.338196,
+          "mte1_active_bw_gbs": 270.086639,
+          "mte2_active_bw_gbs": 89.717476
+        },
+        {
+          "core": 16,
+          "time_us": 520.515747,
+          "total_cycles": 858851,
+          "cube_time_us": 397.187866,
+          "mte1_time_us": 242.186661,
+          "mte2_time_us": 464.006073,
+          "mte1_active_bw_gbs": 274.194489,
+          "mte2_active_bw_gbs": 100.233658
+        },
+        {
+          "core": 17,
+          "time_us": 496.246674,
+          "total_cycles": 818807,
+          "cube_time_us": 332.644836,
+          "mte1_time_us": 221.58667,
+          "mte2_time_us": 479.611511,
+          "mte1_active_bw_gbs": 271.038849,
+          "mte2_active_bw_gbs": 90.227531
+        },
+        {
+          "core": 18,
+          "time_us": 510.234558,
+          "total_cycles": 841887,
+          "cube_time_us": 382.293335,
+          "mte1_time_us": 243.827271,
+          "mte2_time_us": 480.073944,
+          "mte1_active_bw_gbs": 266.341858,
+          "mte2_active_bw_gbs": 95.098969
+        },
+        {
+          "core": 19,
+          "time_us": 504.410919,
+          "total_cycles": 832278,
+          "cube_time_us": 382.293335,
+          "mte1_time_us": 242.320007,
+          "mte2_time_us": 471.680603,
+          "mte1_active_bw_gbs": 267.998535,
+          "mte2_active_bw_gbs": 96.791206
+        },
+        {
+          "core": 20,
+          "time_us": 514.075134,
+          "total_cycles": 848224,
+          "cube_time_us": 382.293335,
+          "mte1_time_us": 242.654541,
+          "mte2_time_us": 480.090912,
+          "mte1_active_bw_gbs": 267.629059,
+          "mte2_active_bw_gbs": 95.095604
+        },
+        {
+          "core": 21,
+          "time_us": 505.827271,
+          "total_cycles": 834615,
+          "cube_time_us": 382.293335,
+          "mte1_time_us": 241.366669,
+          "mte2_time_us": 466.034546,
+          "mte1_active_bw_gbs": 269.057068,
+          "mte2_active_bw_gbs": 97.963844
+        },
+        {
+          "core": 22,
+          "time_us": 513.563049,
+          "total_cycles": 847379,
+          "cube_time_us": 382.293335,
+          "mte1_time_us": 241.005447,
+          "mte2_time_us": 483.272125,
+          "mte1_active_bw_gbs": 269.460327,
+          "mte2_active_bw_gbs": 94.46962
+        },
+        {
+          "core": 23,
+          "time_us": 506.317566,
+          "total_cycles": 835424,
+          "cube_time_us": 382.293335,
+          "mte1_time_us": 244.349091,
+          "mte2_time_us": 467.206055,
+          "mte1_active_bw_gbs": 265.773071,
+          "mte2_active_bw_gbs": 97.718201
+        },
+        {
+          "core": 24,
+          "time_us": 436.099396,
+          "total_cycles": 719564,
+          "cube_time_us": 302.855743,
+          "mte1_time_us": 196.259995,
+          "mte2_time_us": 417.6297,
+          "mte1_active_bw_gbs": 271.184448,
+          "mte2_active_bw_gbs": 90.611458
+        },
+        {
+          "core": 25,
+          "time_us": 472.758179,
+          "total_cycles": 780051,
+          "cube_time_us": 367.398773,
+          "mte1_time_us": 217.415756,
+          "mte2_time_us": 423.886047,
+          "mte1_active_bw_gbs": 273.992615,
+          "mte2_active_bw_gbs": 96.905525
+        },
+        {
+          "core": 26,
+          "time_us": 444.078796,
+          "total_cycles": 732730,
+          "cube_time_us": 317.750305,
+          "mte1_time_us": 200.476974,
+          "mte2_time_us": 424.157562,
+          "mte1_active_bw_gbs": 272.786926,
+          "mte2_active_bw_gbs": 91.231491
+        },
+        {
+          "core": 27,
+          "time_us": 452.350922,
+          "total_cycles": 746379,
+          "cube_time_us": 317.750305,
+          "mte1_time_us": 196.745453,
+          "mte2_time_us": 428.880615,
+          "mte1_active_bw_gbs": 277.960693,
+          "mte2_active_bw_gbs": 90.226807
+        }
+      ],
+      "core_duration_us": {
+        "min": 436.099396,
+        "median": 508.276062,
+        "max": 524.009705
+      },
+      "core_duration_spread_us": 87.91030900000004,
+      "slowest_core": 0,
+      "instruction_trace_data_loss_warnings": [
+        "[2026-11-30 20:31:29] [75625] [ProfTask.cpp:788] [WARN] InstrProf channel 11 (core0.cubecore0) has data loss"
+      ],
+      "instruction_trace_status": "partial_data_loss",
+      "trace_vs_pmu_timing": "Different metric replays; trace spans do not equal PMU task duration. Do not combine or quantify recovered microseconds."
+    },
+    {
+      "case": "F05",
+      "raw_files_verified": 21,
+      "task_duration_us": 438.177001953125,
+      "task_useful_nominal_mfu_percent": 43.02917551530127,
+      "current_frequency_mhz": "1650",
+      "rated_frequency_mhz": "1650",
+      "pmu_cores": 28,
+      "trace_pids": [
+        "core0.cubecore",
+        "core1.cubecore",
+        "core2.cubecore",
+        "core3.cubecore",
+        "core4.cubecore",
+        "core5.cubecore"
+      ],
+      "pipe_active_percent": {
+        "cube": {
+          "min": 41.0262,
+          "median": 47.325500000000005,
+          "max": 55.7465
+        },
+        "mte1": {
+          "min": 33.1529,
+          "median": 34.878550000000004,
+          "max": 39.6007
+        },
+        "mte2": {
+          "min": 95.0751,
+          "median": 96.95675,
+          "max": 98.188
+        },
+        "scalar": {
+          "min": 2.6712,
+          "median": 2.7353499999999995,
+          "max": 2.9777
+        }
+      },
+      "l2_read_hit_percent_weighted": 39.32020232830945,
+      "roofline": {
+        "advice": "latency bound:memory caused",
+        "multiple_rooflines": [
+          {
+            "rooflines": [
+              {
+                "bw": 21.513551712036133,
+                "bw_name": "L1 Read + Write",
+                "computility": 378.47039794921875,
+                "computility_name": "Half Precision",
+                "point": [
+                  33.032257080078125,
+                  166.63229370117188
+                ],
+                "ratio": "0.440278"
+              },
+              {
+                "bw": 21.513551712036133,
+                "bw_name": "Read from L0C",
+                "computility": 378.47039794921875,
+                "computility_name": "Half Precision",
+                "point": [
+                  8392.5576171875,
+                  166.63229370117188
+                ],
+                "ratio": "0.440278"
+              },
+              {
+                "bw": 10.756775856018066,
+                "bw_name": "Read from L1",
+                "computility": 378.47039794921875,
+                "computility_name": "Half Precision",
+                "point": [
+                  58.81081008911133,
+                  166.63229370117188
+                ],
+                "ratio": "0.440278"
+              },
+              {
+                "bw": 10.329375267028809,
+                "bw_name": "Write to L0A",
+                "computility": 378.47039794921875,
+                "computility_name": "Half Precision",
+                "point": [
+                  128.0,
+                  166.63229370117188
+                ],
+                "ratio": "0.440278"
+              },
+              {
+                "bw": 10.3296480178833,
+                "bw_name": "Write to L0B",
+                "computility": 378.47039794921875,
+                "computility_name": "Half Precision",
+                "point": [
+                  108.80000305175781,
+                  166.63229370117188
+                ],
+                "ratio": "0.440278"
+              },
+              {
+                "bw": 10.756775856018066,
+                "bw_name": "Write to L1",
+                "computility": 378.47039794921875,
+                "computility_name": "Half Precision",
+                "point": [
+                  75.35930633544922,
+                  166.63229370117188
+                ],
+                "ratio": "0.440278"
+              }
+            ],
+            "title": "Memory Unit(Cube)"
+          },
+          {
+            "rooflines": [
+              {
+                "bw": 10.33046817779541,
+                "bw_name": "FIXP",
+                "computility": 378.47039794921875,
+                "computility_name": "Half Precision",
+                "point": [
+                  8392.5576171875,
+                  166.63229370117188
+                ],
+                "ratio": "0.440278"
+              },
+              {
+                "bw": 10.3296480178833,
+                "bw_name": "MTE1",
+                "computility": 378.47039794921875,
+                "computility_name": "Half Precision",
+                "point": [
+                  58.81081008911133,
+                  166.63229370117188
+                ],
+                "ratio": "0.440278"
+              },
+              {
+                "bw": 4.450742244720459,
+                "bw_name": "MTE2",
+                "computility": 378.47039794921875,
+                "computility_name": "Half Precision",
+                "point": [
+                  76.89836883544922,
+                  166.63229370117188
+                ],
+                "ratio": "0.486866"
+              },
+              {
+                "bw": 5.16769552230835,
+                "bw_name": "MTE3",
+                "computility": 378.47039794921875,
+                "computility_name": "Half Precision",
+                "point": [
+                  3765.283203125,
+                  166.63229370117188
+                ],
+                "ratio": "0.440278"
+              }
+            ],
+            "title": "Pipeline(Cube)"
+          },
+          {
+            "rooflines": [
+              {
+                "bw": 10.329375267028809,
+                "bw_name": "GM/L1 to L0A",
+                "computility": 378.47039794921875,
+                "computility_name": "Half Precision",
+                "point": [
+                  128.0,
+                  166.63229370117188
+                ],
+                "ratio": "0.440278"
+              },
+              {
+                "bw": 10.3296480178833,
+                "bw_name": "GM/L1 to L0B",
+                "computility": 378.47039794921875,
+                "computility_name": "Half Precision",
+                "point": [
+                  108.80000305175781,
+                  166.63229370117188
+                ],
+                "ratio": "0.440278"
+              },
+              {
+                "bw": 3.560429811477661,
+                "bw_name": "L0C to GM",
+                "computility": 378.47039794921875,
+                "computility_name": "Half Precision",
+                "point": [
+                  8392.5576171875,
+                  166.63229370117188
+                ],
+                "ratio": "0.440278"
+              }
+            ],
+            "title": "Memory Transfer(Cube)"
+          },
+          {
+            "rooflines": [
+              {
+                "bw": 1.600000023841858,
+                "bw_name": "GM Read + Write",
+                "computility": 378.47039794921875,
+                "computility_name": "Cube Half Precision",
+                "point": [
+                  83.63845825195312,
+                  166.63229370117188
+                ],
+                "ratio": "NA"
+              },
+              {
+                "bw": 8.800000190734863,
+                "bw_name": "L2 Read + Write",
+                "computility": 378.47039794921875,
+                "computility_name": "Cube Half Precision",
+                "point": [
+                  58.42909622192383,
+                  166.63229370117188
+                ],
+                "ratio": "0.440278"
+              }
+            ],
+            "title": "GM/L2"
+          }
+        ]
+      },
+      "generated_source_sha256": "6f641755bfa1cc0edc42b6c42241a7cecddec5ac43c62ec03ded639d360f7b83",
+      "per_core": [
+        {
+          "core": 0,
+          "time_us": 411.644836,
+          "total_cycles": 679214,
+          "cube_time_us": 178.734543,
+          "mte1_time_us": 137.609085,
+          "mte2_time_us": 395.279999,
+          "mte1_active_bw_gbs": 298.05899,
+          "mte2_active_bw_gbs": 80.718399
+        },
+        {
+          "core": 1,
+          "time_us": 421.150299,
+          "total_cycles": 694898,
+          "cube_time_us": 203.558792,
+          "mte1_time_us": 148.480606,
+          "mte2_time_us": 413.497589,
+          "mte1_active_bw_gbs": 292.678162,
+          "mte2_active_bw_gbs": 80.372604
+        },
+        {
+          "core": 2,
+          "time_us": 417.363647,
+          "total_cycles": 688650,
+          "cube_time_us": 203.558792,
+          "mte1_time_us": 145.547272,
+          "mte2_time_us": 398.279388,
+          "mte1_active_bw_gbs": 298.576752,
+          "mte2_active_bw_gbs": 83.443634
+        },
+        {
+          "core": 3,
+          "time_us": 422.593933,
+          "total_cycles": 697280,
+          "cube_time_us": 203.558792,
+          "mte1_time_us": 147.418182,
+          "mte2_time_us": 414.660004,
+          "mte1_active_bw_gbs": 294.787445,
+          "mte2_active_bw_gbs": 80.147301
+        },
+        {
+          "core": 4,
+          "time_us": 417.178802,
+          "total_cycles": 688345,
+          "cube_time_us": 203.558792,
+          "mte1_time_us": 146.003036,
+          "mte2_time_us": 398.71759,
+          "mte1_active_bw_gbs": 297.644714,
+          "mte2_active_bw_gbs": 83.351929
+        },
+        {
+          "core": 5,
+          "time_us": 425.408478,
+          "total_cycles": 701924,
+          "cube_time_us": 203.558792,
+          "mte1_time_us": 148.882431,
+          "mte2_time_us": 417.700012,
+          "mte1_active_bw_gbs": 291.888245,
+          "mte2_active_bw_gbs": 79.563988
+        },
+        {
+          "core": 6,
+          "time_us": 421.307892,
+          "total_cycles": 695158,
+          "cube_time_us": 203.558792,
+          "mte1_time_us": 145.932114,
+          "mte2_time_us": 401.602417,
+          "mte1_active_bw_gbs": 297.789368,
+          "mte2_active_bw_gbs": 82.753181
+        },
+        {
+          "core": 7,
+          "time_us": 423.602417,
+          "total_cycles": 698944,
+          "cube_time_us": 203.558792,
+          "mte1_time_us": 148.1297,
+          "mte2_time_us": 413.843628,
+          "mte1_active_bw_gbs": 293.37149,
+          "mte2_active_bw_gbs": 80.305405
+        },
+        {
+          "core": 8,
+          "time_us": 417.124847,
+          "total_cycles": 688256,
+          "cube_time_us": 203.558792,
+          "mte1_time_us": 147.947876,
+          "mte2_time_us": 399.503632,
+          "mte1_active_bw_gbs": 293.732025,
+          "mte2_active_bw_gbs": 83.187927
+        },
+        {
+          "core": 9,
+          "time_us": 422.900604,
+          "total_cycles": 697786,
+          "cube_time_us": 203.558792,
+          "mte1_time_us": 149.468491,
+          "mte2_time_us": 414.798187,
+          "mte1_active_bw_gbs": 290.743774,
+          "mte2_active_bw_gbs": 80.120598
+        },
+        {
+          "core": 10,
+          "time_us": 416.670288,
+          "total_cycles": 687506,
+          "cube_time_us": 193.629089,
+          "mte1_time_us": 145.104843,
+          "mte2_time_us": 398.932129,
+          "mte1_active_bw_gbs": 292.75708,
+          "mte2_active_bw_gbs": 82.00663
+        },
+        {
+          "core": 11,
+          "time_us": 422.906677,
+          "total_cycles": 697796,
+          "cube_time_us": 193.629089,
+          "mte1_time_us": 143.756363,
+          "mte2_time_us": 413.555145,
+          "mte1_active_bw_gbs": 295.503235,
+          "mte2_active_bw_gbs": 79.106934
+        },
+        {
+          "core": 12,
+          "time_us": 417.075165,
+          "total_cycles": 688174,
+          "cube_time_us": 193.629089,
+          "mte1_time_us": 143.601212,
+          "mte2_time_us": 404.272736,
+          "mte1_active_bw_gbs": 295.82251,
+          "mte2_active_bw_gbs": 80.923294
+        },
+        {
+          "core": 13,
+          "time_us": 437.186676,
+          "total_cycles": 721358,
+          "cube_time_us": 238.312729,
+          "mte1_time_us": 167.813934,
+          "mte2_time_us": 423.483643,
+          "mte1_active_bw_gbs": 279.327209,
+          "mte2_active_bw_gbs": 82.476868
+        },
+        {
+          "core": 14,
+          "time_us": 411.45636,
+          "total_cycles": 678903,
+          "cube_time_us": 168.804855,
+          "mte1_time_us": 136.409698,
+          "mte2_time_us": 399.722412,
+          "mte1_active_bw_gbs": 293.52063,
+          "mte2_active_bw_gbs": 78.523415
+        },
+        {
+          "core": 15,
+          "time_us": 435.684845,
+          "total_cycles": 718880,
+          "cube_time_us": 238.312729,
+          "mte1_time_us": 167.101212,
+          "mte2_time_us": 418.932739,
+          "mte1_active_bw_gbs": 280.518616,
+          "mte2_active_bw_gbs": 83.372826
+        },
+        {
+          "core": 16,
+          "time_us": 410.340607,
+          "total_cycles": 677062,
+          "cube_time_us": 168.804855,
+          "mte1_time_us": 137.530914,
+          "mte2_time_us": 397.545441,
+          "mte1_active_bw_gbs": 291.127716,
+          "mte2_active_bw_gbs": 78.953407
+        },
+        {
+          "core": 17,
+          "time_us": 435.824249,
+          "total_cycles": 719110,
+          "cube_time_us": 238.312729,
+          "mte1_time_us": 166.517578,
+          "mte2_time_us": 414.590912,
+          "mte1_active_bw_gbs": 281.501801,
+          "mte2_active_bw_gbs": 84.245949
+        },
+        {
+          "core": 18,
+          "time_us": 411.980011,
+          "total_cycles": 679767,
+          "cube_time_us": 178.734543,
+          "mte1_time_us": 141.440002,
+          "mte2_time_us": 399.550903,
+          "mte1_active_bw_gbs": 289.986023,
+          "mte2_active_bw_gbs": 79.855576
+        },
+        {
+          "core": 19,
+          "time_us": 436.399994,
+          "total_cycles": 720060,
+          "cube_time_us": 243.277573,
+          "mte1_time_us": 172.817581,
+          "mte2_time_us": 414.907867,
+          "mte1_active_bw_gbs": 274.065186,
+          "mte2_active_bw_gbs": 84.917122
+        },
+        {
+          "core": 20,
+          "time_us": 371.301208,
+          "total_cycles": 612647,
+          "cube_time_us": 163.839996,
+          "mte1_time_us": 123.827271,
+          "mte2_time_us": 362.006653,
+          "mte1_active_bw_gbs": 287.856873,
+          "mte2_active_bw_gbs": 75.745247
+        },
+        {
+          "core": 21,
+          "time_us": 357.532715,
+          "total_cycles": 589929,
+          "cube_time_us": 163.839996,
+          "mte1_time_us": 123.750908,
+          "mte2_time_us": 345.807281,
+          "mte1_active_bw_gbs": 288.034515,
+          "mte2_active_bw_gbs": 79.293541
+        },
+        {
+          "core": 22,
+          "time_us": 371.156982,
+          "total_cycles": 612409,
+          "cube_time_us": 163.839996,
+          "mte1_time_us": 123.770302,
+          "mte2_time_us": 361.898193,
+          "mte1_active_bw_gbs": 287.98938,
+          "mte2_active_bw_gbs": 75.767944
+        },
+        {
+          "core": 23,
+          "time_us": 356.19635,
+          "total_cycles": 587724,
+          "cube_time_us": 168.804855,
+          "mte1_time_us": 129.335754,
+          "mte2_time_us": 346.276367,
+          "mte1_active_bw_gbs": 279.372192,
+          "mte2_active_bw_gbs": 79.80304
+        },
+        {
+          "core": 24,
+          "time_us": 371.077576,
+          "total_cycles": 612278,
+          "cube_time_us": 168.804855,
+          "mte1_time_us": 123.806061,
+          "mte2_time_us": 361.495148,
+          "mte1_active_bw_gbs": 291.850098,
+          "mte2_active_bw_gbs": 76.443367
+        },
+        {
+          "core": 25,
+          "time_us": 357.183044,
+          "total_cycles": 589352,
+          "cube_time_us": 168.804855,
+          "mte1_time_us": 127.626663,
+          "mte2_time_us": 347.84726,
+          "mte1_active_bw_gbs": 283.113342,
+          "mte2_active_bw_gbs": 79.442642
+        },
+        {
+          "core": 26,
+          "time_us": 372.703644,
+          "total_cycles": 614961,
+          "cube_time_us": 168.804855,
+          "mte1_time_us": 124.710304,
+          "mte2_time_us": 362.732727,
+          "mte1_active_bw_gbs": 289.733978,
+          "mte2_active_bw_gbs": 76.182556
+        },
+        {
+          "core": 27,
+          "time_us": 359.242432,
+          "total_cycles": 592750,
+          "cube_time_us": 168.804855,
+          "mte1_time_us": 126.138786,
+          "mte2_time_us": 345.903015,
+          "mte1_active_bw_gbs": 286.45282,
+          "mte2_active_bw_gbs": 79.889175
+        }
+      ],
+      "core_duration_us": {
+        "min": 356.19635,
+        "median": 417.100006,
+        "max": 437.186676
+      },
+      "core_duration_spread_us": 80.99032599999998,
+      "slowest_core": 13,
+      "instruction_trace_data_loss_warnings": [
+        "[2026-11-30 20:33:52] [76153] [ProfTask.cpp:788] [WARN] InstrProf channel 17 (core2.cubecore0) has data loss",
+        "[2026-11-30 20:34:03] [76153] [ProfTask.cpp:788] [WARN] InstrProf channel 20 (core3.cubecore0) has data loss",
+        "[2026-11-30 20:34:14] [76153] [ProfTask.cpp:788] [WARN] InstrProf channel 23 (core4.cubecore0) has data loss"
+      ],
+      "instruction_trace_status": "partial_data_loss",
+      "trace_vs_pmu_timing": "Different metric replays; trace spans do not equal PMU task duration. Do not combine or quantify recovered microseconds."
+    }
+  ],
+  "limitations": [
+    "Cross-run v005 comparison is descriptive; no linear control was returned, so panel reuse and rotation effects cannot be separated.",
+    "Profile task and event benchmark durations are separate measurements.",
+    "Trace covers six sampled cores and has explicit instruction-data-loss warnings; PMU covers 28. Do not derive exact pipeline causal savings. No new device/simulator execution.",
+    "B exact CANN/driver versions remain missing. Memory-caused latency does not prove HBM saturation."
+  ]
+}

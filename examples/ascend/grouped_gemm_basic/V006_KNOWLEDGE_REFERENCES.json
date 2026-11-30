@@ -1,0 +1,39 @@
+{
+  "repository": "D:/daydayday/chargpt/MLIR-HARNESS/harness",
+  "commit": "a729d83da5a47240946b7ea4cbbf75aec4bdf32b",
+  "worktree_clean": true,
+  "files": [
+    {
+      "path": "assets/skills/tilelang-ascend-knowledge/INDEX.md",
+      "sha256": "f1e254640efa19523d200246e9864ae049fdc4232b58df43b45ee9f9c2603f3e"
+    },
+    {
+      "path": "assets/skills/tilelang-ascend-knowledge/families/gemm/PLAYBOOK.md",
+      "sha256": "967708dc10a15230f7cc3a8b0fbea57dd5c6de03bfaad2a96db18506d777ae83"
+    },
+    {
+      "path": "assets/skills/tilelang-ascend-knowledge/patterns/cv-explicit-ring-pipeline.md",
+      "sha256": "808aa622c6f3c9b1fb5dbce19338227493f7ea867a5ca1351fb5e4e1a8cbbb1d"
+    },
+    {
+      "path": "assets/skills/tilelang-ascend-knowledge/patterns/l2-adaptive-sectioning.md",
+      "sha256": "89f011e39a61b236ea4ac42a4ff897d20a3bbf5a294b5d819b9f6b588abd0408"
+    },
+    {
+      "path": "assets/skills/tilelang-ascend-knowledge/patterns/l0c-pingpong-dq-first-128x128-bwd.md",
+      "sha256": "6c4498a313aadba64f29703be91c328d7be1203d6fc3e7c9fac9fc7ecc2c0130"
+    },
+    {
+      "path": "assets/skills/tilelang-ascend-knowledge/patterns/falsified/decode-m96-multi-query-kv-reuse.md",
+      "sha256": "c9d62eeb2613b1bccd56bacbd6aa4d3052bfefd5fc126d1e9cb1823d4379ead7"
+    },
+    {
+      "path": "assets/skills/tilelang-ascend-knowledge/patterns/falsified/local-ub-or-early-sync-micro-tweaks.md",
+      "sha256": "2cfbb9bff5775557f2672757189342905b421d6c4653be19133ce62734eb125b"
+    },
+    {
+      "path": "example/gemm/bmm.py",
+      "sha256": "41edf15490cd76600dc586a27f26ff2cefc838e0e66f8f72af01e2c5e88ef475"
+    }
+  ]
+}
