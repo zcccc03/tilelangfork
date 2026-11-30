@@ -105,7 +105,7 @@ def collect_profiles(args, cases, output, runner, candidate):
     output.mkdir(parents=True, exist_ok=False)
     source_hashes = {
         name: hashlib.sha256(runner.with_name(name).read_bytes()).hexdigest()
-        for name in ("grouped_gemm.py", "run.py", "tile_plan.py", "check_l0b.py", "collect_profile.py")
+        for name in ("grouped_gemm.py", "run.py", "tile_plan.py", "check_l0b.py", "collect_profile.py", "benchmark_metrics.py")
     }
     report = {
         "schema": "group3/profile-collection@1",

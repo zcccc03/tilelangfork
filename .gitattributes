@@ -13,3 +13,4 @@
 group3-results/**/*.bin binary
 group3-results/**/*.aibin binary
 group3-results/**/*.o binary
+group3-results/**/dump/timeline.bin.* binary

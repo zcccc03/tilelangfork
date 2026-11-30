@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import platform
@@ -14,6 +15,7 @@ import traceback
 from tile_plan import make_group_plans, make_tile_segments, resolve_core_count
 from check_l0b import check_l0b_bounds
 from collect_profile import add_profile_arguments, collect_profiles
+from benchmark_metrics import nominal_compute_peak, timing_metrics, timing_summary
 
 CASES = {
     "F01": (64,),
@@ -22,7 +24,7 @@ CASES = {
     "F04": (100, 200, 300, 400),
     "F05": (63, 77, 111, 280),
 }
-CANDIDATE_ID = "group3-v005"
+CANDIDATE_ID = "group3-v005-mfu"
 K = N = 8192
 BLOCK_M = BLOCK_N = BLOCK_K = 128
 L1_K = 256
@@ -89,11 +91,13 @@ def main():
         "schema": "group3/manual-device-result@1",
         "candidate_id": CANDIDATE_ID,
         "configuration_id": f"{CANDIDATE_ID}-bm128-l1k256-gnm-l0slots{args.l0_slots}-stages{args.stages}-cores{args.cores}",
-        "parent_candidate_id": "group3-v004",
+        "parent_candidate_id": "group3-v005",
+        "kernel_candidate_id": "group3-v005",
+        "reporting_revision": "mfu-output-r1",
         "kernel_configuration": {"block_m": BLOCK_M, "block_n": BLOCK_N, "l0_k": BLOCK_K, "l1_k": L1_K, "task_order": "group-n-m"},
         "source_sha256": {
             p: digest(Path(__file__).with_name(p))
-            for p in ("grouped_gemm.py", "run.py", "tile_plan.py", "check_l0b.py", "collect_profile.py")
+            for p in ("grouped_gemm.py", "run.py", "tile_plan.py", "check_l0b.py", "collect_profile.py", "benchmark_metrics.py")
         },
         "upstream_base": "20f39b93c48fd98b930fac68adfe2b2ccbebebe9",
         "arguments": {key: str(value) if isinstance(value, Path) else value for key, value in vars(args).items()},
@@ -145,6 +149,8 @@ def main():
         save_report(report_path, report)
         requested_cores, core_limit = resolve_core_count(args.cores, detected_cores)
         report["environment"]["effective_core_limit"] = core_limit
+        report["compute_peak"] = nominal_compute_peak(report["environment"]["device_name"], core_limit)
+        report["compute_peak"]["physical_core_count_source"] = report["environment"]["core_limit_source"]
         kernels = {}
 
         def inputs(name):
@@ -249,13 +255,17 @@ def main():
                     end.record()
                     torch.npu.synchronize()
                     elapsed = begin.elapsed_time(end) / args.inner_repeat
-                    if elapsed <= 0:
-                        raise RuntimeError("nonpositive event duration; timing is invalid")
+                    if not math.isfinite(elapsed) or elapsed <= 0:
+                        raise RuntimeError("nonfinite or nonpositive event duration; timing is invalid")
                     samples.append(elapsed)
                     save_report(report_path, report)
                 record["latency_ms_median"] = statistics.median(samples)
                 record["latency_ms_mean"] = statistics.mean(samples)
-                print(f"{name}: median={record['latency_ms_median'] * 1000:.3f} us", flush=True)
+                metrics = timing_metrics(CASES[name], K, N, record["latency_ms_median"], record["latency_ms_mean"], report["compute_peak"])
+                record.update(metrics)
+                # Persist latency and derived metrics together before printing.
+                save_report(report_path, report)
+                print(timing_summary(name, record["latency_ms_median"], metrics), flush=True)
                 del a, b, c
         report["status"] = "completed"
         save_report(report_path, report)

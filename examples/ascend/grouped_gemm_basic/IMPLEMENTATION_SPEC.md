@@ -1,4 +1,4 @@
-# Ascend 950 基础 Group GEMM 规格 r7（v005组合候选，保留v004实测）
+# Ascend 950 基础 Group GEMM 规格 r8（v005实测与MFU输出）
 
 用户决定：采用上游 `examples/grouped_gemm/example_grouped_gemm_fwd.py::test_grouped_gemm()` 的五个case作为初版规格；仅编写，B机由用户运行，后续逐轮反馈、分析、记录。
 
@@ -148,3 +148,17 @@ A实际9630aad8离线生成五case：F01/F03 L1池192KiB，其余256KiB；L0A双
 15项CPU调度/K分片/采集回归与现有Ruff通过，slots1及stages1的F02诊断配置额外离线通过。本轮未编设备二进制、执行NPU/仿真或采集；v004实测表不覆盖，v005耗时/MFU/收益均未测。新的配置身份包含bm128-l1k256-gnm，runner记录group计划与静态分段；采集worker必须匹配源码和配置身份。
 
 具体命令和输出沿用README采集入口，新目录使用v005前缀；说明见V005_IMPLEMENTATION.md、项目013-v005-combined。用户先全五case精度，后正式计时与F02/F04独立采集；回传后新增下一run，不自动再优化。
+
+## 014：v005 回传性能与015报告接入（2026-11-30）
+
+| Case | 每组 M | v004 μs | v005 μs | 有效 TFLOPS | 标称 MFU | 耗时下降 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| F01 | [64] | 87.018 | 76.939 | 111.65 | 29.54% | 11.58% |
+| F02 | [64, 128, 256] | 586.383 | 352.924 | 170.38 | 45.07% | 39.81% |
+| F03 | [63] | 90.529 | 77.440 | 109.19 | 28.89% | 14.46% |
+| F04 | [100, 200, 300, 400] | 1390.343 | 657.790 | 204.04 | 53.98% | 52.69% |
+| F05 | [63, 77, 111, 280] | 819.338 | 465.030 | 153.26 | 40.54% | 43.24% |
+
+全部五case精度通过；指标口径378 TFLOPS整芯片FP16 Cube、有效2ΣMKN、事件中位时间，与v004跨轮描述。F02/F04/F05采集分别判为memory-caused latency / memory bound / memory-caused latency，MTE2约99%。原始63项中F02 timeline.bin.0少4B，其余62匹配；CSV/visualize/trace可核验。完整证据与下一轮两M128共享B方案见V005_FEEDBACK_ANALYSIS.md。
+
+015仅修改runner/helper报告，候选group3-v005-mfu，kernel_candidate_id仍v005；已验证数学内核哈希不变。--bench每case计时后输出有效TFLOPS/MFU，并存入result.json。报告改动仅CPU验证，无新设备性能测量。读取前文013“待验证”时按当时历史状态理解，当前数学候选v005已获用户B机验证。

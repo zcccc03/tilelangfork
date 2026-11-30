@@ -67,7 +67,7 @@ class CollectionChecks(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             receipt = json.loads((output / "collection.json").read_text())
             self.assertEqual(receipt["status"], "planned_not_run")
-            self.assertEqual(receipt["candidate_id"], "group3-v005")
+            self.assertEqual(receipt["candidate_id"], "group3-v005-mfu")
             self.assertEqual(
                 receipt["kernel_configuration"], {"block_m": 128, "block_n": 128, "l0_k": 128, "l1_k": 256, "task_order": "group-n-m"}
             )
@@ -97,7 +97,7 @@ class CollectionChecks(unittest.TestCase):
                 (folder / "validation").mkdir()
                 hashes = {
                     name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest()
-                    for name in ("grouped_gemm.py", "run.py", "tile_plan.py", "check_l0b.py", "collect_profile.py")
+                    for name in ("grouped_gemm.py", "run.py", "tile_plan.py", "check_l0b.py", "collect_profile.py", "benchmark_metrics.py")
                 }
                 receipt = {
                     "status": "completed",
