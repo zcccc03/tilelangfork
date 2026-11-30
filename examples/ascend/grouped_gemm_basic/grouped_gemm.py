@@ -1,4 +1,4 @@
-"""v008 F02 tail-wave refinement with unchanged v007 control factories."""
+"""v009 F02 L1 prefetch-depth experiment with frozen v008 control."""
 
 import tilelang.ascend.language as T
 from tile_plan import kernel_configuration, make_group_plans, make_tile_segments, panel_schedule, tail_wave_schedule
@@ -244,6 +244,7 @@ def _grouped_gemm_tail256(
     l1_N=256,
     l1_K=128,
     task_order="balanced",
+    l1_versions=2,
 ):
     sizes = tuple(batch_sizes)
     if not sizes or any(type(m) is not int or m <= 0 for m in sizes):
@@ -254,6 +255,9 @@ def _grouped_gemm_tail256(
         raise ValueError("positive K/N must be divisible by L1 K/N")
     if num_cores <= 0 or num_stages not in (1, 2) or l0_slots not in (1, 2):
         raise ValueError("positive cores, stages/slots in (1,2) required")
+    if l1_versions not in (2, 3):
+        raise ValueError("L1 versions must be 2 or 3")
+    k_stages = 1 if num_stages == 1 else l1_versions
     rows, groups = sum(sizes), len(sizes)
     segments = make_tile_segments(sizes, l1_M)
     plans = make_group_plans(sizes, l1_M, N // l1_N)
@@ -272,7 +276,7 @@ def _grouped_gemm_tail256(
 
         @T.macro
         def compute(A, B, C, group, row, n_start, a_top, a_bottom, b_l1, a_l0, b_l0, c00, c01, c10, c11):
-            for kt in T.Pipelined(K // l1_K, num_stages=num_stages):
+            for kt in T.Pipelined(K // l1_K, num_stages=k_stages):
                 k_start = kt * l1_K
                 if top % 16:
                     T.fill(a_top[top : top_pitch * 16, :], 0)
@@ -359,9 +363,9 @@ def _grouped_gemm_tail256(
             c11 = T.alloc_l0c((block_M, block_N), "float32")
             T.annotate_buffer_versions(
                 {
-                    a_top: (2, "counter"),
-                    a_bottom: (2, "counter"),
-                    b_l1: (2, "counter"),
+                    a_top: (l1_versions, "counter"),
+                    a_bottom: (l1_versions, "counter"),
+                    b_l1: (l1_versions, "counter"),
                     a_l0: (l0_slots, "counter"),
                     b_l0: (l0_slots, "counter"),
                     c00: 1,
@@ -444,7 +448,7 @@ def grouped_gemm(
 ):
     """Select by static shape; never computes or transforms input tensor data."""
     sizes = tuple(batch_sizes)
-    config = kernel_configuration(sizes, route_policy, task_order, k=K, n=N)
+    config = kernel_configuration(sizes, route_policy, task_order, k=K, n=N, cores=num_cores, stages=num_stages)
     selected_l0 = (config["block_m"], config["block_n"], config["l0_k"])
     for supplied, selected in zip((block_M, block_N, block_K), selected_l0):
         if supplied is not None and supplied != selected:
@@ -457,7 +461,9 @@ def grouped_gemm(
         return _grouped_gemm_n4(num_cores, num_stages, l0_slots)
     if config["route"] == "small128-v005":
         return _grouped_gemm_small128(sizes, K, N, block_M, block_N, block_K, num_cores, num_stages, l0_slots, l1_K=config["l1_k"])
-    factory = _grouped_gemm_tail256 if config["route"] == "panel256-tail-v008" else _grouped_gemm_panel256
+    tail = config["route"] in ("panel256-tail-v008", "panel256-tail-v009")
+    factory = _grouped_gemm_tail256 if tail else _grouped_gemm_panel256
+    extras = {"l1_versions": config["l1_buffer_versions"]} if tail else {}
     return factory(
         sizes,
         K,
@@ -472,4 +478,5 @@ def grouped_gemm(
         l1_N=config["l1_n"],
         l1_K=config["l1_k"],
         task_order=task_order,
+        **extras,
     )

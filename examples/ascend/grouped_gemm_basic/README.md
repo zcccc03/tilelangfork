@@ -1,51 +1,52 @@
-# Ascend 950 基础 Group GEMM：v008
+# Ascend 950 Group GEMM：v009
 
-v007用户回传六case精度通过，新增F06为5.903μs；完整逐case性能/MFU见下表。当前v008只优化F02尾波粒度，其他五case生成C与v007一致；36CPU、Ruff9、六case离线和四控制通过，新版设备精度/性能由用户B机验证，本机未上板或仿真。
+v008六case精度通过，F02事件302.441μs/MFU52.596%，跨轮较v007耗时降9.67%。已从原始trace导出流水图。当前v009仅试验F02三槽L1预取，其余五case生成C不变；38CPU/Ruff9/六case离线+四控制通过，设备效果待用户B机验证。
 
-| Case | G | 每组 M | K | N有效 | L1 M/N/K（逻辑消费范围） | L0 M/N/K | 28核任务数 |
-| --- | ---: | --- | ---: | ---: | --- | --- | ---: |
-| F01 | 1 | [64] | 8192 | 8192 | 128/128/256 | 128/128/128 | 64 |
-| F02 | 3 | [64,128,256] | 8192 | 8192 | 前84张≤256/256/128；尾24张256/128/128 | 128/128/128 | 108 |
-| F03 | 1 | [63] | 8192 | 8192 | 128/128/256 | 128/128/128 | 64 |
-| F04 | 4 | [100,200,300,400] | 8192 | 8192 | 256/256/128 | 128/128/128 | 192 |
-| F05 | 4 | [63,77,111,280] | 8192 | 8192 | 256/256/128 | 128/128/128 | 160 |
-| F06 | 2 | [256,256] | 256 | 4 | 16/16/256（物理N16） | 16/16/128 | 32 |
+| Case | G | 每组 M | K | N有效 | L1 M/N/K | L1版本/物理KiB | L0 M/N/K | 任务数 |
+| --- | ---: | --- | ---: | ---: | --- | --- | --- | ---: |
+| F01 | 1 | [64] | 8192 | 8192 | 128/128/256 | 2 / 192 | 128/128/128 | 64 |
+| F02 | 3 | [64,128,256] | 8192 | 8192 | ≤256/256/128；尾N128 | 3 / 384 | 128/128/128 | 108 |
+| F03 | 1 | [63] | 8192 | 8192 | 128/128/256 | 2 / 192 | 128/128/128 | 64 |
+| F04 | 4 | [100,200,300,400] | 8192 | 8192 | 256/256/128 | 2 / 256 | 128/128/128 | 192 |
+| F05 | 4 | [63,77,111,280] | 8192 | 8192 | 256/256/128 | 2 / 256 | 128/128/128 | 160 |
+| F06 | 2 | [256,256] | 256 | 4 | 16/16/256（N16物理） | 1 / 16 | 16/16/128 | 32 |
 
-六case均FP16输入/输出、FP32累加与参考、trans_b=False、packed连续布局。F06外部A[512,256]/B[2,256,4]/C[512,4]，片上N16 padding不计有效FLOPs，单MIX写回无GM工作区。
+六case均FP16输入输出/FP32累加及独立参考、trans_b=False、packed连续。F06外部A[512,256]/B[2,256,4]/C[512,4]，片上N16补零不计有效FLOPs，无GM工作区。HF32关闭/NaN哨兵/容差1e-2/seed/所有精度先计时不变，六运行Python一起pull，无新增依赖。
 
-## B机执行
+## 运行
 
 ```bash
 python3 examples/ascend/grouped_gemm_basic/run.py --list-cases
-python3 examples/ascend/grouped_gemm_basic/run.py --case all --cores 28 --bench --output group3-results/v008-bench
+python3 examples/ascend/grouped_gemm_basic/run.py --case all --cores 28 --bench --output group3-results/v009-bench
+python3 examples/ascend/grouped_gemm_basic/run.py --case F02 --cores 28 --bench --route-policy v008 --output group3-results/v009-f02-v008-bench
 ```
 
-所有所选精度完成后才计时；FP32逐组参考关闭HF32后转FP16，rtol=atol=0.01、NaN哨兵、原seed不变。默认warmup5/repeat30/inner-repeat10，可显式调整；事件不包含编译/分配/参考。输出有效TFLOPS/MFU及全部样本，F=2ΣMKN，TFLOPS=F/(median_ms×10^9)，MFU%=TFLOPS/378×100；378为9579整28核FP16 Cube标称峰值，不按launch缩小，无实际频率修正，未知SKU不给猜测值。
+auto仅F02三L1版本/K预算3，v008为双槽父路线同源码对照，v007保留无尾拆分，panel256保留旧宽N强制控制；F06不变。--stages1是K串行诊断，正常--stages2的F02内部M/N预算2、K caller实际3，版本/预算均存实际配置；小核数无尾拆分时记录实际2版本。--l0-slots1/--task-order linear诊断保留。
 
-六Python共同部署：grouped_gemm/run/tile_plan/check_l0b/collect_profile/benchmark_metrics，无新依赖。目录必须全新。仅F02 auto尾拆分；--route-policy v007恢复父版全case路线，可做同批AB/BA；--route-policy panel256仍强制宽N走旧v006，F06不变。--task-order balanced/linear、--l0-slots1/--stages1保留诊断意义。详细配对命令和容量说明见[V008_IMPLEMENTATION.md](V008_IMPLEMENTATION.md)。
+默认warmup5/repeat30/inner-repeat10，目录必须全新；事件不含编译/分配/参考，可能含提交间隙。完整事件/原始样本/median-mean TFLOPS/MFU继续打印保存，F=2ΣMKN，TFLOPS=F/(latency_ms×10^9)，MFU%=TFLOPS/378×100。378为9579整28核FP16 Cube标称峰值，不按launch缩小，未知SKU不给猜测值。F06仅计有效N4、完整MIX时间。配对AB/BA命令与物理容量/同步风险见[V009_IMPLEMENTATION.md](V009_IMPLEMENTATION.md)。
 
-```bash
-python3 examples/ascend/grouped_gemm_basic/run.py --case F02 --cores 28 --bench --route-policy v007 --output group3-results/v008-f02-v007-bench
-python3 examples/ascend/grouped_gemm_basic/run.py --case F02 --cores 28 --profile device --profile-plan-only --output group3-results/v008-f02-plan
-```
+## 已测v008与流水
 
-去掉--profile-plan-only才真实采集。完整msprof op --aic-metrics=Default,PipeTimeline,Occupancy,Roofline,Memory --kernel-name=main_kernel保持，可--profiler-command msopprof。profile与bench互斥，父子源码/配置/shape/route/实际task_schedule核对，计划包含宽窄N任务。原始目录/日志/源码/缓存规则不变；仿真开关保持独立指标/SoC/dump/timeout，仅由用户执行。保存文件标pending_review，必须核对目标/PMU/指令覆盖和hash，不能把重放Task时长当事件性能。
-
-## 已测父版本v007
-
-| Case | 每组 M | K | N | 事件中位 μs | 有效 TFLOPS | 标称 MFU |
+| Case | 每组 M | K | N | v008事件中位 μs | 有效 TFLOPS | 标称 MFU |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| F01 | [64] | 8192 | 8192 | 77.025750 | 111.520 | 29.503% |
-| F02 | [64, 128, 256] | 8192 | 8192 | 334.814143 | 179.591 | 47.511% |
-| F03 | [63] | 8192 | 8192 | 77.339751 | 109.332 | 28.924% |
-| F04 | [100, 200, 300, 400] | 8192 | 8192 | 533.540750 | 251.560 | 66.550% |
-| F05 | [63, 77, 111, 280] | 8192 | 8192 | 446.173000 | 159.735 | 42.258% |
-| F06 | [256, 256] | 256 | 4 | 5.903000 | 0.178 | 0.047% |
+| F01 | [64] | 8192 | 8192 | 75.984150 | 113.049 | 29.9072% |
+| F02 | [64, 128, 256] | 8192 | 8192 | 302.441061 | 198.814 | 52.5963% |
+| F03 | [63] | 8192 | 8192 | 75.855902 | 111.471 | 29.4896% |
+| F04 | [100, 200, 300, 400] | 8192 | 8192 | 534.922481 | 250.911 | 66.3785% |
+| F05 | [63, 77, 111, 280] | 8192 | 8192 | 443.663406 | 160.639 | 42.4971% |
+| F06 | [256, 256] | 256 | 4 | 6.878450 | 0.152 | 0.0403% |
 
-来源c5d95a69，当前v008尚无实测数据。v007三profile的63raw hash全匹配，PMU28核、trace6核；F02/F04有明确data loss，F05本次未见该警告，仍不构成全核完整时序。详[V007_FEEDBACK_ANALYSIS.md](V007_FEEDBACK_ANALYSIS.md)。
+来源26a08acf。F02三槽v009尚未测；F06本次较v007慢16.52%，生成C相同，需同批复测而非归因F02。PMU28核与trace6核分开重放，F02未见loss日志，F04/F05有丢包，不估算精确可回收空泡。
+
+[F02可缩放HTML](analysis/v008/F02-pipeline.html) · [F02图](analysis/v008/F02-pipeline.png) · [F04图](analysis/v008/F04-pipeline.png) · [F05图](analysis/v008/F05-pipeline.png) · [详细分析](V008_TRACE_ANALYSIS.md)
+
+## 独立采集和检查
 
 ```bash
+python3 examples/ascend/grouped_gemm_basic/run.py --case F02 --cores 28 --profile device --profile-plan-only --output group3-results/v009-f02-plan
 python3 -m unittest discover -s examples/ascend/grouped_gemm_basic -p 'test_*.py'
 ```
 
-静态地址/资源检查不替代设备精度或异步正确性。请回传六case result.json/生成物与所选profile目录。后续记录新耗时/MFU和优化结论；[完整规格](IMPLEMENTATION_SPEC.md)、历史v005/v006/v007证据保留。
+去掉--profile-plan-only才真实调用工具。msprof op完整--aic-metrics=Default,PipeTimeline,Occupancy,Roofline,Memory --kernel-name=main_kernel保持，可--profiler-command msopprof。profile/bench互斥；父子源码/shape/route/实际槽数/task_schedule核对，失败保留数据，文件保存标pending_review。仿真独立指标/SoC/dump/timeout开关保留，仅用户执行；本机未上板或仿真。输出目录/日志/raw/validation/cache规则不变。
+
+三槽会触发flag高水位11，实际RewriteFlagToBuf使用GET/RLS，最终flag0..7、buf0..5。离线地址和计数不证明异步正确性。[完整规格](IMPLEMENTATION_SPEC.md)与历史报告保留；回传全部result.json/生成物和所需采集目录后继续记录。

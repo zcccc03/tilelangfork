@@ -119,7 +119,9 @@ def collect_profiles(args, cases, output, runner, candidate):
         "kernel_configuration": {
             "route_policy": args.route_policy,
             "per_case": {
-                case: kernel_configuration(spec["sizes"], args.route_policy, args.task_order, k=spec["K"], n=spec["N"])
+                case: kernel_configuration(
+                    spec["sizes"], args.route_policy, args.task_order, k=spec["K"], n=spec["N"], cores=args.cores, stages=args.stages
+                )
                 for case, spec in cases.items()
             },
         },

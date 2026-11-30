@@ -1,0 +1,416 @@
+[
+  {
+    "case": "F02",
+    "source": "group3-results/V008f02-profile-device/profiles/device/F02/tool/OPPROF_20261130224126_MKHFIQFZZUWTWUIX/trace.json",
+    "source_sha256": "7c321cba855b449f4d868969f01d9b166307a78011fdc956133824f987252e58",
+    "tool_commit": "922e6372df0590231e75fa6ee9104543d4204da7",
+    "time_unit": "us",
+    "unit_evidence": "same exact tool commit as frozen012: cycles/MHz; displayTimeUnit is display preference",
+    "sampled_cores": [
+      "core0.cubecore",
+      "core1.cubecore",
+      "core2.cubecore",
+      "core3.cubecore",
+      "core4.cubecore",
+      "core5.cubecore"
+    ],
+    "events": 6067,
+    "instruction_loss": [],
+    "interval_span_us": 409.95332300662994,
+    "core_stats": [
+      {
+        "core": "core0.cubecore",
+        "cube_first_last_span_us": 403.6794082522392,
+        "cube_union_us": 198.29757714271545,
+        "gaps_us": 205.38183110952377,
+        "largest_gaps_us": [
+          3.0897012650966644,
+          2.8078790605068207,
+          2.630302995443344,
+          2.484842598438263,
+          2.4581781327724457,
+          2.418184846639633
+        ],
+        "gap_overlapping_MTE2_us": 204.98785036802292,
+        "gap_overlapping_MTE1_us": 37.16201841831207,
+        "MTE2_union_us": 405.03393173217773,
+        "MTE1_union_us": 101.8387888148427,
+        "median_cube_start_interval_us": 1.7478790283203125
+      },
+      {
+        "core": "core1.cubecore",
+        "cube_first_last_span_us": 404.78545159101486,
+        "cube_union_us": 198.35939514636993,
+        "gaps_us": 206.42605644464493,
+        "largest_gaps_us": [
+          4.263636201620102,
+          3.1999994218349457,
+          2.901819795370102,
+          2.863031953573227,
+          2.8084846436977386,
+          2.7218194901943207
+        ],
+        "gap_overlapping_MTE2_us": 205.90663814544678,
+        "gap_overlapping_MTE1_us": 35.673355869948864,
+        "MTE2_union_us": 405.93696212768555,
+        "MTE1_union_us": 101.94060696661472,
+        "median_cube_start_interval_us": 1.6687850952148438
+      },
+      {
+        "core": "core2.cubecore",
+        "cube_first_last_span_us": 387.32667368650436,
+        "cube_union_us": 159.43211978673935,
+        "gaps_us": 227.89455389976501,
+        "largest_gaps_us": [
+          4.003031343221664,
+          3.253328889608383,
+          2.7303033769130707,
+          2.6751504838466644,
+          2.6478792130947113,
+          2.641817659139633
+        ],
+        "gap_overlapping_MTE2_us": 227.27513992786407,
+        "gap_overlapping_MTE1_us": 43.456519708037376,
+        "MTE2_union_us": 389.1430320739746,
+        "MTE1_union_us": 88.23394022881985,
+        "median_cube_start_interval_us": 1.5266647338867188
+      },
+      {
+        "core": "core3.cubecore",
+        "cube_first_last_span_us": 397.81089609861374,
+        "cube_union_us": 159.7806043624878,
+        "gaps_us": 238.03029173612595,
+        "largest_gaps_us": [
+          3.845453828573227,
+          3.7387872636318207,
+          3.7266641557216644,
+          3.513331025838852,
+          3.332117646932602,
+          3.2684808671474457
+        ],
+        "gap_overlapping_MTE2_us": 237.4672908782959,
+        "gap_overlapping_MTE1_us": 41.36643159389496,
+        "MTE2_union_us": 400.1424140930176,
+        "MTE1_union_us": 84.95394039154053,
+        "median_cube_start_interval_us": 1.4357452392578125
+      },
+      {
+        "core": "core4.cubecore",
+        "cube_first_last_span_us": 401.11939066648483,
+        "cube_union_us": 177.80000442266464,
+        "gaps_us": 223.3193862438202,
+        "largest_gaps_us": [
+          4.333933442831039,
+          4.075152009725571,
+          3.878786653280258,
+          3.4775796830654144,
+          3.2993951737880707,
+          3.275759309530258
+        ],
+        "gap_overlapping_MTE2_us": 222.97939562797546,
+        "gap_overlapping_MTE1_us": 32.02159620076418,
+        "MTE2_union_us": 402.98120498657227,
+        "MTE1_union_us": 98.09151555597782,
+        "median_cube_start_interval_us": 1.658477783203125
+      },
+      {
+        "core": "core5.cubecore",
+        "cube_first_last_span_us": 353.484849691391,
+        "cube_union_us": 153.88060820102692,
+        "gaps_us": 199.60424149036407,
+        "largest_gaps_us": [
+          3.9836297929286957,
+          3.4357591569423676,
+          3.361818879842758,
+          3.361818879842758,
+          3.1999994218349457,
+          3.153936952352524
+        ],
+        "gap_overlapping_MTE2_us": 199.2745430469513,
+        "gap_overlapping_MTE1_us": 30.856448724865913,
+        "MTE2_union_us": 355.3830261230469,
+        "MTE1_union_us": 80.16545501351357,
+        "median_cube_start_interval_us": 1.7921295166015625
+      }
+    ],
+    "restriction": "Sampled instruction intervals only; not PMU replay duration, hardware idle proof or recoverable latency. No GET/RLS insertion or new simulation."
+  },
+  {
+    "case": "F04",
+    "source": "group3-results/V008f04-profile-device/profiles/device/F04/tool/OPPROF_20261130224309_LNZSUNDOUIXRIZZQ/trace.json",
+    "source_sha256": "2dcac5e5f8daf6abe1a838cae865e47dea7be467d66d4afee555b790475691c2",
+    "tool_commit": "922e6372df0590231e75fa6ee9104543d4204da7",
+    "time_unit": "us",
+    "unit_evidence": "same exact tool commit as frozen012: cycles/MHz; displayTimeUnit is display preference",
+    "sampled_cores": [
+      "core0.cubecore",
+      "core1.cubecore",
+      "core2.cubecore",
+      "core3.cubecore",
+      "core4.cubecore",
+      "core5.cubecore"
+    ],
+    "events": 14113,
+    "instruction_loss": [
+      "[2026-11-30 22:44:37] [82956] [ProfTask.cpp:788] [WARN] InstrProf channel 14 (core1.cubecore0) has data loss",
+      "[2026-11-30 22:44:48] [82956] [ProfTask.cpp:788] [WARN] InstrProf channel 17 (core2.cubecore0) has data loss"
+    ],
+    "interval_span_us": 621.8957427144051,
+    "core_stats": [
+      {
+        "core": "core0.cubecore",
+        "cube_first_last_span_us": 614.4617972373962,
+        "cube_union_us": 424.1988007724285,
+        "gaps_us": 190.26299646496773,
+        "largest_gaps_us": [
+          3.6260474920272827,
+          3.255152106285095,
+          2.841814398765564,
+          2.7315162420272827,
+          2.5987876653671265,
+          2.5242403745651245
+        ],
+        "gap_overlapping_MTE2_us": 189.084240347147,
+        "gap_overlapping_MTE1_us": 45.29933388531208,
+        "MTE2_union_us": 596.2684830129147,
+        "MTE1_union_us": 244.14969708770514,
+        "median_cube_start_interval_us": 0.6200103759765625
+      },
+      {
+        "core": "core1.cubecore",
+        "cube_first_last_span_us": 611.0636362433434,
+        "cube_union_us": 399.4309196174145,
+        "gaps_us": 211.63271662592888,
+        "largest_gaps_us": [
+          3.58727490901947,
+          2.9339393377304077,
+          2.588487982749939,
+          2.5884841680526733,
+          2.4987891912460327,
+          2.3236411809921265
+        ],
+        "gap_overlapping_MTE2_us": 207.2388269007206,
+        "gap_overlapping_MTE1_us": 54.27880718559027,
+        "MTE2_union_us": 578.392120808363,
+        "MTE1_union_us": 224.3642422556877,
+        "median_cube_start_interval_us": 0.540008544921875
+      },
+      {
+        "core": "core2.cubecore",
+        "cube_first_last_span_us": 580.5327472090721,
+        "cube_union_us": 367.62546437978745,
+        "gaps_us": 212.90728282928467,
+        "largest_gaps_us": [
+          4.203637480735779,
+          3.6399940252304077,
+          2.7545493841171265,
+          2.666063666343689,
+          2.6060584783554077,
+          2.4884852170944214
+        ],
+        "gap_overlapping_MTE2_us": 211.6587998867035,
+        "gap_overlapping_MTE1_us": 51.47165613621473,
+        "MTE2_union_us": 573.3836277723312,
+        "MTE1_union_us": 220.57696960121393,
+        "median_cube_start_interval_us": 0.60302734375
+      },
+      {
+        "core": "core3.cubecore",
+        "cube_first_last_span_us": 616.8303127288818,
+        "cube_union_us": 424.85274028778076,
+        "gaps_us": 191.97757244110107,
+        "largest_gaps_us": [
+          3.5466636419296265,
+          3.487268805503845,
+          3.4393943548202515,
+          3.0818198919296265,
+          3.0672706365585327,
+          2.8527272939682007
+        ],
+        "gap_overlapping_MTE2_us": 189.09204322099686,
+        "gap_overlapping_MTE1_us": 44.751687943935394,
+        "MTE2_union_us": 581.9242516458035,
+        "MTE1_union_us": 239.74787867814302,
+        "median_cube_start_interval_us": 0.7690887451171875
+      },
+      {
+        "core": "core4.cubecore",
+        "cube_first_last_span_us": 601.929671227932,
+        "cube_union_us": 412.7533434331417,
+        "gaps_us": 189.17632779479027,
+        "largest_gaps_us": [
+          4.0212119817733765,
+          3.3606075048446655,
+          2.9369720220565796,
+          2.9224237203598022,
+          2.8569740056991577,
+          2.749090552330017
+        ],
+        "gap_overlapping_MTE2_us": 186.3180201947689,
+        "gap_overlapping_MTE1_us": 46.55371177196503,
+        "MTE2_union_us": 576.5393857955933,
+        "MTE1_union_us": 237.70909029990435,
+        "median_cube_start_interval_us": 0.572113037109375
+      },
+      {
+        "core": "core5.cubecore",
+        "cube_first_last_span_us": 552.3163800239563,
+        "cube_union_us": 344.1594035923481,
+        "gaps_us": 208.1569764316082,
+        "largest_gaps_us": [
+          3.5624183416366577,
+          3.2745460271835327,
+          3.1587852239608765,
+          3.1321204900741577,
+          3.027878165245056,
+          2.96605908870697
+        ],
+        "gap_overlapping_MTE2_us": 204.17201712727547,
+        "gap_overlapping_MTE1_us": 46.03160475194454,
+        "MTE2_union_us": 528.891513645649,
+        "MTE1_union_us": 192.29636344313622,
+        "median_cube_start_interval_us": 0.82000732421875
+      }
+    ],
+    "restriction": "Sampled instruction intervals only; not PMU replay duration, hardware idle proof or recoverable latency. No GET/RLS insertion or new simulation."
+  },
+  {
+    "case": "F05",
+    "source": "group3-results/V008f05-profile-device/profiles/device/F05/tool/OPPROF_20261130224540_UXWZGMCSLQWXOCCX/trace.json",
+    "source_sha256": "3d45b12254ef18a8ea4cc642091fc0345c2379491e02b7f856f7891aa6987f35",
+    "tool_commit": "922e6372df0590231e75fa6ee9104543d4204da7",
+    "time_unit": "us",
+    "unit_evidence": "same exact tool commit as frozen012: cycles/MHz; displayTimeUnit is display preference",
+    "sampled_cores": [
+      "core0.cubecore",
+      "core1.cubecore",
+      "core2.cubecore",
+      "core3.cubecore",
+      "core4.cubecore",
+      "core5.cubecore"
+    ],
+    "events": 10054,
+    "instruction_loss": [
+      "[2026-11-30 22:47:01] [83473] [ProfTask.cpp:788] [WARN] InstrProf channel 23 (core4.cubecore0) has data loss",
+      "[2026-11-30 22:47:12] [83473] [ProfTask.cpp:788] [WARN] InstrProf channel 26 (core5.cubecore0) has data loss"
+    ],
+    "interval_span_us": 547.2388085126877,
+    "core_stats": [
+      {
+        "core": "core0.cubecore",
+        "cube_first_last_span_us": 525.4575892090797,
+        "cube_union_us": 207.1939435005188,
+        "gaps_us": 318.26364570856094,
+        "largest_gaps_us": [
+          3.2339387834072113,
+          3.169696420431137,
+          3.020605653524399,
+          2.992121309041977,
+          2.8818174302577972,
+          2.870302766561508
+        ],
+        "gap_overlapping_MTE2_us": 317.63940474390984,
+        "gap_overlapping_MTE1_us": 49.78009043633938,
+        "MTE2_union_us": 513.0830285251141,
+        "MTE1_union_us": 134.33636371791363,
+        "median_cube_start_interval_us": 1.3184814453125
+      },
+      {
+        "core": "core1.cubecore",
+        "cube_first_last_span_us": 530.3042526245117,
+        "cube_union_us": 230.68909510970116,
+        "gaps_us": 299.61515751481056,
+        "largest_gaps_us": [
+          3.322424501180649,
+          2.805452913045883,
+          2.798792451620102,
+          2.5799966752529144,
+          2.516970247030258,
+          2.5163675248622894
+        ],
+        "gap_overlapping_MTE2_us": 298.83391693234444,
+        "gap_overlapping_MTE1_us": 54.065952852368355,
+        "MTE2_union_us": 528.6327293515205,
+        "MTE1_union_us": 144.4199995547533,
+        "median_cube_start_interval_us": 1.32666015625
+      },
+      {
+        "core": "core2.cubecore",
+        "cube_first_last_span_us": 541.5424346923828,
+        "cube_union_us": 263.06242893636227,
+        "gaps_us": 278.48000575602055,
+        "largest_gaps_us": [
+          3.7733331620693207,
+          3.2697015702724457,
+          2.871515840291977,
+          2.8242364823818207,
+          2.7527280747890472,
+          2.729090303182602
+        ],
+        "gap_overlapping_MTE2_us": 277.85210359096527,
+        "gap_overlapping_MTE1_us": 43.566573813557625,
+        "MTE2_union_us": 534.7915068864822,
+        "MTE1_union_us": 164.69757580012083,
+        "median_cube_start_interval_us": 1.445455551147461
+      },
+      {
+        "core": "core3.cubecore",
+        "cube_first_last_span_us": 521.1800172179937,
+        "cube_union_us": 197.68667072057724,
+        "gaps_us": 323.4933464974165,
+        "largest_gaps_us": [
+          3.8084817826747894,
+          3.7090936601161957,
+          3.630304902791977,
+          3.446060746908188,
+          3.397577852010727,
+          3.3703037202358246
+        ],
+        "gap_overlapping_MTE2_us": 322.7599560469389,
+        "gap_overlapping_MTE1_us": 50.43793108314276,
+        "MTE2_union_us": 516.6054567992687,
+        "MTE1_union_us": 134.29818204790354,
+        "median_cube_start_interval_us": 1.280609130859375
+      },
+      {
+        "core": "core4.cubecore",
+        "cube_first_last_span_us": 463.1430427879095,
+        "cube_union_us": 186.16485188901424,
+        "gaps_us": 276.97819089889526,
+        "largest_gaps_us": [
+          4.149096101522446,
+          4.024843782186508,
+          3.723635286092758,
+          3.431521028280258,
+          3.341211885213852,
+          3.072727769613266
+        ],
+        "gap_overlapping_MTE2_us": 276.5097319185734,
+        "gap_overlapping_MTE1_us": 43.02294357120991,
+        "MTE2_union_us": 458.06241968274117,
+        "MTE1_union_us": 119.11030286550522,
+        "median_cube_start_interval_us": 1.4463577270507812
+      },
+      {
+        "core": "core5.cubecore",
+        "cube_first_last_span_us": 464.31091283261776,
+        "cube_union_us": 191.7569699138403,
+        "gaps_us": 272.55394291877747,
+        "largest_gaps_us": [
+          4.132120698690414,
+          3.4484849870204926,
+          3.423639863729477,
+          3.289087861776352,
+          3.043032258749008,
+          2.9515176713466644
+        ],
+        "gap_overlapping_MTE2_us": 271.9569685459137,
+        "gap_overlapping_MTE1_us": 42.265389300882816,
+        "MTE2_union_us": 459.3715159893036,
+        "MTE1_union_us": 121.05757600814104,
+        "median_cube_start_interval_us": 1.463043212890625
+      }
+    ],
+    "restriction": "Sampled instruction intervals only; not PMU replay duration, hardware idle proof or recoverable latency. No GET/RLS insertion or new simulation."
+  }
+]

@@ -1,0 +1,223 @@
+{
+  "candidate": "group3-v009",
+  "parent_source": "fc59ca00",
+  "parent_result": "26a08acf",
+  "cpu_tests": 38,
+  "ruff_python_files": 9,
+  "offline_default_cases": 6,
+  "offline_controls": 4,
+  "toolchain": {
+    "tilelang": "0.1.15+cpu.git9630aad8",
+    "tilelang_file": "/usr/local/python3.12.14/lib/python3.12/site-packages/tilelang/__init__.py",
+    "scope": "offline C/IR only; host_codegen=False; device_compile=False; no NPU/simulator"
+  },
+  "final_runtime_source_sha256": {
+    "grouped_gemm.py": "0cabf6e8f9db9571fdde6a2572fdfbaac3565a22137024cba57355fa86338505",
+    "run.py": "7b367d39cfcdc6c80acfdd88e25df0aa6ee2ecdf007dbddddcbb2ae83d63aa95",
+    "tile_plan.py": "b93c6fa0ffe96490d939ac8e50dcf005c41d1e90c221c81ca0e62fe226916f3a",
+    "check_l0b.py": "e195faff7ec9402f08f0462fb6cd1d0a01819f08b678acea7650687aa92cca69",
+    "collect_profile.py": "aa164b6e516cfbfb0c53524d7ed4051e9fb4e4b225ebb82afb91b2ed8156a6ad",
+    "benchmark_metrics.py": "5209700372ead229dfbd2bfd395348fdf07460211f7ccc3fcf6d192e07991b49"
+  },
+  "post_lower_changes": "Only CPU test additions/formatting after lower; final mathematical factories, planner, runner, collector and metrics unchanged.",
+  "cases": [
+    {
+      "label": "F01",
+      "generated_C_sha256": "c5ab237f5446c0f34ffdbce4ec2c743fa51cb2860728eaf46063c0ff0ab25113",
+      "allocation_bytes": {
+        "shared.l1.dyn": 196608,
+        "shared.l0a": 65536,
+        "shared.l0b": 65536,
+        "shared.l0c": 65536
+      },
+      "parent_generated_C_identical": true,
+      "ordinary_flag_range": [
+        0,
+        2
+      ]
+    },
+    {
+      "label": "F02",
+      "generated_C_sha256": "8d4177cb30193df8fd1bcb6732148af179e83f96fc1bba38f807288537fd5dee",
+      "allocation_bytes": {
+        "shared.l1.dyn": 393216,
+        "shared.l0c.dyn": 262144,
+        "shared.l0a": 65536,
+        "shared.l0b": 65536
+      },
+      "parent_generated_C_identical": null,
+      "ordinary_flag_range": [
+        0,
+        7
+      ]
+    },
+    {
+      "label": "F03",
+      "generated_C_sha256": "df2d754bad34c018ff11461ddc26342fb5000f1c3009bc2ed271149f962d5b05",
+      "allocation_bytes": {
+        "shared.l1.dyn": 196608,
+        "shared.l0a": 65536,
+        "shared.l0b": 65536,
+        "shared.l0c": 65536
+      },
+      "parent_generated_C_identical": true,
+      "ordinary_flag_range": [
+        0,
+        2
+      ]
+    },
+    {
+      "label": "F04",
+      "generated_C_sha256": "16b82dc0a9a210c5f63028b4390f5485e8b8ab74033c0c916712c8dc24dc1f03",
+      "allocation_bytes": {
+        "shared.l1.dyn": 262144,
+        "shared.l0c.dyn": 262144,
+        "shared.l0a": 65536,
+        "shared.l0b": 65536
+      },
+      "parent_generated_C_identical": true,
+      "ordinary_flag_range": [
+        0,
+        7
+      ]
+    },
+    {
+      "label": "F05",
+      "generated_C_sha256": "c8565651574a6c064d8ba77ac17bddbe7552a9a9a41cf114ff2f2cbc78f9a816",
+      "allocation_bytes": {
+        "shared.l1.dyn": 262144,
+        "shared.l0c.dyn": 262144,
+        "shared.l0a": 65536,
+        "shared.l0b": 65536
+      },
+      "parent_generated_C_identical": true,
+      "ordinary_flag_range": [
+        0,
+        6
+      ]
+    },
+    {
+      "label": "F06",
+      "generated_C_sha256": "618ea7d6d7b437448ea47420bd0e9cca4796da52c78e497fa4190aa15db821ea",
+      "allocation_bytes": {
+        "shared.l1.dyn": 16384,
+        "shared.dyn": 768,
+        "shared.l0a": 8192,
+        "shared.l0b": 8192,
+        "shared.l0c": 1024
+      },
+      "parent_generated_C_identical": true,
+      "ordinary_flag_range": [
+        0,
+        1
+      ]
+    },
+    {
+      "label": "F02-v008",
+      "generated_C_sha256": "729cb303d8be8df2d5529c8fa2e0a1b48812286eeb629d397904c1b71a36c523",
+      "allocation_bytes": {
+        "shared.l1.dyn": 262144,
+        "shared.l0c.dyn": 262144,
+        "shared.l0a": 65536,
+        "shared.l0b": 65536
+      },
+      "parent_generated_C_identical": true,
+      "ordinary_flag_range": [
+        0,
+        7
+      ]
+    },
+    {
+      "label": "F02-slots1",
+      "generated_C_sha256": "6a53af9dfd23fd1b71311b8dcad2b2dfdc324d72168f07e1b7b0e83adea6c083",
+      "allocation_bytes": {
+        "shared.l1.dyn": 393216,
+        "shared.l0c.dyn": 262144,
+        "shared.l0a": 32768,
+        "shared.l0b": 32768
+      },
+      "parent_generated_C_identical": null,
+      "ordinary_flag_range": [
+        0,
+        6
+      ]
+    },
+    {
+      "label": "F02-stages1",
+      "generated_C_sha256": "8d4177cb30193df8fd1bcb6732148af179e83f96fc1bba38f807288537fd5dee",
+      "allocation_bytes": {
+        "shared.l1.dyn": 393216,
+        "shared.l0c.dyn": 262144,
+        "shared.l0a": 65536,
+        "shared.l0b": 65536
+      },
+      "parent_generated_C_identical": null,
+      "ordinary_flag_range": [
+        0,
+        7
+      ]
+    },
+    {
+      "label": "F02-cores16",
+      "generated_C_sha256": "e02f2f0a1a8e5dbcfbc252ff48923ae305cfb29e3867049e4f0e6f18b1c6e843",
+      "allocation_bytes": {
+        "shared.l1.dyn": 262144,
+        "shared.l0c.dyn": 262144,
+        "shared.l0a": 65536,
+        "shared.l0b": 65536
+      },
+      "parent_generated_C_identical": null,
+      "ordinary_flag_range": [
+        0,
+        6
+      ]
+    }
+  ],
+  "actual_IR_address_check": {
+    "actual_lowered_ir": "/mnt/d/tilang/work/code/group3/artifacts/group3-v009-offline/F02-device.py",
+    "all_28_cores_executed_as_integer_addresses": true,
+    "C_row_N128_regions_written_once": 28672,
+    "C_half_elements_covered": 3670016,
+    "A_logical_GM_read_bytes": 285212672,
+    "B_logical_GM_read_bytes": 402653184,
+    "MAD_instructions": 16384,
+    "FIX_stores": 256,
+    "K128_slices_per_accumulator": 64,
+    "clear_only_K0": true,
+    "producer_group_K_N_identity_checked": true,
+    "L1_destination_NZ_K_pitch": 128,
+    "flag_min": 0,
+    "flag_max": 7,
+    "GET_RLS_counts": {
+      "('get', 'PIPE_MTE1', 0, 1)": 976,
+      "('rls', 'PIPE_MTE1', 0, 1)": 976,
+      "('get', 'PIPE_MTE1', 1, 1)": 952,
+      "('rls', 'PIPE_MTE1', 1, 1)": 952,
+      "('get', 'PIPE_MTE1', 2, 1)": 972,
+      "('rls', 'PIPE_MTE1', 2, 1)": 972,
+      "('get', 'PIPE_MTE2', 2, 0)": 972,
+      "('rls', 'PIPE_MTE2', 2, 0)": 972,
+      "('get', 'PIPE_MTE2', 5, 1)": 440,
+      "('rls', 'PIPE_MTE2', 5, 1)": 440,
+      "('get', 'PIPE_MTE1', 5, 0)": 440,
+      "('rls', 'PIPE_MTE1', 5, 0)": 440,
+      "('get', 'PIPE_MTE2', 0, 0)": 976,
+      "('rls', 'PIPE_MTE2', 0, 0)": 976,
+      "('get', 'PIPE_MTE2', 3, 1)": 420,
+      "('rls', 'PIPE_MTE2', 3, 1)": 420,
+      "('get', 'PIPE_MTE1', 3, 0)": 420,
+      "('rls', 'PIPE_MTE1', 3, 0)": 420,
+      "('get', 'PIPE_MTE2', 1, 0)": 952,
+      "('rls', 'PIPE_MTE2', 1, 0)": 952,
+      "('get', 'PIPE_MTE2', 4, 1)": 420,
+      "('rls', 'PIPE_MTE2', 4, 1)": 420,
+      "('get', 'PIPE_MTE1', 4, 0)": 420,
+      "('rls', 'PIPE_MTE1', 4, 0)": 420
+    },
+    "scope": "sequential integer control/address/producer identity of actual IR; GET/RLS counted only, not modelled as asynchronous tokens; no numerical tensor, NPU, simulator or timing proof"
+  },
+  "warnings": "Existing A compiler reverse-order loose warnings observed on F05 and F02 diagnostics; F02 triple L1 high-water=11 rewrites excess flags to GET/RLS (buf IDs0..5); ID bounds do not prove asynchronous safety.",
+  "device_accuracy": "not_run",
+  "performance_MFU": "not_run",
+  "simulator": "not_run"
+}

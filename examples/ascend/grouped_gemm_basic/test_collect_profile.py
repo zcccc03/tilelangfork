@@ -75,11 +75,11 @@ class CollectionChecks(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             receipt = json.loads((output / "collection.json").read_text())
             self.assertEqual(receipt["status"], "planned_not_run")
-            self.assertEqual(receipt["candidate_id"], "group3-v008")
+            self.assertEqual(receipt["candidate_id"], "group3-v009")
             self.assertEqual(
                 receipt["kernel_configuration"]["per_case"]["F02"],
                 {
-                    "route": "panel256-tail-v008",
+                    "route": "panel256-tail-v009",
                     "implementation_parent": "group3-v006",
                     "block_m": 128,
                     "block_n": 128,
@@ -88,6 +88,8 @@ class CollectionChecks(unittest.TestCase):
                     "l1_n": 256,
                     "l1_k": 128,
                     "task_order": "balanced",
+                    "l1_buffer_versions": 3,
+                    "k_pipeline_stages": 3,
                 },
             )
             self.assertEqual(len(receipt["cases"]), 1)
@@ -121,7 +123,7 @@ class CollectionChecks(unittest.TestCase):
                 receipt = {
                     "status": "completed",
                     "source_sha256": hashes,
-                    "configuration_id": "group3-v008-policyauto-balanced-l0slots2-stages2-cores28",
+                    "configuration_id": "group3-v009-policyauto-balanced-l0slots2-stages2-cores28",
                     "kernel_configuration": {"route_policy": "auto", "per_case": {"F02": collection.kernel_configuration((64, 128, 256))}},
                     "cases": [
                         {
@@ -147,7 +149,7 @@ class CollectionChecks(unittest.TestCase):
             mock.patch.object(collection.subprocess, "run", side_effect=fake_run),
         ):
             code = collection.collect_profiles(
-                arguments(), {"F02": {"sizes": (64, 128, 256), "K": 8192, "N": 8192}}, output, ROOT / "run.py", "group3-v008"
+                arguments(), {"F02": {"sizes": (64, 128, 256), "K": 8192, "N": 8192}}, output, ROOT / "run.py", "group3-v009"
             )
         return code, json.loads((output / "collection.json").read_text())
 
@@ -174,7 +176,7 @@ class CollectionChecks(unittest.TestCase):
     def test_existing_output_is_preserved(self):
         with tempfile.TemporaryDirectory() as temporary, self.assertRaises(FileExistsError):
             collection.collect_profiles(
-                arguments(plan=True), {"F01": {"sizes": (64,), "K": 8192, "N": 8192}}, Path(temporary), ROOT / "run.py", "group3-v008"
+                arguments(plan=True), {"F01": {"sizes": (64,), "K": 8192, "N": 8192}}, Path(temporary), ROOT / "run.py", "group3-v009"
             )
 
     def test_worker_route_mismatch_is_rejected_even_with_matching_run_identity(self):
@@ -185,7 +187,7 @@ class CollectionChecks(unittest.TestCase):
 
     def test_all_case_plan_records_actual_tiles_and_forced_route_is_forwarded(self):
         with tempfile.TemporaryDirectory() as temporary:
-            for policy in ("auto", "v007", "panel256"):
+            for policy in ("auto", "v008", "v007", "panel256"):
                 folder = Path(temporary) / policy
                 done = subprocess.run(
                     [
@@ -210,7 +212,7 @@ class CollectionChecks(unittest.TestCase):
                 self.assertEqual(cfg["F04"]["l1_n"], 256)
                 self.assertEqual(cfg["F06"]["route"], "n4-cube-ub")
                 f02 = next(x for x in report["cases"] if x["case"] == "F02")
-                self.assertEqual(f02["task_schedule"]["total_tasks"], 108 if policy == "auto" else 96)
+                self.assertEqual(f02["task_schedule"]["total_tasks"], 108 if policy in ("auto", "v008") else 96)
                 f06 = next(x for x in report["cases"] if x["case"] == "F06")
                 self.assertEqual((f06["sizes"], f06["K"], f06["N"]), ([256, 256], 256, 4))
                 for record in report["cases"]:

@@ -189,11 +189,11 @@ def tail_wave_schedule(batch_sizes, cores=28, order="balanced", n_blocks=32):
     }
 
 
-def kernel_configuration(batch_sizes, route_policy="auto", task_order="balanced", k=8192, n=8192):
+def kernel_configuration(batch_sizes, route_policy="auto", task_order="balanced", k=8192, n=8192, cores=28, stages=2):
     """One shared static-shape policy for factory, runner and profiler metadata."""
     sizes = tuple(batch_sizes)
     make_tile_segments(sizes, 128)
-    if route_policy not in ("auto", "v007", "panel256") or task_order not in ("balanced", "linear"):
+    if route_policy not in ("auto", "v008", "v007", "panel256") or task_order not in ("balanced", "linear"):
         raise ValueError("invalid route policy or task order")
     if n < 128:
         if sizes != (256, 256) or (k, n) != (256, 4):
@@ -212,9 +212,13 @@ def kernel_configuration(batch_sizes, route_policy="auto", task_order="balanced"
             "output_path": "L0C->UB(N16)->GM(N4); no GM workspace",
         }
     small = route_policy != "panel256" and len(sizes) == 1 and sizes[0] <= 128
-    tail = route_policy == "auto" and sizes == (64, 128, 256) and k == n == 8192
-    return {
-        "route": "small128-v005" if small else "panel256-tail-v008" if tail else "panel256-v006",
+    tail = route_policy in ("auto", "v008") and sizes == (64, 128, 256) and k == n == 8192
+    config = {
+        "route": "small128-v005"
+        if small
+        else ("panel256-tail-v009" if route_policy == "auto" else "panel256-tail-v008")
+        if tail
+        else "panel256-v006",
         "implementation_parent": "group3-v005" if small else "group3-v006",
         "block_m": 128,
         "block_n": 128,
@@ -224,17 +228,22 @@ def kernel_configuration(batch_sizes, route_policy="auto", task_order="balanced"
         "l1_k": 256 if small else 128,
         "task_order": "group-n-m" if small else task_order,
     }
+    if tail:
+        split = tail_wave_schedule(sizes, cores, task_order, n // 256)["tail_split_enabled"]
+        versions = 3 if route_policy == "auto" and split else 2
+        config.update(l1_buffer_versions=versions, k_pipeline_stages=1 if stages == 1 else versions)
+    return config
 
 
 def kernel_schedule(batch_sizes, cores=28, route_policy="auto", task_order="balanced", n=8192, k=8192):
     sizes = tuple(batch_sizes)
-    config = kernel_configuration(sizes, route_policy, task_order, k=k, n=n)
+    config = kernel_configuration(sizes, route_policy, task_order, k=k, n=n, cores=cores)
     narrow = config["route"] == "n4-cube-ub"
     if n <= 0 or (not narrow and n % config["l1_n"]):
         raise ValueError("N must be positive and divisible by the selected L1 N")
     if config["route"] == "panel256-v006":
         return panel_schedule(sizes, cores, task_order, n // config["l1_n"])
-    if config["route"] == "panel256-tail-v008":
+    if config["route"] in ("panel256-tail-v008", "panel256-tail-v009"):
         return tail_wave_schedule(sizes, cores, task_order, n // config["l1_n"])
     if not isinstance(cores, int) or isinstance(cores, bool) or cores <= 0:
         raise ValueError("positive integer core count required")

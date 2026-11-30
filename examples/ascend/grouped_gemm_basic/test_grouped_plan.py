@@ -125,7 +125,7 @@ class PlanChecks(unittest.TestCase):
             self.assertEqual((cfg["route"], cfg["l1_m"], cfg["l1_n"], cfg["l1_k"]), ("small128-v005", 128, 128, 256))
         for sizes in ((129,), (256,), (64, 64)):
             self.assertEqual(kernel_configuration(sizes)["route"], "panel256-v006")
-        self.assertEqual(kernel_configuration((64, 128, 256))["route"], "panel256-tail-v008")
+        self.assertEqual(kernel_configuration((64, 128, 256))["route"], "panel256-tail-v009")
         self.assertEqual(kernel_configuration((64, 128, 256), "v007")["route"], "panel256-v006")
         self.assertEqual(kernel_configuration((64,), "panel256")["l1_n"], 256)
         with self.assertRaises(ValueError):
@@ -206,6 +206,25 @@ class PlanChecks(unittest.TestCase):
         self.assertEqual((a, b), (272 * 1024**2, 384 * 1024**2))
         self.assertEqual(sum(x["valid_m"] * x["n_width"] * 8192 * 2 for x in schedule["tasks"]), 2 * 448 * 8192**2)
         self.assertLess(schedule["modeled_max_input_row_units"], panel_schedule((64, 128, 256))["modeled_max_input_row_units"])
+
+    def test_f02_actual_l1_depth_and_parent_control(self):
+        sizes = (64, 128, 256)
+        cfg = kernel_configuration(sizes)
+        self.assertEqual((cfg["l1_buffer_versions"], cfg["k_pipeline_stages"]), (3, 3))
+        parent = kernel_configuration(sizes, "v008")
+        self.assertEqual((parent["route"], parent["l1_buffer_versions"], parent["k_pipeline_stages"]), ("panel256-tail-v008", 2, 2))
+        serial = kernel_configuration(sizes, stages=1)
+        self.assertEqual((serial["l1_buffer_versions"], serial["k_pipeline_stages"]), (3, 1))
+        self.assertEqual(kernel_schedule(sizes), kernel_schedule(sizes, route_policy="v008"))
+
+    def test_l1_metadata_matches_core_count_fallback(self):
+        for cores in range(1, 29):
+            split = tail_wave_schedule((64, 128, 256), cores)["tail_split_enabled"]
+            actual = kernel_configuration((64, 128, 256), cores=cores)
+            self.assertEqual(actual["l1_buffer_versions"], 3 if split else 2)
+        for name, sizes in CASES.items():
+            if name != "F02":
+                self.assertEqual(kernel_configuration(sizes), kernel_configuration(sizes, "v008"))
 
     def test_v007_control_and_non_f02_routes_unchanged(self):
         for name, sizes in CASES.items():

@@ -27,7 +27,7 @@ CASES = {
 }
 CASE_DIMENSIONS = {name: {"K": 8192, "N": 8192} for name in CASES}
 CASE_DIMENSIONS["F06"] = {"K": 256, "N": 4}
-CANDIDATE_ID = "group3-v008"
+CANDIDATE_ID = "group3-v009"
 
 
 def digest(path):
@@ -58,12 +58,12 @@ def main():
     parser.add_argument("--device", type=int, default=0)
     parser.add_argument("--cores", type=int, default=28)
     parser.add_argument("--stages", type=int, choices=[1, 2], default=2)
-    parser.add_argument("--l0-slots", type=int, choices=[1, 2], default=2, help="2: v008; 1: same-source control")
+    parser.add_argument("--l0-slots", type=int, choices=[1, 2], default=2, help="2: v009; 1: same-source control")
     parser.add_argument(
         "--route-policy",
-        choices=["auto", "v007", "panel256"],
+        choices=["auto", "v008", "v007", "panel256"],
         default="auto",
-        help="auto: v008 F02 tail refinement; v007: parent routing control; panel256: force v006 for wide-N; F06 keeps its narrow-N route",
+        help="auto: F02 L1 three-slot prefetch; v008: two-slot tail control; v007: no tail split; panel256: force v006 for wide-N; F06 keeps its narrow-N route",
     )
     parser.add_argument(
         "--task-order",
@@ -80,7 +80,13 @@ def main():
     selected = list(CASES) if args.case == "all" else [args.case]
     case_configs = {
         name: kernel_configuration(
-            CASES[name], args.route_policy, args.task_order, k=CASE_DIMENSIONS[name]["K"], n=CASE_DIMENSIONS[name]["N"]
+            CASES[name],
+            args.route_policy,
+            args.task_order,
+            k=CASE_DIMENSIONS[name]["K"],
+            n=CASE_DIMENSIONS[name]["N"],
+            cores=args.cores,
+            stages=args.stages,
         )
         for name in selected
     }
@@ -115,8 +121,8 @@ def main():
         "schema": "group3/manual-device-result@1",
         "candidate_id": CANDIDATE_ID,
         "configuration_id": run_configuration_id(CANDIDATE_ID, args.route_policy, args.task_order, args.l0_slots, args.stages, args.cores),
-        "parent_candidate_id": "group3-v007",
-        "kernel_candidate_id": "group3-v008",
+        "parent_candidate_id": "group3-v008",
+        "kernel_candidate_id": "group3-v009",
         "reporting_revision": "mfu-output-r1",
         "kernel_configuration": {"route_policy": args.route_policy, "per_case": case_configs},
         "source_sha256": {
@@ -211,7 +217,7 @@ def main():
                 ],
                 "panel_schedule": kernel_schedule(CASES[name], requested_cores, args.route_policy, args.task_order, N, K),
             }
-            if config["route"] == "panel256-tail-v008":
+            if config["route"] in ("panel256-tail-v008", "panel256-tail-v009"):
                 record["base_group_plans"] = record.pop("group_plans")
                 record["launch_cube_cores"] = record["panel_schedule"]["launch_cores"]
             report["cases"].append(record)
