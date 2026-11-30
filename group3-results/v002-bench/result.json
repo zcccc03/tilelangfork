@@ -1,0 +1,188 @@
+{
+  "schema": "group3/manual-device-result@1",
+  "candidate_id": "group3-v002",
+  "parent_candidate_id": "group3-v001",
+  "source_sha256": {
+    "grouped_gemm.py": "ce61d293ef22069943292cc1c8ba751ed99dd376478d4ed7bac6cdf819e37733",
+    "run.py": "363d49d286e880d9b5a85db580ccc3ad9154aca189a782eff9e1d573ac0c3701",
+    "tile_plan.py": "a22404e3529142509bf950a41be3832d57132df3b54a6826f48145dbaa3f8e70"
+  },
+  "upstream_base": "20f39b93c48fd98b930fac68adfe2b2ccbebebe9",
+  "arguments": {
+    "list_cases": false,
+    "case": "all",
+    "output": "group3-results/v002-bench",
+    "bench": true,
+    "device": 0,
+    "cores": 28,
+    "stages": 2,
+    "seed": 2026,
+    "warmup": 5,
+    "repeat": 30,
+    "inner_repeat": 10
+  },
+  "python": "3.12.14 (main, Oct  9 2026, 01:55:33) [GCC 11.4.0]",
+  "host": "20c33b51e94c",
+  "timing": "NPU event elapsed time / inner-repeat; kernel only; no reference/allocation/compilation",
+  "timing_comparison": "cross-run descriptive only; controlled paired measurements needed for optimization claims",
+  "row_mismatch_diagnostic": "FP32 abs diff > atol + rtol * abs(reference); assert_close is authoritative",
+  "status": "failed",
+  "cases": [
+    {
+      "case": "F01",
+      "sizes": [
+        64
+      ],
+      "K": 8192,
+      "N": 8192,
+      "dtype": "float16",
+      "compilation": "passed",
+      "accuracy": "passed",
+      "launch_cube_cores": 28,
+      "static_segments": [
+        {
+          "group": 0,
+          "row_start": 0,
+          "tile_begin": 0,
+          "tile_end": 1,
+          "valid_m": 64
+        }
+      ],
+      "generated_source_sha256": "be2544ae3c6c3b5ddd00b49f504cac00f608227aac0741c564d451017c3845d5",
+      "errors": [
+        {
+          "group": 0,
+          "max_abs": 0.25,
+          "row": 28,
+          "col": 6440,
+          "actual_at_worst": -292.0,
+          "reference_at_worst": -291.75,
+          "mismatched_elements_by_row": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "case": "F02",
+      "sizes": [
+        64,
+        128,
+        256
+      ],
+      "K": 8192,
+      "N": 8192,
+      "dtype": "float16",
+      "compilation": "passed",
+      "accuracy": "failed",
+      "launch_cube_cores": 28,
+      "static_segments": [
+        {
+          "group": 0,
+          "row_start": 0,
+          "tile_begin": 0,
+          "tile_end": 1,
+          "valid_m": 64
+        },
+        {
+          "group": 1,
+          "row_start": 64,
+          "tile_begin": 1,
+          "tile_end": 3,
+          "valid_m": 64
+        },
+        {
+          "group": 2,
+          "row_start": 192,
+          "tile_begin": 3,
+          "tile_end": 7,
+          "valid_m": 64
+        }
+      ],
+      "generated_source_sha256": "7b29e7780fcb29e41b1c141dc319ed605623e17b7486adead2e5929c98a211b6"
+    }
+  ],
+  "environment": {
+    "torch": "2.10.0+cpu",
+    "torch_npu": "2.10.0",
+    "tilelang": "0.1.16+gitde7cb70e",
+    "tilelang_file": "/home/z00957486/workspace/tilelang/tilelang/__init__.py",
+    "tilelang_git_head": "de7cb70e48645522317a9877466af3e906353dd8",
+    "runner_git_head": "de7cb70e48645522317a9877466af3e906353dd8",
+    "device_name": "Ascend950PR_9579",
+    "ASCEND_HOME_PATH": "/usr/local/Ascend/cann-current",
+    "ASCEND_OPP_PATH": "/usr/local/Ascend/cann-current/opp",
+    "TILELANG_DEFAULT_TARGET": "default",
+    "allow_hf32": false,
+    "requested_cube_cores": 28,
+    "detected_cube_cores": 28,
+    "user_reported_cube_cores": 28,
+    "core_limit_source": "device_properties",
+    "driver_cann_exact_versions": "not_auto_detected; attach npu-smi and CANN version with results",
+    "effective_core_limit": 28
+  },
+  "traceback": "Traceback (most recent call last):\n  File \"/home/z00957486/workspace/tilelang/examples/ascend/grouped_gemm_basic/run.py\", line 168, in main\n    torch.npu.synchronize()\n  File \"/usr/local/python3.12.14/lib/python3.12/site-packages/torch_npu/npu/utils.py\", line 72, in synchronize\n    return torch_npu._C._npu_synchronize()\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: npuSynchronizeDevice:../torch_npu/csrc/core/npu/NPUStream.cpp:565 NPU function error: device error type 3, error code is 507015\n[ERROR] 2026-11-30-15:16:12 (PID:51882, Device:0, RankID:-1) ERR00100 PTA call acl api failed\n"
+}
