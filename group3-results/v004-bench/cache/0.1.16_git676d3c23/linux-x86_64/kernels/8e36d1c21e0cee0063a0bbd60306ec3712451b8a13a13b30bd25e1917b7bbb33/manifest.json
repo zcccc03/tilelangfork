@@ -1,0 +1,21 @@
+{
+  "files": {
+    "device_kernel.asc": {
+      "sha256": "4dc21f00f3570dd2c18dae2857044bd502cf8593d7643050a9ee1e0c9bd9bdf1",
+      "size": 3961
+    },
+    "executable.so": {
+      "sha256": "2b1d926fa0d3dc9d8bbf50db1be31c108f2db8698975726f7b4b81a704b36b78",
+      "size": 24224
+    },
+    "host_kernel.c": {
+      "sha256": "4d6be1b444312080bfe08864100ba3e3031bc5ef3490f66721a50a456c8df72c",
+      "size": 18964
+    },
+    "params.json": {
+      "sha256": "5ea36cdc5c2160ca38b77543187b6df8cd6a28eac24aab3aba8d9085927a4e44",
+      "size": 1115
+    }
+  },
+  "version": 1
+}
