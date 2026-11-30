@@ -5,14 +5,20 @@
 It uses one persistent Cube kernel, explicit L0 operands for NN GEMM, FP32
 accumulation, and partial M regions. It does not use the DeepGEMM API.
 
-This is candidate **group3-v002**, prepared for manual device validation.
+This is candidate **group3-v003**, prepared for manual device validation.
 It has not yet been compiled or run on an Ascend device.
 
-Compared with v001, full/tail tiles use separate static-height macro bodies
-and allocations. L0A copies and FIXP stores specify the same compact M pitch
-as the MAD. L1 padding rows are zeroed in every K pipeline iteration before
-they can be read. Packed A/B/C and the FP16 numerical contract are unchanged.
-`tile_plan.py` must be deployed together with `grouped_gemm.py` and `run.py`.
+Compared with v002, all full/tail macro bodies share one per-core L1/L0
+workspace. This removes per-segment L0B allocations that exceeded 64 KiB
+in the previous F02 generated code. Static M, compact L0A/FIXP pitch and
+per-K-iteration L1 padding initialization are retained. Packed A/B/C and
+the FP16 numerical contract are unchanged. Deploy all four Python files:
+`grouped_gemm.py`, `run.py`, `tile_plan.py`, and `check_l0b.py`.
+
+Before any kernel call, the runner checks the generated FP16 L1-to-L0B
+destination ranges against the total 64 KiB L0B capacity. Unsafe or unknown
+address syntax stops the run and is recorded in `result.json`. This check
+does not establish other resource bounds, synchronization or correctness.
 
 | Case | Per-group M | Total M | K | N |
 | --- | --- | --- | --- | --- |
@@ -39,27 +45,27 @@ Inspect shapes without loading device dependencies:
 python3 examples/ascend/grouped_gemm_basic/run.py --list-cases
 ```
 
-First reproduce the previously failing F04 with 28 cores, without timing:
+First validate the previously failing F02 with 28 cores, without timing:
 
 ```bash
-python3 examples/ascend/grouped_gemm_basic/run.py --case F04 --cores 28 --output group3-results/v002-f04-check
+python3 examples/ascend/grouped_gemm_basic/run.py --case F02 --cores 28 --output group3-results/v003-f02-check
 ```
 
 Then validate all five cases:
 
 ```bash
-python3 examples/ascend/grouped_gemm_basic/run.py --cores 28 --output group3-results/v002-check
+python3 examples/ascend/grouped_gemm_basic/run.py --cores 28 --output group3-results/v003-check
 ```
 
 Validate and then benchmark all cases, with explicit timing counts:
 
 ```bash
-python3 examples/ascend/grouped_gemm_basic/run.py --cores 28 --bench --warmup 5 --repeat 30 --inner-repeat 10 --output group3-results/v002-bench
+python3 examples/ascend/grouped_gemm_basic/run.py --cores 28 --bench --warmup 5 --repeat 30 --inner-repeat 10 --output group3-results/v003-bench
 ```
 
 Output directories must be new so earlier results cannot be overwritten.
 To capture the terminal log as well, create its parent separately and use
-`2>&1 | tee group3-v002.log` with `set -o pipefail` in Bash.
+`2>&1 | tee group3-v003.log` with `set -o pipefail` in Bash.
 `--case F03` selects one diagnostic case; it is not full-suite validation.
 `--cores` defaults to 28, matching the user's reported machine. The runner
 records `cube_core_num` when available and rejects requests above the detected
@@ -78,9 +84,9 @@ It also saves per-row mismatch counts for diagnosis; the existing
 For F04, inspect the generated M=36 tail: compact pitch must be 3 fractals
 and FIXP source stride 48 rows, consistently with the MAD. The 8/44/16-row
 tails similarly use 1/3/1 fractals. This is an inspection target, not a claim
-that the uncompiled v002 has already produced those instructions.
-First compare using the same B-machine compiler as v001 (reported revision
-`0b970c39...`), and report its actual loaded path/revision. Changing the compiler
+that v003 has passed device validation.
+First compare using the same B-machine compiler as v002 (reported revision
+`de7cb70e...`), and report its actual loaded path/revision. Changing the compiler
 and the candidate together prevents isolating the effect of this patch.
 
 Timing uses NPU events around batches of `inner-repeat` calls and saves every

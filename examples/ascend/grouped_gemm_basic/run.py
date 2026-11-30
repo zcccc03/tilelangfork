@@ -12,6 +12,7 @@ import time
 import traceback
 
 from tile_plan import make_tile_segments, resolve_core_count
+from check_l0b import check_l0b_bounds
 
 CASES = {
     "F01": (64,),
@@ -20,7 +21,7 @@ CASES = {
     "F04": (100, 200, 300, 400),
     "F05": (63, 77, 111, 280),
 }
-CANDIDATE_ID = "group3-v002"
+CANDIDATE_ID = "group3-v003"
 K = N = 8192
 
 
@@ -74,8 +75,8 @@ def main():
     report = {
         "schema": "group3/manual-device-result@1",
         "candidate_id": CANDIDATE_ID,
-        "parent_candidate_id": "group3-v001",
-        "source_sha256": {p: digest(Path(__file__).with_name(p)) for p in ("grouped_gemm.py", "run.py", "tile_plan.py")},
+        "parent_candidate_id": "group3-v002",
+        "source_sha256": {p: digest(Path(__file__).with_name(p)) for p in ("grouped_gemm.py", "run.py", "tile_plan.py", "check_l0b.py")},
         "upstream_base": "20f39b93c48fd98b930fac68adfe2b2ccbebebe9",
         "arguments": {key: str(value) if isinstance(value, Path) else value for key, value in vars(args).items()},
         "python": sys.version,
@@ -147,6 +148,7 @@ def main():
                 "N": N,
                 "dtype": "float16",
                 "compilation": "running",
+                "execution": "not_run",
                 "accuracy": "not_run",
                 "launch_cube_cores": min(requested_cores, make_tile_segments(CASES[name])[-1].tile_end * (N // 128)),
                 "static_segments": [segment._asdict() for segment in make_tile_segments(CASES[name])],
@@ -161,11 +163,18 @@ def main():
             source = kernel.get_kernel_source()
             (output / f"{name}-kernel.txt").write_text(source, encoding="utf-8")
             record["generated_source_sha256"] = hashlib.sha256(source.encode()).hexdigest()
+            record["l0b_resource_check"] = "running"
+            save_report(report_path, report)
+            record["l0b_address_bounds"] = check_l0b_bounds(source)
+            record["l0b_resource_check"] = "passed"
             a, b, c = inputs(name)
-            record["accuracy"] = "running"
+            record["execution"] = "running"
             save_report(report_path, report)
             kernel(a, b, c)
             torch.npu.synchronize()
+            record["execution"] = "passed"
+            record["accuracy"] = "running"
+            save_report(report_path, report)
             if not torch.isfinite(c).all().item():
                 raise AssertionError(f"{name}: output contains NaN/Inf (including unwritten sentinel)")
             start = 0
@@ -226,8 +235,12 @@ def main():
         report["status"] = "failed"
         report["traceback"] = traceback.format_exc()
         for record in report["cases"]:
+            if record.get("l0b_resource_check") == "running":
+                record["l0b_resource_check"] = "failed"
             if record["compilation"] == "running":
                 record["compilation"] = "failed"
+            if record.get("execution") == "running":
+                record["execution"] = "failed"
             if record["accuracy"] == "running":
                 record["accuracy"] = "failed"
         save_report(report_path, report)
