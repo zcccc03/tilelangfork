@@ -1,0 +1,141 @@
+{
+  "schema": "group3/manual-device-result@1",
+  "candidate_id": "group3-v001",
+  "source_sha256": {
+    "grouped_gemm.py": "4a347de7da5b4f73ea9984560dddd2404d34031fe4b2b03af63a41b5182b1909",
+    "run.py": "aad4aaa0857df4d509444f17ea5d9d1d5401aaafba7f8a2a3757f09a2b4abf56"
+  },
+  "upstream_base": "20f39b93c48fd98b930fac68adfe2b2ccbebebe9",
+  "arguments": {
+    "list_cases": false,
+    "case": "all",
+    "output": "group3-results/v001-bench",
+    "bench": true,
+    "device": 0,
+    "cores": 32,
+    "stages": 2,
+    "seed": 2026,
+    "warmup": 5,
+    "repeat": 30,
+    "inner_repeat": 10
+  },
+  "python": "3.12.14 (main, Oct  9 2026, 01:55:33) [GCC 11.4.0]",
+  "host": "20c33b51e94c",
+  "timing": "NPU event elapsed time / inner-repeat; kernel only; no reference/allocation/compilation",
+  "timing_comparison": "cross-run descriptive only; controlled paired measurements needed for optimization claims",
+  "status": "failed",
+  "cases": [
+    {
+      "case": "F01",
+      "sizes": [
+        64
+      ],
+      "K": 8192,
+      "N": 8192,
+      "dtype": "float16",
+      "compilation": "passed",
+      "accuracy": "passed",
+      "generated_source_sha256": "a39345ee368b83f0ff6ce41dbdd6bf2631e8f731dd36433e12678d3576557bd5",
+      "errors": [
+        {
+          "group": 0,
+          "max_abs": 0.25,
+          "row": 28,
+          "col": 6440
+        }
+      ]
+    },
+    {
+      "case": "F02",
+      "sizes": [
+        64,
+        128,
+        256
+      ],
+      "K": 8192,
+      "N": 8192,
+      "dtype": "float16",
+      "compilation": "passed",
+      "accuracy": "passed",
+      "generated_source_sha256": "5eb08b463e317f91390543603e0012c2b68f664504f19491705db62bcc09523c",
+      "errors": [
+        {
+          "group": 0,
+          "max_abs": 0.125,
+          "row": 1,
+          "col": 5674
+        },
+        {
+          "group": 1,
+          "max_abs": 0.25,
+          "row": 67,
+          "col": 5572
+        },
+        {
+          "group": 2,
+          "max_abs": 0.25,
+          "row": 2,
+          "col": 785
+        }
+      ]
+    },
+    {
+      "case": "F03",
+      "sizes": [
+        63
+      ],
+      "K": 8192,
+      "N": 8192,
+      "dtype": "float16",
+      "compilation": "passed",
+      "accuracy": "passed",
+      "generated_source_sha256": "d1a6bbbd074b50ae8ce1e97446b33bd99c639be3242518ef1eb522643396e6c3",
+      "errors": [
+        {
+          "group": 0,
+          "max_abs": 0.25,
+          "row": 6,
+          "col": 3693
+        }
+      ]
+    },
+    {
+      "case": "F04",
+      "sizes": [
+        100,
+        200,
+        300,
+        400
+      ],
+      "K": 8192,
+      "N": 8192,
+      "dtype": "float16",
+      "compilation": "passed",
+      "accuracy": "failed",
+      "generated_source_sha256": "3a27a93c3ab9ef38cf2f9388d2f4050d0ef00602617b3d6e9e1d9cc4226d6a5d",
+      "errors": [
+        {
+          "group": 0,
+          "max_abs": 604.75,
+          "row": 68,
+          "col": 2528
+        }
+      ]
+    }
+  ],
+  "environment": {
+    "torch": "2.10.0+cpu",
+    "torch_npu": "2.10.0",
+    "tilelang": "0.1.15+cuda.git0b970c39",
+    "tilelang_file": "/home/z00957486/workspace/tilelang-mlir-ascend/tilelang/__init__.py",
+    "tilelang_git_head": "0b970c395257e45699f6a18c7b1caa720450cb00",
+    "runner_git_head": "fedebb280a52552f9d72b4552e94cbb12b5f4d4f",
+    "device_name": "Ascend950PR_9579",
+    "ASCEND_HOME_PATH": "/usr/local/Ascend/cann-current",
+    "ASCEND_OPP_PATH": "/usr/local/Ascend/cann-current/opp",
+    "TILELANG_DEFAULT_TARGET": "default",
+    "allow_hf32": false,
+    "driver_cann_exact_versions": "not_auto_detected; attach npu-smi and CANN version with results"
+  },
+  "traceback": "Traceback (most recent call last):\n  File \"/home/z00957486/workspace/tilelang/examples/ascend/grouped_gemm_basic/run.py\", line 165, in main\n    torch.testing.assert_close(actual, reference, rtol=1e-2, atol=1e-2)\n  File \"/usr/local/python3.12.14/lib/python3.12/site-packages/torch/testing/_comparison.py\", line 1600, in assert_close\n    raise error_metas[0].to_error(msg)\nAssertionError: Tensor-likes are not close!\n\nMismatched elements: 294074 / 819200 (35.9%)\nGreatest absolute difference: 605.0 at index (68, 2528) (up to 0.01 allowed)\nGreatest relative difference: inf at index (78, 439) (up to 0.01 allowed)\n"
+}
