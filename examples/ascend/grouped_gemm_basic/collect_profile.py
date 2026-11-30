@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import sys
 import traceback
+from tile_plan import kernel_configuration, run_configuration_id
 
 DEVICE_METRICS = "Default,PipeTimeline,Occupancy,Roofline,Memory"
 SIMULATOR_METRICS = "PipeUtilization,ResourceConflictRatio"
@@ -72,6 +73,8 @@ def profile_command(args, case, folder, runner):
         str(args.device),
         "--task-order",
         args.task_order,
+        "--route-policy",
+        args.route_policy,
     ]
 
 
@@ -112,15 +115,13 @@ def collect_profiles(args, cases, output, runner, candidate):
     report = {
         "schema": "group3/profile-collection@1",
         "candidate_id": candidate,
-        "configuration_id": f"{candidate}-l1m256n256k128-l0m128n128k128-{args.task_order}-l0slots{args.l0_slots}-stages{args.stages}-cores{args.cores}",
+        "configuration_id": run_configuration_id(candidate, args.route_policy, args.task_order, args.l0_slots, args.stages, args.cores),
         "kernel_configuration": {
-            "block_m": 128,
-            "block_n": 128,
-            "l0_k": 128,
-            "l1_m": 256,
-            "l1_n": 256,
-            "l1_k": 128,
-            "task_order": args.task_order,
+            "route_policy": args.route_policy,
+            "per_case": {
+                case: kernel_configuration(spec["sizes"], args.route_policy, args.task_order, k=spec["K"], n=spec["N"])
+                for case, spec in cases.items()
+            },
         },
         "mode": args.profile,
         "source_sha256": source_hashes,
@@ -135,7 +136,16 @@ def collect_profiles(args, cases, output, runner, candidate):
         folder = output / "profiles" / args.profile / case
         folder.mkdir(parents=True)
         argv = profile_command(args, case, folder, runner)
-        record = {"case": case, "argv": argv, "shell_display": shlex.join(argv), "status": "planned"}
+        record = {
+            "case": case,
+            "sizes": list(cases[case]["sizes"]),
+            "K": cases[case]["K"],
+            "N": cases[case]["N"],
+            "kernel_configuration": report["kernel_configuration"]["per_case"][case],
+            "argv": argv,
+            "shell_display": shlex.join(argv),
+            "status": "planned",
+        }
         report["cases"].append(record)
         write_json(folder / "command.json", record)
         print(record["shell_display"], flush=True)
@@ -175,6 +185,12 @@ def collect_profiles(args, cases, output, runner, candidate):
                     raise RuntimeError("profile worker configuration does not match the collection plan")
                 if len(child.get("cases", [])) != 1 or child["cases"][0].get("case") != record["case"]:
                     raise RuntimeError("profile worker case does not match the requested target")
+                if any(child["cases"][0].get(key) != record[key] for key in ("sizes", "K", "N")):
+                    raise RuntimeError("profile worker dimensions do not match the collection plan")
+                actual = child["cases"][0].get("kernel_configuration")
+                declared = child.get("kernel_configuration", {}).get("per_case", {}).get(record["case"])
+                if actual != record["kernel_configuration"] or declared != actual:
+                    raise RuntimeError("profile worker shape route does not match the collection plan")
                 if child["cases"][0].get("accuracy") != "passed":
                     raise RuntimeError("profile worker did not pass accuracy")
                 record["validation_status"] = child["status"]

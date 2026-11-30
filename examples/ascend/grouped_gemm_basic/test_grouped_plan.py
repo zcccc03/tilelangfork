@@ -5,7 +5,15 @@ from collections import Counter
 from pathlib import Path
 import unittest
 
-from tile_plan import make_group_plans, make_tile_segments, panel_schedule, resolve_core_count, rotate_task
+from tile_plan import (
+    kernel_configuration,
+    kernel_schedule,
+    make_group_plans,
+    make_tile_segments,
+    panel_schedule,
+    resolve_core_count,
+    rotate_task,
+)
 
 ROOT = Path(__file__).resolve().parent
 CASES = {"F01": [64], "F02": [64, 128, 256], "F03": [63], "F04": [100, 200, 300, 400], "F05": [63, 77, 111, 280]}
@@ -80,6 +88,7 @@ class PlanChecks(unittest.TestCase):
 
     def test_all_accumulators_cover_full_k_and_clear_once(self):
         module = ast.parse((ROOT / "grouped_gemm.py").read_text())
+        (module,) = [n for n in module.body if isinstance(n, ast.FunctionDef) and n.name == "_grouped_gemm_panel256"]
         (loop,) = [x for x in ast.walk(module) if isinstance(x, ast.For) and isinstance(x.target, ast.Name) and x.target.id == "kt"]
         count = eval(compile(ast.Expression(loop.iter.args[0]), "<K>", "eval"), {}, {"K": 8192, "l1_K": 128})
         self.assertEqual(count, 64)
@@ -102,12 +111,84 @@ class PlanChecks(unittest.TestCase):
             for n in module.body
             if isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "CASES" for t in n.targets)
         ]
-        self.assertEqual({k: list(v) for k, v in cases.items()}, CASES)
+        self.assertEqual({k: list(v) for k, v in cases.items()}, {**CASES, "F06": [256, 256]})
         calls = [
             x for x in ast.walk(module) if isinstance(x, ast.Call) and isinstance(x.func, ast.Attribute) and x.func.attr == "assert_close"
         ]
         self.assertEqual(len(calls), 1)
         self.assertEqual({k.arg: ast.literal_eval(k.value) for k in calls[0].keywords}, {"rtol": 0.01, "atol": 0.01})
+
+    def test_auto_route_boundary_and_multi_group_policy(self):
+        for m in (1, 63, 64, 127, 128):
+            cfg = kernel_configuration((m,))
+            self.assertEqual((cfg["route"], cfg["l1_m"], cfg["l1_n"], cfg["l1_k"]), ("small128-v005", 128, 128, 256))
+        for sizes in ((129,), (256,), (64, 64), (64, 128, 256)):
+            self.assertEqual(kernel_configuration(sizes)["route"], "panel256-v006")
+        self.assertEqual(kernel_configuration((64,), "panel256")["l1_n"], 256)
+        with self.assertRaises(ValueError):
+            kernel_configuration((64,), "unknown")
+
+    def test_selected_schedule_has_expected_task_counts_and_no_duplicates(self):
+        expected = {"F01": 64, "F02": 96, "F03": 64, "F04": 192, "F05": 160}
+        for case, sizes in CASES.items():
+            cfg = kernel_configuration(sizes)
+            schedule = kernel_schedule(sizes)
+            self.assertEqual(schedule["total_tasks"], expected[case])
+            self.assertEqual(sorted(t for c in schedule["per_core"] for t in c["tasks"]), list(range(expected[case])))
+            self.assertEqual(make_group_plans(sizes, cfg["l1_m"], 8192 // cfg["l1_n"])[-1].task_end, expected[case])
+        self.assertEqual(kernel_schedule((64,), route_policy="panel256")["total_tasks"], 32)
+        self.assertEqual(kernel_schedule((64,))["modeled_max_input_row_units"], 576)
+
+    def test_small_route_covers_k_and_only_first_subtile_clears(self):
+        module = ast.parse((ROOT / "grouped_gemm.py").read_text())
+        (fn,) = [n for n in module.body if isinstance(n, ast.FunctionDef) and n.name == "_grouped_gemm_small128"]
+        loops = {n.target.id: n for n in ast.walk(fn) if isinstance(n, ast.For) and isinstance(n.target, ast.Name)}
+        scope = {"K": 8192, "l1_K": 256, "block_K": 128}
+        outer = eval(compile(ast.Expression(loops["kt"].iter.args[0]), "<outer>", "eval"), {}, scope)
+        inner = eval(compile(ast.Expression(loops["sub_k"].iter.args[0]), "<inner>", "eval"), {}, scope)
+        self.assertEqual((outer, inner), (32, 2))
+        (clear,) = [
+            kw.value
+            for n in ast.walk(fn)
+            if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and n.func.attr == "gemm"
+            for kw in n.keywords
+            if kw.arg == "clear_accum"
+        ]
+        self.assertEqual([kt * 2 + sub_k for kt in range(outer) for sub_k in range(inner)], list(range(64)))
+        self.assertEqual(
+            [
+                (kt, sub_k)
+                for kt in range(outer)
+                for sub_k in range(inner)
+                if eval(compile(ast.Expression(clear), "<clear>", "eval"), {}, {"kt": kt, "sub_k": sub_k})
+            ],
+            [(0, 0)],
+        )
+
+    def test_user_f06_shape_route_and_output_ownership(self):
+        import run as runner
+
+        self.assertEqual(list(runner.CASES), [*CASES, "F06"])
+        self.assertEqual(runner.CASES["F06"], (256, 256))
+        self.assertEqual(runner.CASE_DIMENSIONS["F06"], {"K": 256, "N": 4})
+        for name in CASES:
+            self.assertEqual(runner.CASE_DIMENSIONS[name], {"K": 8192, "N": 8192})
+        for policy in ("auto", "panel256"):
+            cfg = kernel_configuration((256, 256), policy, k=256, n=4)
+            self.assertEqual((cfg["route"], cfg["block_m"], cfg["block_n"], cfg["l0_k"]), ("n4-cube-ub", 16, 16, 128))
+            schedule = kernel_schedule((256, 256), route_policy=policy, k=256, n=4)
+            self.assertEqual((schedule["total_tasks"], schedule["launch_cores"]), (32, 28))
+            seen = Counter()
+            for core in schedule["per_core"]:
+                for task in core["tasks"]:
+                    group = task // 16
+                    self.assertLess(group, 2)
+                    self.assertLessEqual(task * 16 + 16, (group + 1) * 256)
+                    seen.update((r, c) for sid in range(2) for r in range(task * 16 + sid * 8, task * 16 + sid * 8 + 8) for c in range(4))
+            self.assertEqual(seen, Counter({(r, c): 1 for r in range(512) for c in range(4)}))
+        for sizes, k, n in (((256,), 256, 4), ((256, 256), 128, 4), ((256, 256), 256, 8)):
+            with self.assertRaises(ValueError):
+                kernel_configuration(sizes, k=k, n=n)
 
     def test_invalid_metadata_and_core_limits(self):
         for sizes in ([], [0], [-1], [True], [1.5]):

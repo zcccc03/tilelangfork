@@ -21,6 +21,7 @@ def arguments(mode="device", plan=False):
     args = parser.parse_args(["--profile", mode] + (["--profile-plan-only"] if plan else []))
     args.cores, args.stages, args.l0_slots, args.seed, args.device = 28, 2, 2, 2026, 0
     args.task_order = "balanced"
+    args.route_policy = "auto"
     return args
 
 
@@ -74,10 +75,20 @@ class CollectionChecks(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             receipt = json.loads((output / "collection.json").read_text())
             self.assertEqual(receipt["status"], "planned_not_run")
-            self.assertEqual(receipt["candidate_id"], "group3-v006")
+            self.assertEqual(receipt["candidate_id"], "group3-v007")
             self.assertEqual(
-                receipt["kernel_configuration"],
-                {"block_m": 128, "block_n": 128, "l0_k": 128, "l1_m": 256, "l1_n": 256, "l1_k": 128, "task_order": "balanced"},
+                receipt["kernel_configuration"]["per_case"]["F02"],
+                {
+                    "route": "panel256-v006",
+                    "implementation_parent": "group3-v006",
+                    "block_m": 128,
+                    "block_n": 128,
+                    "l0_k": 128,
+                    "l1_m": 256,
+                    "l1_n": 256,
+                    "l1_k": 128,
+                    "task_order": "balanced",
+                },
             )
             self.assertEqual(len(receipt["cases"]), 1)
             self.assertFalse((output / "profiler-help.txt").exists())
@@ -87,7 +98,7 @@ class CollectionChecks(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("separate runs", result.stderr)
 
-    def _collect_fake(self, temporary, failed):
+    def _collect_fake(self, temporary, failed, wrong_route=False):
         output = Path(temporary) / "result"
         help_text = (
             "--kernel-name --aic-metrics --launch-count --output --replay-mode --warm-up Default PipeTimeline Occupancy Roofline Memory"
@@ -110,9 +121,21 @@ class CollectionChecks(unittest.TestCase):
                 receipt = {
                     "status": "completed",
                     "source_sha256": hashes,
-                    "configuration_id": "group3-v006-l1m256n256k128-l0m128n128k128-balanced-l0slots2-stages2-cores28",
-                    "cases": [{"case": "F02", "accuracy": "passed"}],
+                    "configuration_id": "group3-v007-policyauto-balanced-l0slots2-stages2-cores28",
+                    "kernel_configuration": {"route_policy": "auto", "per_case": {"F02": collection.kernel_configuration((64, 128, 256))}},
+                    "cases": [
+                        {
+                            "case": "F02",
+                            "sizes": [64, 128, 256],
+                            "K": 8192,
+                            "N": 8192,
+                            "accuracy": "passed",
+                            "kernel_configuration": collection.kernel_configuration((64, 128, 256)),
+                        }
+                    ],
                 }
+                if wrong_route:
+                    receipt["cases"][0]["kernel_configuration"]["l1_n"] = 128
                 (folder / "validation/result.json").write_text(json.dumps(receipt))
             return subprocess.CompletedProcess(command, 7 if failed else 0)
 
@@ -120,7 +143,9 @@ class CollectionChecks(unittest.TestCase):
             mock.patch.object(collection.shutil, "which", return_value="/test/msprof"),
             mock.patch.object(collection.subprocess, "run", side_effect=fake_run),
         ):
-            code = collection.collect_profiles(arguments(), ["F02"], output, ROOT / "run.py", "group3-v006")
+            code = collection.collect_profiles(
+                arguments(), {"F02": {"sizes": (64, 128, 256), "K": 8192, "N": 8192}}, output, ROOT / "run.py", "group3-v007"
+            )
         return code, json.loads((output / "collection.json").read_text())
 
     def test_failed_tool_preserves_partial_raw_data_and_exit_code(self):
@@ -139,7 +164,48 @@ class CollectionChecks(unittest.TestCase):
 
     def test_existing_output_is_preserved(self):
         with tempfile.TemporaryDirectory() as temporary, self.assertRaises(FileExistsError):
-            collection.collect_profiles(arguments(plan=True), ["F01"], Path(temporary), ROOT / "run.py", "group3-v006")
+            collection.collect_profiles(
+                arguments(plan=True), {"F01": {"sizes": (64,), "K": 8192, "N": 8192}}, Path(temporary), ROOT / "run.py", "group3-v007"
+            )
+
+    def test_worker_route_mismatch_is_rejected_even_with_matching_run_identity(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            code, receipt = self._collect_fake(temporary, False, wrong_route=True)
+            self.assertEqual(code, 1)
+            self.assertIn("shape route does not match", receipt["traceback"])
+
+    def test_all_case_plan_records_actual_tiles_and_forced_route_is_forwarded(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            for policy in ("auto", "panel256"):
+                folder = Path(temporary) / policy
+                done = subprocess.run(
+                    [
+                        sys.executable,
+                        str(ROOT / "run.py"),
+                        "--profile",
+                        "device",
+                        "--profile-plan-only",
+                        "--route-policy",
+                        policy,
+                        "--output",
+                        str(folder),
+                    ],
+                    capture_output=True,
+                    text=True,
+                )
+                self.assertEqual(done.returncode, 0, done.stderr)
+                report = json.loads((folder / "collection.json").read_text())
+                cfg = report["kernel_configuration"]["per_case"]
+                self.assertEqual(cfg["F01"]["l1_n"], 128 if policy == "auto" else 256)
+                self.assertEqual(cfg["F03"]["l1_k"], 256 if policy == "auto" else 128)
+                self.assertEqual(cfg["F04"]["l1_n"], 256)
+                self.assertEqual(cfg["F06"]["route"], "n4-cube-ub")
+                f06 = next(x for x in report["cases"] if x["case"] == "F06")
+                self.assertEqual((f06["sizes"], f06["K"], f06["N"]), ([256, 256], 256, 4))
+                for record in report["cases"]:
+                    self.assertEqual(record["kernel_configuration"], cfg[record["case"]])
+                    self.assertEqual(record["argv"][record["argv"].index("--route-policy") + 1], policy)
+                self.assertFalse((folder / "profiler-help.txt").exists())
 
 
 if __name__ == "__main__":

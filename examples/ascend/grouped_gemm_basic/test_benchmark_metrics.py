@@ -51,6 +51,13 @@ class BenchmarkMetricsTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 timing_metrics(sizes, k, n, 1, 1, self.peak)
 
+    def test_f06_counts_valid_n4_without_cube_padding(self):
+        value = timing_metrics((256, 256), 256, 4, 0.01, 0.01, self.peak)
+        self.assertEqual(value["useful_flops"], 1048576)
+        self.assertAlmostEqual(value["effective_tflops_median"], 0.1048576)
+        self.assertAlmostEqual(value["mfu_percent_median"], 0.1048576 / 378 * 100)
+        self.assertEqual(value["mfu_peak_tflops"], 378.0)
+
 
 if __name__ == "__main__":
     unittest.main()

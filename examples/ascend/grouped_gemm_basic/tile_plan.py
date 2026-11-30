@@ -120,3 +120,83 @@ def panel_schedule(batch_sizes, cores=28, order="balanced", n_blocks=32):
         "linear_max_input_row_units": baseline[0],
         "scope": "static GM-to-L1 logical input and M16 work model; not measured HBM bytes, latency or speedup",
     }
+
+
+def kernel_configuration(batch_sizes, route_policy="auto", task_order="balanced", k=8192, n=8192):
+    """One shared static-shape policy for factory, runner and profiler metadata."""
+    sizes = tuple(batch_sizes)
+    make_tile_segments(sizes, 128)
+    if route_policy not in ("auto", "panel256") or task_order not in ("balanced", "linear"):
+        raise ValueError("invalid route policy or task order")
+    if n < 128:
+        if sizes != (256, 256) or (k, n) != (256, 4):
+            raise ValueError("the narrow-N route currently supports only G2/M256/K256/N4")
+        return {
+            "route": "n4-cube-ub",
+            "implementation_parent": "user-F06",
+            "block_m": 16,
+            "block_n": 16,
+            "l0_k": 128,
+            "l1_m": 16,
+            "l1_n": 16,
+            "l1_k": 256,
+            "valid_n": 4,
+            "task_order": "group-m",
+            "output_path": "L0C->UB(N16)->GM(N4); no GM workspace",
+        }
+    small = route_policy == "auto" and len(sizes) == 1 and sizes[0] <= 128
+    return {
+        "route": "small128-v005" if small else "panel256-v006",
+        "implementation_parent": "group3-v005" if small else "group3-v006",
+        "block_m": 128,
+        "block_n": 128,
+        "l0_k": 128,
+        "l1_m": 128 if small else 256,
+        "l1_n": 128 if small else 256,
+        "l1_k": 256 if small else 128,
+        "task_order": "group-n-m" if small else task_order,
+    }
+
+
+def kernel_schedule(batch_sizes, cores=28, route_policy="auto", task_order="balanced", n=8192, k=8192):
+    sizes = tuple(batch_sizes)
+    config = kernel_configuration(sizes, route_policy, task_order, k=k, n=n)
+    narrow = config["route"] == "n4-cube-ub"
+    if n <= 0 or (not narrow and n % config["l1_n"]):
+        raise ValueError("N must be positive and divisible by the selected L1 N")
+    if config["route"] == "panel256-v006":
+        return panel_schedule(sizes, cores, task_order, n // config["l1_n"])
+    if not isinstance(cores, int) or isinstance(cores, bool) or cores <= 0:
+        raise ValueError("positive integer core count required")
+    total = sum(sizes) // 16 if narrow else n // 128
+    launch = min(cores, total)
+    per_core = []
+    for core in range(launch):
+        tasks = list(range(core, total, launch))
+        per_core.append(
+            {
+                "core": core,
+                "tasks": tasks,
+                "valid_m_rows": (16 if narrow else sizes[0]) * len(tasks),
+                "padded_m_rows": (16 if narrow else ((sizes[0] + 15) // 16) * 16) * len(tasks),
+                "input_row_units": (20 if narrow else sizes[0] + 128) * len(tasks),
+            }
+        )
+    maximum = max(x["input_row_units"] for x in per_core)
+    return {
+        "order": "group-m" if narrow else "group-n-m",
+        "rotation": 0,
+        "total_tasks": total,
+        "launch_cores": launch,
+        "per_core": per_core,
+        "linear_per_core": per_core,
+        "modeled_max_input_row_units": maximum,
+        "linear_max_input_row_units": maximum,
+        "scope": "static narrow-N logical input model; not measured performance"
+        if narrow
+        else "static v005 small-route logical input model; not measured performance",
+    }
+
+
+def run_configuration_id(candidate, route_policy, task_order, l0_slots, stages, cores):
+    return f"{candidate}-policy{route_policy}-{task_order}-l0slots{l0_slots}-stages{stages}-cores{cores}"
