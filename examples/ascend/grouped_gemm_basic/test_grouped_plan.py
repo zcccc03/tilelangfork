@@ -112,7 +112,7 @@ class PlanChecks(unittest.TestCase):
             for n in module.body
             if isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "CASES" for t in n.targets)
         ]
-        self.assertEqual({k: list(v) for k, v in cases.items()}, {**CASES, "F06": [256, 256]})
+        self.assertEqual({k: list(v) for k, v in cases.items()}, {**CASES, "F06": [256, 256], "F07": [128] * 32})
         calls = [
             x for x in ast.walk(module) if isinstance(x, ast.Call) and isinstance(x.func, ast.Attribute) and x.func.attr == "assert_close"
         ]
@@ -251,7 +251,7 @@ class PlanChecks(unittest.TestCase):
     def test_user_f06_shape_route_and_output_ownership(self):
         import run as runner
 
-        self.assertEqual(list(runner.CASES), [*CASES, "F06"])
+        self.assertEqual(list(runner.CASES), [*CASES, "F06", "F07"])
         self.assertEqual(runner.CASES["F06"], (256, 256))
         self.assertEqual(runner.CASE_DIMENSIONS["F06"], {"K": 256, "N": 4})
         for name in CASES:
@@ -272,6 +272,27 @@ class PlanChecks(unittest.TestCase):
         for sizes, k, n in (((256,), 256, 4), ((256, 256), 128, 4), ((256, 256), 256, 8)):
             with self.assertRaises(ValueError):
                 kernel_configuration(sizes, k=k, n=n)
+
+    def test_f07_expert_dimensions_and_group_n_coverage(self):
+        import run as runner
+
+        self.assertEqual(runner.CASES["F07"], (128,) * 32)
+        self.assertEqual(runner.CASE_DIMENSIONS["F07"], {"K": 7168, "N": 4096})
+        for policy in ("auto", "v008", "v007", "panel256"):
+            cfg = kernel_configuration((128,) * 32, policy, k=7168, n=4096)
+            self.assertEqual(cfg["route"], "panel256-v006")
+            self.assertEqual((cfg["l1_m"], cfg["l1_n"], cfg["l1_k"]), (256, 256, 128))
+            plan = kernel_schedule((128,) * 32, 28, policy, n=4096, k=7168)
+            self.assertEqual((plan["total_tasks"], plan["launch_cores"]), (512, 28))
+            seen = Counter()
+            for core in plan["per_core"]:
+                for task in core["tasks"]:
+                    group, n_panel = divmod(task, 16)
+                    self.assertTrue(0 <= group < 32)
+                    # Each owns exactly M128 and two adjacent N128 output regions.
+                    seen.update((group, n_panel * 2 + half) for half in (0, 1))
+            self.assertEqual(seen, Counter({(g, n): 1 for g in range(32) for n in range(32)}))
+        self.assertEqual([k for tile in range(56) for k in range(tile * 128, (tile + 1) * 128)], list(range(7168)))
 
     def test_invalid_metadata_and_core_limits(self):
         for sizes in ([], [0], [-1], [True], [1.5]):

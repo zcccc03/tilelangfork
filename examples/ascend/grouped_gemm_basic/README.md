@@ -20,8 +20,9 @@ v008六case精度通过，F02事件302.441μs/MFU52.596%，跨轮较v007耗时�
 | F04 | 4 | [100,200,300,400] | 8192 | 8192 | 256/256/128 | 2 / 256 | 128/128/128 | 192 |
 | F05 | 4 | [63,77,111,280] | 8192 | 8192 | 256/256/128 | 2 / 256 | 128/128/128 | 160 |
 | F06 | 2 | [256,256] | 256 | 4 | 16/16/256（N16物理） | 1 / 16 | 16/16/128 | 32 |
+| F07 | 32 | [128] × 32 | 7168 | 4096 | ≤256/256/128（有效M128） | 2 / 未核验 | 128/128/128 | 512 |
 
-六case均FP16输入输出/FP32累加及独立参考、trans_b=False、packed连续。F06外部A[512,256]/B[2,256,4]/C[512,4]，片上N16补零不计有效FLOPs，无GM工作区。HF32关闭/NaN哨兵/容差1e-2/seed/所有精度先计时不变，六运行Python一起pull，无新增依赖。
+七case均FP16输入输出/FP32累加及独立参考、trans_b=False、packed连续。F06外部A[512,256]/B[2,256,4]/C[512,4]，片上N16补零不计有效FLOPs，无GM工作区。HF32关闭/NaN哨兵/容差1e-2/seed/所有精度先计时不变，六运行Python一起pull，无新增依赖。
 
 ## 运行
 
@@ -60,3 +61,12 @@ python3 -m unittest discover -s examples/ascend/grouped_gemm_basic -p 'test_*.py
 去掉--profile-plan-only才真实调用工具。msprof op完整--aic-metrics=Default,PipeTimeline,Occupancy,Roofline,Memory --kernel-name=main_kernel保持，可--profiler-command msopprof。profile/bench互斥；父子源码/shape/route/实际槽数/task_schedule核对，失败保留数据，文件保存标pending_review。仿真独立指标/SoC/dump/timeout开关保留，仅用户执行；本机未上板或仿真。输出目录/日志/raw/validation/cache规则不变。
 
 三槽会触发flag高水位11，实际RewriteFlagToBuf使用GET/RLS，最终flag0..7、buf0..5。离线地址和计数不证明异步正确性。[完整规格](IMPLEMENTATION_SPEC.md)与历史报告保留；回传全部result.json/生成物和所需采集目录后继续记录。
+
+
+## 新增F07（待B机验证）
+
+32个专家，各M128，K7168/N4096；A[4096,7168]、B[32,7168,4096]、C[4096,4096]。复用已有面板工厂，原六case的设备验证记录只对应原六项。--case all覆盖七项；单测命令：
+
+```bash
+python3 examples/ascend/grouped_gemm_basic/run.py --case F07 --cores 28 --bench --output group3-results/v009-f07-bench
+```

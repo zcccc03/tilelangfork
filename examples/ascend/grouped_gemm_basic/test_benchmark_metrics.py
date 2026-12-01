@@ -58,6 +58,11 @@ class BenchmarkMetricsTest(unittest.TestCase):
         self.assertAlmostEqual(value["mfu_percent_median"], 0.1048576 / 378 * 100)
         self.assertEqual(value["mfu_peak_tflops"], 378.0)
 
+    def test_f07_uses_its_own_k_n_for_mfu(self):
+        value = timing_metrics((128,) * 32, 7168, 4096, 1.0, 1.0, self.peak)
+        self.assertEqual(value["useful_flops"], 240518168576)
+        self.assertAlmostEqual(value["effective_tflops_median"], 240.518168576)
+
 
 if __name__ == "__main__":
     unittest.main()

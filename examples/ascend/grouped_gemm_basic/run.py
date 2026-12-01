@@ -1,4 +1,4 @@
-"""Validate five upstream cases plus user F06, then optionally time on NPU."""
+"""Validate five upstream cases plus user F06/F07, then optionally time on NPU."""
 
 import argparse
 import hashlib
@@ -24,9 +24,44 @@ CASES = {
     "F04": (100, 200, 300, 400),
     "F05": (63, 77, 111, 280),
     "F06": (256, 256),
+    "F07": (
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+    ),
 }
 CASE_DIMENSIONS = {name: {"K": 8192, "N": 8192} for name in CASES}
 CASE_DIMENSIONS["F06"] = {"K": 256, "N": 4}
+CASE_DIMENSIONS["F07"] = {"K": 7168, "N": 4096}
 CANDIDATE_ID = "group3-v009"
 
 

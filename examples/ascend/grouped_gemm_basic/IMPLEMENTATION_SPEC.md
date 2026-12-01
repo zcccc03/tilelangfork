@@ -1,4 +1,4 @@
-# Ascend 950 基础 Group GEMM 规格 r14（v009实测与逐case流水流程）
+# Ascend 950 基础 Group GEMM 规格 r15（追加用户F07专家分组）
 
 用户决定：采用上游 `examples/grouped_gemm/example_grouped_gemm_fwd.py::test_grouped_gemm()` 的五个case作为初版规格；仅编写，B机由用户运行，后续逐轮反馈、分析、记录。
 
@@ -295,3 +295,22 @@ P0静态shape分流：F01/F03 v005，F02/F04/F05 v006；panel256控制不改变F
 | F06 | 9.160000 | 0.114 | 0.0303% |
 
 来源dd47274f/sourceca80ce95，六精度/180事件/MFU/63raw核验通过；F02三槽本批未显示优于v008的明确收益，无同批配对和benchmark频率。六数学Python不改，下一步auto/v008配对以决定保留策略。详V009_FEEDBACK_ANALYSIS.md与performance-v009.json。逐case HTML/PNG按analysis/<version>/<case>/<capture>保存，原trace与旧图保留，规则见WORKFLOW.md。
+
+
+## F07：新增32专家均匀分组（2026-12-01，新增待上板）
+
+| Case | G/专家数 | 每组 M | 总 M | K | N | A shape | B shape | C shape |
+| --- | ---: | --- | ---: | ---: | ---: | --- | --- | --- |
+| F07 | 32 | [128] × 32 | 4096 | 7168 | 4096 | [4096,7168] | [32,7168,4096] | [4096,4096] |
+
+用户明确给出的grouped_gemm(batch_sizes=[128]*32, K=7168, N=4096, num_cores=28)作为新增case，追加在F06之后，原六case/顺序/seed不变。静态专家分组，不包含routing/gating/激活。FP16输入、B和输出，FP32累加；packed NN、独立FP32参考、HF32关闭、rtol=atol1e-2及NaN规则保持。
+
+复用现有panel256-v006通用工厂，不启用仅适用于F02的三槽/尾波分支。逻辑L1最大M/N/K=256/256/128，本case每组有效M128；L0=128/128/128，L1双版本、L0A/B双槽。K分56个K128，N分16个N256，每组1个M任务，合计512任务、28核。物理容量以本次离线生成代码记录为准，不能将通用最大面板容量直接当本case实际占用。
+
+有效FLOPs=2×4096×7168×4096=240,518,168,576；耗时/MFU用本case的K/N，标称峰值分母仍为整28核378TFLOPS。默认--case all现在覆盖七项；独立--case F07和profile/plan-only入口自动接入。此case未上板/仿真，不能继承旧六项设备通过或性能。F07的设备验证与性能仍待B机完成。
+
+```bash
+python3 examples/ascend/grouped_gemm_basic/run.py --case F07 --cores 28 --bench --output group3-results/v009-f07-bench
+```
+
+F07本地检查：44项CPU回归和11文件Ruff check/format通过；输入IR成功构建，但现有A工具链的C/IR lowering在180秒上限超时（exit124），保留输入与日志，不标编译通过。未执行设备二进制编译、NPU或仿真；设备精度/性能仍not_run。
