@@ -1,0 +1,160 @@
+{
+  "schema": "group3/trace-view@1",
+  "version": "v009",
+  "case": "F02",
+  "capture": "capture-23eee2d6f61c",
+  "candidate": "group3-v009",
+  "collection": "/workspace/code/group3/group3-results/V009f02-profile-device/collection.json",
+  "mode": "device",
+  "trace_manifest_verified": true,
+  "instruction_loss": [],
+  "source_sha256": {
+    "grouped_gemm.py": "0cabf6e8f9db9571fdde6a2572fdfbaac3565a22137024cba57355fa86338505",
+    "run.py": "7b367d39cfcdc6c80acfdd88e25df0aa6ee2ecdf007dbddddcbb2ae83d63aa95",
+    "tile_plan.py": "b93c6fa0ffe96490d939ac8e50dcf005c41d1e90c221c81ca0e62fe226916f3a",
+    "check_l0b.py": "e195faff7ec9402f08f0462fb6cd1d0a01819f08b678acea7650687aa92cca69",
+    "collect_profile.py": "aa164b6e516cfbfb0c53524d7ed4051e9fb4e4b225ebb82afb91b2ed8156a6ad",
+    "benchmark_metrics.py": "5209700372ead229dfbd2bfd395348fdf07460211f7ccc3fcf6d192e07991b49"
+  },
+  "configuration_id": "group3-v009-policyauto-balanced-l0slots2-stages2-cores28",
+  "source_trace": "/workspace/code/group3/group3-results/V009f02-profile-device/profiles/device/F02/tool/OPPROF_20261201094039_HJAWFZDYDXLJWERY/trace.json",
+  "source_trace_relative": "../../../../../../../group3-results/V009f02-profile-device/profiles/device/F02/tool/OPPROF_20261201094039_HJAWFZDYDXLJWERY/trace.json",
+  "source_trace_sha256": "422bec61c814db52076dab2f9e06b082ffdc5aaab3e93d3d89dd10a001e8bc73",
+  "time_unit": "us",
+  "unit_evidence": "msopprof26.2.0/922e6372 cycles per MHz; frozen012 source audit; displayTimeUnit is not the input unit",
+  "event_phases": {
+    "X": 5769
+  },
+  "complete_intervals": 5769,
+  "lanes": [
+    [
+      "core0.cubecore",
+      "SCALAR"
+    ],
+    [
+      "core0.cubecore",
+      "MTE2"
+    ],
+    [
+      "core0.cubecore",
+      "MTE1"
+    ],
+    [
+      "core0.cubecore",
+      "CUBE"
+    ],
+    [
+      "core0.cubecore",
+      "FIXP"
+    ],
+    [
+      "core1.cubecore",
+      "SCALAR"
+    ],
+    [
+      "core1.cubecore",
+      "MTE2"
+    ],
+    [
+      "core1.cubecore",
+      "MTE1"
+    ],
+    [
+      "core1.cubecore",
+      "CUBE"
+    ],
+    [
+      "core1.cubecore",
+      "FIXP"
+    ],
+    [
+      "core2.cubecore",
+      "SCALAR"
+    ],
+    [
+      "core2.cubecore",
+      "MTE2"
+    ],
+    [
+      "core2.cubecore",
+      "MTE1"
+    ],
+    [
+      "core2.cubecore",
+      "CUBE"
+    ],
+    [
+      "core2.cubecore",
+      "FIXP"
+    ],
+    [
+      "core3.cubecore",
+      "SCALAR"
+    ],
+    [
+      "core3.cubecore",
+      "MTE2"
+    ],
+    [
+      "core3.cubecore",
+      "MTE1"
+    ],
+    [
+      "core3.cubecore",
+      "CUBE"
+    ],
+    [
+      "core3.cubecore",
+      "FIXP"
+    ],
+    [
+      "core4.cubecore",
+      "SCALAR"
+    ],
+    [
+      "core4.cubecore",
+      "MTE2"
+    ],
+    [
+      "core4.cubecore",
+      "MTE1"
+    ],
+    [
+      "core4.cubecore",
+      "CUBE"
+    ],
+    [
+      "core4.cubecore",
+      "FIXP"
+    ],
+    [
+      "core5.cubecore",
+      "SCALAR"
+    ],
+    [
+      "core5.cubecore",
+      "MTE2"
+    ],
+    [
+      "core5.cubecore",
+      "MTE1"
+    ],
+    [
+      "core5.cubecore",
+      "CUBE"
+    ],
+    [
+      "core5.cubecore",
+      "FIXP"
+    ]
+  ],
+  "pmu_source": "/workspace/code/group3/group3-results/V009f02-profile-device/profiles/device/F02/tool/OPPROF_20261201094039_HJAWFZDYDXLJWERY/PipeUtilization.csv",
+  "pmu_source_sha256": "d9a7dba7890cf41af5bb2e4e01db02d3e48144174206c12267b691b58529be84",
+  "scope": "指令仅包含 6 个记录核；PMU 28 行为独立重放；data loss 警告 0 条。空白不是硬件空闲证明。",
+  "raw_trace_edited": false,
+  "device_or_simulator_executed": false,
+  "artifacts_sha256": {
+    "pipeline.html": "efbf90569d4cad948c8ae03b22fd04ae7bce13b987a91bcd338c471452b8cd18",
+    "overview.png": "9d3edd6a7f8dcf806f00ef4203bcc7869317b96991f531205c78978e413dc621"
+  }
+}

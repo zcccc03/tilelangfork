@@ -1,6 +1,16 @@
 # Ascend 950 Group GEMM：v009
 
-v008六case精度通过，F02事件302.441μs/MFU52.596%，跨轮较v007耗时降9.67%。已从原始trace导出流水图。当前v009仅试验F02三槽L1预取，其余五case生成C不变；38CPU/Ruff9/六case离线+四控制通过，设备效果待用户B机验证。
+最新v009已收到用户结果：六case精度通过；F02为305.439μs/MFU52.080%，本批尚未优于v008双槽。后续每轮所有含trace的case均独立出可缩放HTML和PNG，按版本/case/capture保留历史，回复逐项给链接，然后继续分析优化。规则见[WORKFLOW.md](WORKFLOW.md)。
+
+| Case | 独立可缩放 HTML | PNG 总览 |
+| --- | --- | --- |
+| F02 | [HTML](analysis/v009/F02/capture-23eee2d6f61c/pipeline.html) | [PNG](analysis/v009/F02/capture-23eee2d6f61c/overview.png) |
+| F04 | [HTML](analysis/v009/F04/capture-123e74c60d8f/pipeline.html) | [PNG](analysis/v009/F04/capture-123e74c60d8f/overview.png) |
+| F05 | [HTML](analysis/v009/F05/capture-1ae3685edb41/pipeline.html) | [PNG](analysis/v009/F05/capture-1ae3685edb41/overview.png) |
+
+[v009历史索引](analysis/v009/index.md) · [v008历史索引](analysis/v008/index.md) · [最新分析](V009_FEEDBACK_ANALYSIS.md)
+
+v008六case精度通过，F02事件302.441μs/MFU52.596%，跨轮较v007耗时降9.67%。已从原始trace导出流水图。v009只试验F02三槽L1预取，其余五case生成C不变。当前六case设备精度已通过，三槽收益需同批对照；本轮新增离线出图工具，42CPU/Ruff11通过，六数学Python未修改。
 
 | Case | G | 每组 M | K | N有效 | L1 M/N/K | L1版本/物理KiB | L0 M/N/K | 任务数 |
 | --- | ---: | --- | ---: | ---: | --- | --- | --- | ---: |

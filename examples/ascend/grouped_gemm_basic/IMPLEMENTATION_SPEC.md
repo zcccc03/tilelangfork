@@ -1,4 +1,4 @@
-# Ascend 950 基础 Group GEMM 规格 r13（v008实测/流水与v009预取实验）
+# Ascend 950 基础 Group GEMM 规格 r14（v009实测与逐case流水流程）
 
 用户决定：采用上游 `examples/grouped_gemm/example_grouped_gemm_fwd.py::test_grouped_gemm()` 的五个case作为初版规格；仅编写，B机由用户运行，后续逐轮反馈、分析、记录。
 
@@ -281,3 +281,17 @@ P0静态shape分流：F01/F03 v005，F02/F04/F05 v006；panel256控制不改变F
 | F06 | 2 | [256,256] | 256 | 4 | 16/16/256（N16物理） | 1 / 16 | 16/16/128 | 32 |
 
 仅F02 L1三版本/K caller预算3，L0双槽保持，108任务/rotation8/272+384MiB载荷不变；v008同源码两版本对照。普通flag高水位经RewriteFlagToBuf为GET/RLS，最终flag0..7、buf0..5，异步风险仍待B。38CPU/Ruff9、六默认+四控制及实际IR地址/K覆盖通过；新版设备精度/性能/MFU/仿真not_run。详V009_IMPLEMENTATION/V009_OFFLINE_CHECK。
+
+
+## 024：v009用户B机结果（2026-12-01）
+
+| Case | v009事件中位 μs | 有效 TFLOPS | 标称 MFU |
+| --- | ---: | ---: | ---: |
+| F01 | 79.102802 | 108.592 | 28.7281% |
+| F02 | 305.438793 | 196.863 | 52.0801% |
+| F03 | 80.694851 | 104.786 | 27.7212% |
+| F04 | 534.685540 | 251.022 | 66.4079% |
+| F05 | 443.516040 | 160.692 | 42.5112% |
+| F06 | 9.160000 | 0.114 | 0.0303% |
+
+来源dd47274f/sourceca80ce95，六精度/180事件/MFU/63raw核验通过；F02三槽本批未显示优于v008的明确收益，无同批配对和benchmark频率。六数学Python不改，下一步auto/v008配对以决定保留策略。详V009_FEEDBACK_ANALYSIS.md与performance-v009.json。逐case HTML/PNG按analysis/<version>/<case>/<capture>保存，原trace与旧图保留，规则见WORKFLOW.md。

@@ -1,0 +1,163 @@
+{
+  "schema": "group3/trace-view@1",
+  "version": "v008",
+  "case": "F04",
+  "capture": "capture-f0dbf01b892e",
+  "candidate": "group3-v008",
+  "collection": "/workspace/code/group3/group3-results/V008f04-profile-device/collection.json",
+  "mode": "device",
+  "trace_manifest_verified": true,
+  "instruction_loss": [
+    "[2026-11-30 22:44:37] [82956] [ProfTask.cpp:788] [WARN] InstrProf channel 14 (core1.cubecore0) has data loss",
+    "[2026-11-30 22:44:48] [82956] [ProfTask.cpp:788] [WARN] InstrProf channel 17 (core2.cubecore0) has data loss"
+  ],
+  "source_sha256": {
+    "grouped_gemm.py": "e97560d0078490d419c2984137c22aa4c548731942171ed9a6eb7e128e9f3c00",
+    "run.py": "09c7fbdf9367e52f5c0cbb80aa5761e09ec1b9174d14eb02b050698ccfe39760",
+    "tile_plan.py": "aa4227a0473572848fe866c1029e130b0cd09221466641e37065f462427e1e00",
+    "check_l0b.py": "e195faff7ec9402f08f0462fb6cd1d0a01819f08b678acea7650687aa92cca69",
+    "collect_profile.py": "873570d2a18b34c5129abfda2312d0127ef5a271422ea1f2feb91252e683e11d",
+    "benchmark_metrics.py": "5209700372ead229dfbd2bfd395348fdf07460211f7ccc3fcf6d192e07991b49"
+  },
+  "configuration_id": "group3-v008-policyauto-balanced-l0slots2-stages2-cores28",
+  "source_trace": "/workspace/code/group3/group3-results/V008f04-profile-device/profiles/device/F04/tool/OPPROF_20261130224309_LNZSUNDOUIXRIZZQ/trace.json",
+  "source_trace_relative": "../../../../../../../group3-results/V008f04-profile-device/profiles/device/F04/tool/OPPROF_20261130224309_LNZSUNDOUIXRIZZQ/trace.json",
+  "source_trace_sha256": "2dcac5e5f8daf6abe1a838cae865e47dea7be467d66d4afee555b790475691c2",
+  "time_unit": "us",
+  "unit_evidence": "msopprof26.2.0/922e6372 cycles per MHz; frozen012 source audit; displayTimeUnit is not the input unit",
+  "event_phases": {
+    "X": 14113
+  },
+  "complete_intervals": 14113,
+  "lanes": [
+    [
+      "core0.cubecore",
+      "SCALAR"
+    ],
+    [
+      "core0.cubecore",
+      "MTE2"
+    ],
+    [
+      "core0.cubecore",
+      "MTE1"
+    ],
+    [
+      "core0.cubecore",
+      "CUBE"
+    ],
+    [
+      "core0.cubecore",
+      "FIXP"
+    ],
+    [
+      "core1.cubecore",
+      "SCALAR"
+    ],
+    [
+      "core1.cubecore",
+      "MTE2"
+    ],
+    [
+      "core1.cubecore",
+      "MTE1"
+    ],
+    [
+      "core1.cubecore",
+      "CUBE"
+    ],
+    [
+      "core1.cubecore",
+      "FIXP"
+    ],
+    [
+      "core2.cubecore",
+      "SCALAR"
+    ],
+    [
+      "core2.cubecore",
+      "MTE2"
+    ],
+    [
+      "core2.cubecore",
+      "MTE1"
+    ],
+    [
+      "core2.cubecore",
+      "CUBE"
+    ],
+    [
+      "core2.cubecore",
+      "FIXP"
+    ],
+    [
+      "core3.cubecore",
+      "SCALAR"
+    ],
+    [
+      "core3.cubecore",
+      "MTE2"
+    ],
+    [
+      "core3.cubecore",
+      "MTE1"
+    ],
+    [
+      "core3.cubecore",
+      "CUBE"
+    ],
+    [
+      "core3.cubecore",
+      "FIXP"
+    ],
+    [
+      "core4.cubecore",
+      "SCALAR"
+    ],
+    [
+      "core4.cubecore",
+      "MTE2"
+    ],
+    [
+      "core4.cubecore",
+      "MTE1"
+    ],
+    [
+      "core4.cubecore",
+      "CUBE"
+    ],
+    [
+      "core4.cubecore",
+      "FIXP"
+    ],
+    [
+      "core5.cubecore",
+      "SCALAR"
+    ],
+    [
+      "core5.cubecore",
+      "MTE2"
+    ],
+    [
+      "core5.cubecore",
+      "MTE1"
+    ],
+    [
+      "core5.cubecore",
+      "CUBE"
+    ],
+    [
+      "core5.cubecore",
+      "FIXP"
+    ]
+  ],
+  "pmu_source": "/workspace/code/group3/group3-results/V008f04-profile-device/profiles/device/F04/tool/OPPROF_20261130224309_LNZSUNDOUIXRIZZQ/PipeUtilization.csv",
+  "pmu_source_sha256": "42e3117ebe9100f2ce6ccf485a1803f7b76aa8bb878d1589562844ca21a83339",
+  "scope": "指令仅包含 6 个记录核；PMU 28 行为独立重放；data loss 警告 2 条。空白不是硬件空闲证明。",
+  "raw_trace_edited": false,
+  "device_or_simulator_executed": false,
+  "artifacts_sha256": {
+    "pipeline.html": "62b51c6d059683d5c87ac4e5ae6a94cde121e48646b9ad8bd7b37e54f9656964",
+    "overview.png": "fdf427da98527784adf8854a582c24b25574db900c3d5910df0980b2ebd8a18f"
+  }
+}
