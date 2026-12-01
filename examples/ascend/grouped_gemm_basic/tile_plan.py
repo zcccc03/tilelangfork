@@ -211,6 +211,20 @@ def kernel_configuration(batch_sizes, route_policy="auto", task_order="balanced"
             "task_order": "group-m",
             "output_path": "L0C->UB(N16)->GM(N4); no GM workspace",
         }
+    if sizes == (128,) * 32 and (k, n) == (7168, 4096):
+        return {
+            "route": "uniform128-f07",
+            "implementation_parent": "F07-compile-fix",
+            "block_m": 128,
+            "block_n": 128,
+            "l0_k": 128,
+            "l1_m": 128,
+            "l1_n": 256,
+            "l1_k": 128,
+            "l1_buffer_versions": 2,
+            "k_pipeline_stages": stages,
+            "task_order": "group-n-linear",
+        }
     small = route_policy != "panel256" and len(sizes) == 1 and sizes[0] <= 128
     tail = route_policy in ("auto", "v008") and sizes == (64, 128, 256) and k == n == 8192
     config = {
@@ -241,6 +255,10 @@ def kernel_schedule(batch_sizes, cores=28, route_policy="auto", task_order="bala
     narrow = config["route"] == "n4-cube-ub"
     if n <= 0 or (not narrow and n % config["l1_n"]):
         raise ValueError("N must be positive and divisible by the selected L1 N")
+    if config["route"] == "uniform128-f07":
+        schedule = panel_schedule(sizes, cores, "linear", n // 256)
+        schedule["order"] = "group-n-linear"
+        return schedule
     if config["route"] == "panel256-v006":
         return panel_schedule(sizes, cores, task_order, n // config["l1_n"])
     if config["route"] in ("panel256-tail-v008", "panel256-tail-v009"):

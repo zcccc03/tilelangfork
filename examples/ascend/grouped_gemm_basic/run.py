@@ -98,7 +98,7 @@ def main():
         "--route-policy",
         choices=["auto", "v008", "v007", "panel256"],
         default="auto",
-        help="auto: F02 L1 three-slot prefetch; v008: two-slot tail control; v007: no tail split; panel256: force v006 for wide-N; F06 keeps its narrow-N route",
+        help="auto: F02 L1 three-slot prefetch; v008: two-slot tail control; v007: no tail split; panel256: force v006 for wide-N; F06/F07 retain specialized routes",
     )
     parser.add_argument(
         "--task-order",

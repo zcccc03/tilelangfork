@@ -430,6 +430,45 @@ def _grouped_gemm_n4(num_cores=28, num_stages=2, l0_slots=2):
     return main
 
 
+def _grouped_gemm_uniform_f07(num_cores=28, num_stages=2, l0_slots=2):
+    """Fixed F07 geometry; experts share one body with arithmetic addressing."""
+    if num_cores <= 0 or num_stages not in (1, 2) or l0_slots not in (1, 2):
+        raise ValueError("positive cores, stages/slots in (1,2) required")
+    launch = min(num_cores, 512)
+
+    @T.prim_func
+    def main(A: T.Tensor((4096, 7168), "float16"), B: T.Tensor((32, 7168, 4096), "float16"), C: T.Tensor((4096, 4096), "float16")):
+        with T.Kernel(launch) as core:
+            a_l1 = T.alloc_l1((128, 128), "float16")
+            b_l1 = T.alloc_l1((128, 256), "float16")
+            a_l0 = T.alloc_l0a((128, 128), "float16")
+            b_l0 = T.alloc_l0b((128, 128), "float16")
+            c0 = T.alloc_l0c((128, 128), "float32")
+            c1 = T.alloc_l0c((128, 128), "float32")
+            T.annotate_buffer_versions(
+                {a_l1: (2, "counter"), b_l1: (2, "counter"), a_l0: (l0_slots, "counter"), b_l0: (l0_slots, "counter"), c0: 1, c1: 1}
+            )
+            for task in T.Persistent([512], launch, core):
+                group = task // 16
+                row = group * 128
+                n_start = task % 16 * 256
+                for kt in T.Pipelined(56, num_stages=num_stages):
+                    k_start = kt * 128
+                    T.copy(A[row : row + 128, k_start : k_start + 128], a_l1)
+                    T.copy(B[group, k_start : k_start + 128, n_start : n_start + 256], b_l1)
+                    for nh in T.Pipelined(2, num_stages=num_stages):
+                        T.copy(a_l1, a_l0)
+                        T.copy(b_l1[:, nh * 128 : (nh + 1) * 128], b_l0)
+                        if nh == 0:
+                            T.gemm(a_l0, b_l0, c0, clear_accum=kt == 0)
+                        else:
+                            T.gemm(a_l0, b_l0, c1, clear_accum=kt == 0)
+                T.copy(c0, C[row : row + 128, n_start : n_start + 128])
+                T.copy(c1, C[row : row + 128, n_start + 128 : n_start + 256])
+
+    return main
+
+
 def grouped_gemm(
     batch_sizes,
     K=8192,
@@ -457,6 +496,8 @@ def grouped_gemm(
     for supplied, key in ((l1_M, "l1_m"), (l1_N, "l1_n"), (l1_K, "l1_k")):
         if supplied is not None and supplied != config[key]:
             raise ValueError("explicit L1 tile disagrees with the selected shape route")
+    if config["route"] == "uniform128-f07":
+        return _grouped_gemm_uniform_f07(num_cores, num_stages, l0_slots)
     if config["route"] == "n4-cube-ub":
         return _grouped_gemm_n4(num_cores, num_stages, l0_slots)
     if config["route"] == "small128-v005":

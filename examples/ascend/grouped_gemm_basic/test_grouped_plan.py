@@ -280,8 +280,8 @@ class PlanChecks(unittest.TestCase):
         self.assertEqual(runner.CASE_DIMENSIONS["F07"], {"K": 7168, "N": 4096})
         for policy in ("auto", "v008", "v007", "panel256"):
             cfg = kernel_configuration((128,) * 32, policy, k=7168, n=4096)
-            self.assertEqual(cfg["route"], "panel256-v006")
-            self.assertEqual((cfg["l1_m"], cfg["l1_n"], cfg["l1_k"]), (256, 256, 128))
+            self.assertEqual(cfg["route"], "uniform128-f07")
+            self.assertEqual((cfg["l1_m"], cfg["l1_n"], cfg["l1_k"]), (128, 256, 128))
             plan = kernel_schedule((128,) * 32, 28, policy, n=4096, k=7168)
             self.assertEqual((plan["total_tasks"], plan["launch_cores"]), (512, 28))
             seen = Counter()
@@ -293,6 +293,16 @@ class PlanChecks(unittest.TestCase):
                     seen.update((group, n_panel * 2 + half) for half in (0, 1))
             self.assertEqual(seen, Counter({(g, n): 1 for g in range(32) for n in range(32)}))
         self.assertEqual([k for tile in range(56) for k in range(tile * 128, (tile + 1) * 128)], list(range(7168)))
+
+    def test_f07_no_static_expert_body_expansion(self):
+        module = ast.parse((ROOT / "grouped_gemm.py").read_text())
+        fn = next(n for n in module.body if isinstance(n, ast.FunctionDef) and n.name == "_grouped_gemm_uniform_f07")
+        loops = {n.target.id: n for n in ast.walk(fn) if isinstance(n, ast.For) and isinstance(n.target, ast.Name)}
+        self.assertEqual(set(loops), {"task", "kt", "nh"})
+        self.assertEqual(ast.literal_eval(loops["kt"].iter.args[0]), 56)
+        names = {n.id for n in ast.walk(fn) if isinstance(n, ast.Name)}
+        self.assertNotIn("a_bottom", names)
+        self.assertNotIn("bodies", names)
 
     def test_invalid_metadata_and_core_limits(self):
         for sizes in ([], [0], [-1], [True], [1.5]):

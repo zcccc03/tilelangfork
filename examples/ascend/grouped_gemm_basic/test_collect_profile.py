@@ -218,7 +218,7 @@ class CollectionChecks(unittest.TestCase):
                 f07 = next(x for x in report["cases"] if x["case"] == "F07")
                 self.assertEqual((f07["sizes"], f07["K"], f07["N"]), ([128] * 32, 7168, 4096))
                 self.assertEqual(f07["task_schedule"]["total_tasks"], 512)
-                self.assertEqual(cfg["F07"]["route"], "panel256-v006")
+                self.assertEqual(cfg["F07"]["route"], "uniform128-f07")
                 for record in report["cases"]:
                     self.assertEqual(record["kernel_configuration"], cfg[record["case"]])
                     self.assertEqual(record["argv"][record["argv"].index("--route-policy") + 1], policy)

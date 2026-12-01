@@ -1,0 +1,125 @@
+{
+  "candidate": "F07-uniform128-compile-fix",
+  "parent": "bb373e0f",
+  "cpu_tests": 45,
+  "ruff_python_files": 11,
+  "historical_factories_AST_unchanged": true,
+  "offline": {
+    "toolchain": "0.1.15+cpu.git9630aad8",
+    "tilelang_file": "/usr/local/python3.12.14/lib/python3.12/site-packages/tilelang/__init__.py",
+    "cases": [
+      {
+        "label": "default",
+        "status": "offline_lower_passed",
+        "elapsed_seconds": 1.0880232760100625,
+        "allocation_bytes": {
+          "shared.l1.dyn": 196608,
+          "shared.l0c.dyn": 131072,
+          "shared.l0a": 65536,
+          "shared.l0b": 65536
+        },
+        "input_IR_bytes": 3820,
+        "generated_C_sha256": "5c9f7cfd8c981e39953f19eac2bedadd62c897259786112800ef0309262fb583",
+        "l0b_check": {
+          "capacity_bytes": 65536,
+          "tile_bytes": 32768,
+          "regions": [
+            {
+              "line": 36,
+              "base": "b_l0",
+              "min_start_bytes": 0,
+              "max_end_bytes": 65536
+            }
+          ]
+        },
+        "host_codegen": false,
+        "device_compile": false
+      },
+      {
+        "label": "slots1",
+        "status": "offline_lower_passed",
+        "elapsed_seconds": 0.9655377590097487,
+        "allocation_bytes": {
+          "shared.l1.dyn": 196608,
+          "shared.l0c.dyn": 131072,
+          "shared.l0a": 32768,
+          "shared.l0b": 32768
+        },
+        "input_IR_bytes": 3820,
+        "generated_C_sha256": "2dcbc625ce63a32eaa08bf67d81e813747fde2a9dccb372401771bd4b1efd316",
+        "l0b_check": {
+          "capacity_bytes": 65536,
+          "tile_bytes": 32768,
+          "regions": [
+            {
+              "line": 34,
+              "base": "b_l0",
+              "min_start_bytes": 0,
+              "max_end_bytes": 32768
+            }
+          ]
+        },
+        "host_codegen": false,
+        "device_compile": false
+      },
+      {
+        "label": "stages1",
+        "status": "offline_lower_passed",
+        "elapsed_seconds": 0.9011094130109996,
+        "allocation_bytes": {
+          "shared.l1.dyn": 196608,
+          "shared.l0c.dyn": 131072,
+          "shared.l0a": 65536,
+          "shared.l0b": 65536
+        },
+        "input_IR_bytes": 3820,
+        "generated_C_sha256": "5c9f7cfd8c981e39953f19eac2bedadd62c897259786112800ef0309262fb583",
+        "l0b_check": {
+          "capacity_bytes": 65536,
+          "tile_bytes": 32768,
+          "regions": [
+            {
+              "line": 36,
+              "base": "b_l0",
+              "min_start_bytes": 0,
+              "max_end_bytes": 65536
+            }
+          ]
+        },
+        "host_codegen": false,
+        "device_compile": false
+      }
+    ],
+    "device_execution": "not_run",
+    "simulation": "not_run"
+  },
+  "actual_IR_check": {
+    "actual_lowered_ir": "/mnt/d/tilang/work/code/group3/artifacts/side-f07-compile-fix/default/device.py",
+    "all_28_cores_executed_as_integer_addresses": true,
+    "C_row_N128_regions_written_once": 131072,
+    "C_half_elements_covered": 16777216,
+    "A_logical_GM_read_bytes": 939524096,
+    "B_logical_GM_read_bytes": 1879048192,
+    "MAD_instructions": 57344,
+    "FIX_stores": 1024,
+    "K128_slices_per_accumulator": 56,
+    "clear_only_K0": true,
+    "producer_group_K_N_identity_checked": true,
+    "L1_destination_NZ_K_pitch": 128,
+    "flag_min": 0,
+    "flag_max": 3,
+    "scope": "sequential integer control/address/producer identity of actual IR; no numerical tensor, NPU, simulator or asynchronous timing proof"
+  },
+  "runtime_source_sha256": {
+    "grouped_gemm.py": "d623b5c727fe3bbadcc92e21ae7e79486a0c03138911a4f1aa2092fc558ec7f1",
+    "tile_plan.py": "fa5f52188afcbab00cf1871e1588ffaf206498fdbd1e8e8d43bfe7d816b44579",
+    "run.py": "2af0d366117c73bde0de34b12f51bf95d41182cdca44f4d5368ab1cc6a15a95e",
+    "collect_profile.py": "aa164b6e516cfbfb0c53524d7ed4051e9fb4e4b225ebb82afb91b2ed8156a6ad",
+    "check_l0b.py": "e195faff7ec9402f08f0462fb6cd1d0a01819f08b678acea7650687aa92cca69",
+    "benchmark_metrics.py": "5209700372ead229dfbd2bfd395348fdf07460211f7ccc3fcf6d192e07991b49"
+  },
+  "device_binary": "not_run",
+  "device_accuracy": "not_run",
+  "NPU_performance": "not_run",
+  "simulator": "not_run"
+}

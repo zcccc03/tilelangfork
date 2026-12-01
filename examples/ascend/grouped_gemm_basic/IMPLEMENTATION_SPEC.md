@@ -1,4 +1,4 @@
-# Ascend 950 基础 Group GEMM 规格 r15（追加用户F07专家分组）
+# Ascend 950 基础 Group GEMM 规格 r16（F07均匀分派编译修复）
 
 用户决定：采用上游 `examples/grouped_gemm/example_grouped_gemm_fwd.py::test_grouped_gemm()` 的五个case作为初版规格；仅编写，B机由用户运行，后续逐轮反馈、分析、记录。
 
@@ -314,3 +314,8 @@ python3 examples/ascend/grouped_gemm_basic/run.py --case F07 --cores 28 --bench 
 ```
 
 F07本地检查：44项CPU回归和11文件Ruff check/format通过；输入IR成功构建，但现有A工具链的C/IR lowering在180秒上限超时（exit124），保留输入与日志，不标编译通过。未执行设备二进制编译、NPU或仿真；设备精度/性能仍not_run。
+
+
+## F07编译修复补充（2026-12-01）
+
+原32组通用静态分支形状在A lower180秒超时、B用户报告持续编译；改为uniform128-f07共享计算体，按task算group/row/N偏移。所有route-policy下F07均用此路径，原六case工厂保持。F07业务shape不变，实际L1 tile128/256/128（192KiB双版本）、L0A/B各64KiB双槽、C128KiB；512任务、56K片、无a_bottom。45CPU/Ruff11和默认/单槽/单stage离线通过，默认A C/IR生成约1.09秒；实际IR地址/K/输出覆盖通过。B设备编译/精度/性能尚待验证，详F07_COMPILE_FIX.md与F07_COMPILE_FIX_CHECK.json。
