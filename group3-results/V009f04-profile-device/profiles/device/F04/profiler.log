@@ -1,0 +1,58 @@
+=================================================================
+                   >>>>>   MindStudio   <<<<<
+    THE END-TO-END TOOLCHAIN TO UNLEASH HUAWEI ASCEND COMPUTE
+=================================================================
+
+grep: write error: Broken pipe
+Loading tilelang libs from dev root: /home/z00957486/workspace/tilelang/build
+[WARN]  Currently, the root permission is used, which is unrecommended. Please ensure the security of the execution environment and programs.
+[INFO]  Op profiling analysis start.
+[INFO]  Running device task: DeviceProf
+[INFO]  Kernel StatelessRandomNormalV3_1ea4bd0e3cd9df67072d9z7amgc9c583_high_performance_100 skipped: not selected via --kernel-name.
+[INFO]  Kernel StatelessRandomNormalV3_1ea4bd0e3cd9df67072d9z7amgc9c583_high_performance_100 skipped: not selected via --kernel-name.
+[INFO]  Kernel Fill_INT64_FLOAT16_high_performance_3 skipped: not selected via --kernel-name.
+[2026-12-01 09:43:19] [86169] [ProfTask.cpp:788] [WARN] InstrProf channel 14 (core1.cubecore0) has data loss
+[2026-12-01 09:43:38] [86169] [ProfDataCollect.cpp:1270] [INFO] Start profiling on device 0, kernel: main_kernel
+2026-12-01 09:41:55  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `main` with `out_idx=None`
+2026-12-01 09:43:08  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `main`
+F04: accuracy passed; max_abs=0.25
+Result: /home/z00957486/workspace/tilelang/group3-results/V009f04-profile-device/profiles/device/F04/validation/result.json
+[INFO]  Profiling running finished. All task success.
+[INFO]  Start analyze kernel on device: device0, kernel: main_kernel, name is: 0
+[INFO]  Save profiling data with metric [PipeUtilization] success.
+[INFO]  Save profiling data with metric [ArithmeticUtilization] success.
+[INFO]  Save profiling data with metric [L2Cache] success.
+[INFO]  Save profiling data with metric [Memory] success.
+[INFO]  Save profiling data with metric [ResourceConflictRatio] success.
+[INFO]  Save profiling data with metric [MemoryL0] success.
+[INFO]  Save profiling data with metric [MemoryUB] success.
+[INFO]  Occupancy Summary Report:
+
+	1) cube0 of core[0,1,2,3,4,5,6,7,8,14,16,20,22] take more time than other cube cores.
+	2) cube0 of core[0,2,4,6,8,14,16,18,19,20,21,22,23] write/read more data than other cube cores.
+	3) cube0 of core[9,11,13,15,17,20,22,24,27] cache hit rate lower than other cube cores.
+
+[INFO]  RoofLine Summary Report:
+
+	latency bound:memory caused
+
+[INFO]  Performance Summary Report:
+
+	1) MTE1 bandwidth utilization lower than 80% when active.
+	2) MTE2 bandwidth utilization lower than 80% when active.
+
+[INFO]  Operator Basic Information:
+
+	Op Name: main_kernel
+	Op Type: cube
+	Task Duration(us): 518.885010
+	Block Dim: 28
+	Mix Block Dim: 
+	Device Id: 0
+	Pid: 86169
+	Current Freq: 1650
+	Rated Freq: 1650
+
+[INFO]  Profiling results saved in /home/z00957486/workspace/tilelang/group3-results/V009f04-profile-device/profiles/device/F04/tool/OPPROF_20261201094149_YESIAODTVWXXFWLS
+[INFO]  Profiling data parse finished.
+[INFO]  Op profiling finish. Welcome to next use.
