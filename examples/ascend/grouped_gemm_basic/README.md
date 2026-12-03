@@ -73,3 +73,8 @@ python3 examples/ascend/grouped_gemm_basic/run.py --case F07 --cores 28 --bench 
 
 
 F07编译停滞修复已完成A离线检查，默认C/IR生成约1.09秒，B机仍需重新验证；见[F07_COMPILE_FIX.md](F07_COMPILE_FIX.md)。
+
+
+## 官方实现参考与迁移评估
+
+[aclnnGroupedMatmulV5 源码解读](ACLNN_GROUPED_MATMUL_V5_REVIEW.md)：固定ops-transformer 6a038b4f，对照本地68c05088七case，优先建议F07 L1 K256单实验；本轮只评估，未改数学内核或执行设备。

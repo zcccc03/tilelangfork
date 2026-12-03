@@ -1,0 +1,77 @@
+{
+  "official_repo": "https://gitcode.com/cann/ops-transformer",
+  "official_commit": "6a038b4f4402af799424fd0c4064bf29da640890",
+  "current_tilelang_source": "68c050883a6ea0b2aa5d39fd0c6699c78eb6ccf7",
+  "files": [
+    {
+      "path": "gmm/grouped_matmul/op_api/aclnn_grouped_matmul.cpp",
+      "sha256": "4fa1e23dafb5003db26b54b0959844f80f0c162ed9070c2cf6aede7b671a09af",
+      "url": "https://gitcode.com/cann/ops-transformer/blob/6a038b4f4402af799424fd0c4064bf29da640890/gmm/grouped_matmul/op_api/aclnn_grouped_matmul.cpp"
+    },
+    {
+      "path": "gmm/grouped_matmul/op_host/op_tiling/grouped_matmul_tiling.cpp",
+      "sha256": "4a3843e9dcaba4a7040eb613c257f98d8a6bdedf5d5450fc14bebcbbf032c7a1",
+      "url": "https://gitcode.com/cann/ops-transformer/blob/6a038b4f4402af799424fd0c4064bf29da640890/gmm/grouped_matmul/op_host/op_tiling/grouped_matmul_tiling.cpp"
+    },
+    {
+      "path": "gmm/grouped_matmul/op_host/op_tiling/arch35/grouped_no_quant_matmul_tiling.cpp",
+      "sha256": "68acf4c3c86bc0f2a85d08c5e557c13ac9f36f0938e9fa624b808e6e0c697a36",
+      "url": "https://gitcode.com/cann/ops-transformer/blob/6a038b4f4402af799424fd0c4064bf29da640890/gmm/grouped_matmul/op_host/op_tiling/arch35/grouped_no_quant_matmul_tiling.cpp"
+    },
+    {
+      "path": "gmm/grouped_matmul/op_host/op_tiling/arch35/grouped_no_quant_tiling_base.cpp",
+      "sha256": "8affe3c791a7cfab6bef581ef1987cb2da099e58caebe5cd234a6c1804129a2f",
+      "url": "https://gitcode.com/cann/ops-transformer/blob/6a038b4f4402af799424fd0c4064bf29da640890/gmm/grouped_matmul/op_host/op_tiling/arch35/grouped_no_quant_tiling_base.cpp"
+    },
+    {
+      "path": "gmm/grouped_matmul/op_host/op_tiling/arch35/grouped_no_quant_tiling_base.h",
+      "sha256": "1261d3098f52e32e953dac66c2b5f3c7ae3d6258cf17aaa750e207de13ac0702",
+      "url": "https://gitcode.com/cann/ops-transformer/blob/6a038b4f4402af799424fd0c4064bf29da640890/gmm/grouped_matmul/op_host/op_tiling/arch35/grouped_no_quant_tiling_base.h"
+    },
+    {
+      "path": "gmm/grouped_matmul/op_kernel/grouped_matmul_apt.cpp",
+      "sha256": "7eda78899fdb13c02f8a43093fae0d97b379c8001531b11deddef7059f2a62e3",
+      "url": "https://gitcode.com/cann/ops-transformer/blob/6a038b4f4402af799424fd0c4064bf29da640890/gmm/grouped_matmul/op_kernel/grouped_matmul_apt.cpp"
+    },
+    {
+      "path": "gmm/grouped_matmul/op_kernel/arch35/non_quant/grouped_matmul_kernel_arch35.h",
+      "sha256": "59aa296dfe6d1dfc4455e58e66e87816d7f4740d9f08dcdc7799d73dff55dc0c",
+      "url": "https://gitcode.com/cann/ops-transformer/blob/6a038b4f4402af799424fd0c4064bf29da640890/gmm/grouped_matmul/op_kernel/arch35/non_quant/grouped_matmul_kernel_arch35.h"
+    },
+    {
+      "path": "gmm/grouped_matmul/docs/aclnnGroupedMatmulV5.md",
+      "sha256": "6b03a17af39b769ca00fe545fe2ffb08a96b66099ef77aba12931f3d490efba6",
+      "url": "https://gitcode.com/cann/ops-transformer/blob/6a038b4f4402af799424fd0c4064bf29da640890/gmm/grouped_matmul/docs/aclnnGroupedMatmulV5.md"
+    },
+    {
+      "path": "cmake/variables.cmake",
+      "sha256": "cfb0584aca3d0d8d656b46ec6cd8632921cf369b07830001c6f47518eb37f6a6",
+      "url": "https://gitcode.com/cann/ops-transformer/blob/6a038b4f4402af799424fd0c4064bf29da640890/cmake/variables.cmake"
+    }
+  ],
+  "local_dependency_separate_version": [
+    {
+      "path": "block_mmad_matmul_basic.h",
+      "sha256": "9b149f37368bdccc3ccd49d193f490d8f44b7f3749e5ebfe89ebc17e15a76be4",
+      "identity": "existing CANN9.3.0 ops_transformer/ascendc/common/blaze; NOT verified dependency of official6a038b4f"
+    },
+    {
+      "path": "block_scheduler_grouped_matmul.h",
+      "sha256": "3ee3e474c99195ef1ee86b18d59a3083096ab591e24c118e4790bb57664310b8",
+      "identity": "existing CANN9.3.0 ops_transformer/ascendc/common/blaze; NOT verified dependency of official6a038b4f"
+    },
+    {
+      "path": "kernel_grouped_matmul.h",
+      "sha256": "0283c6a762e69058408c39d594422a626ea0c6e9319d8abb7d4a777e116918fc",
+      "identity": "existing CANN9.3.0 ops_transformer/ascendc/common/blaze; NOT verified dependency of official6a038b4f"
+    }
+  ],
+  "current_runtime_sha256": {
+    "grouped_gemm.py": "d623b5c727fe3bbadcc92e21ae7e79486a0c03138911a4f1aa2092fc558ec7f1",
+    "run.py": "2af0d366117c73bde0de34b12f51bf95d41182cdca44f4d5368ab1cc6a15a95e",
+    "tile_plan.py": "fa5f52188afcbab00cf1871e1588ffaf206498fdbd1e8e8d43bfe7d816b44579",
+    "check_l0b.py": "e195faff7ec9402f08f0462fb6cd1d0a01819f08b678acea7650687aa92cca69",
+    "collect_profile.py": "aa164b6e516cfbfb0c53524d7ed4051e9fb4e4b225ebb82afb91b2ed8156a6ad",
+    "benchmark_metrics.py": "5209700372ead229dfbd2bfd395348fdf07460211f7ccc3fcf6d192e07991b49"
+  }
+}
