@@ -62,7 +62,7 @@ CASES = {
 CASE_DIMENSIONS = {name: {"K": 8192, "N": 8192} for name in CASES}
 CASE_DIMENSIONS["F06"] = {"K": 256, "N": 4}
 CASE_DIMENSIONS["F07"] = {"K": 7168, "N": 4096}
-CANDIDATE_ID = "group3-v009"
+CANDIDATE_ID = "group3-v010-bf16"
 
 
 def digest(path):
@@ -131,7 +131,7 @@ def main():
             cfg = case_configs[name]
             K, N = CASE_DIMENSIONS[name]["K"], CASE_DIMENSIONS[name]["N"]
             print(
-                f"{name} | {len(CASES[name])} | {list(CASES[name])} | {sum(CASES[name])} | {K} | {N} | float16 | {cfg['route']} | {cfg['l1_m']}/{cfg['l1_n']}/{cfg['l1_k']}"
+                f"{name} | {len(CASES[name])} | {list(CASES[name])} | {sum(CASES[name])} | {K} | {N} | bfloat16 | {cfg['route']} | {cfg['l1_m']}/{cfg['l1_n']}/{cfg['l1_k']}"
             )
         return 0
     if args.cores <= 0 or args.device < 0 or args.warmup < 0 or args.repeat <= 0 or args.inner_repeat <= 0:
@@ -156,8 +156,8 @@ def main():
         "schema": "group3/manual-device-result@1",
         "candidate_id": CANDIDATE_ID,
         "configuration_id": run_configuration_id(CANDIDATE_ID, args.route_policy, args.task_order, args.l0_slots, args.stages, args.cores),
-        "parent_candidate_id": "group3-v008",
-        "kernel_candidate_id": "group3-v009",
+        "parent_candidate_id": "group3-v009",
+        "kernel_candidate_id": "group3-v010-bf16",
         "reporting_revision": "mfu-output-r1",
         "kernel_configuration": {"route_policy": args.route_policy, "per_case": case_configs},
         "source_sha256": {
@@ -224,9 +224,9 @@ def main():
             torch.manual_seed(seed)
             torch.npu.manual_seed_all(seed)
             K, N = CASE_DIMENSIONS[name]["K"], CASE_DIMENSIONS[name]["N"]
-            a = torch.randn(sum(CASES[name]), K, device="npu", dtype=torch.float16)
-            b = torch.randn(len(CASES[name]), K, N, device="npu", dtype=torch.float16)
-            c = torch.full((sum(CASES[name]), N), float("nan"), device="npu", dtype=torch.float16)
+            a = torch.randn(sum(CASES[name]), K, device="npu", dtype=torch.bfloat16)
+            b = torch.randn(len(CASES[name]), K, N, device="npu", dtype=torch.bfloat16)
+            c = torch.full((sum(CASES[name]), N), float("nan"), device="npu", dtype=torch.bfloat16)
             return a, b, c
 
         # Finish all required accuracy checks before the first timing sample.
@@ -238,7 +238,7 @@ def main():
                 "sizes": list(CASES[name]),
                 "K": K,
                 "N": N,
-                "dtype": "float16",
+                "dtype": "bfloat16",
                 "compilation": "running",
                 "execution": "not_run",
                 "accuracy": "not_run",
@@ -301,7 +301,7 @@ def main():
             start = 0
             errors = []
             for g, count in enumerate(CASES[name]):
-                reference = (a[start : start + count].float() @ b[g].float()).half()
+                reference = (a[start : start + count].float() @ b[g].float()).to(dtype=c.dtype)
                 actual = c[start : start + count]
                 delta = (actual.float() - reference.float()).abs()
                 worst = int(delta.argmax().item())

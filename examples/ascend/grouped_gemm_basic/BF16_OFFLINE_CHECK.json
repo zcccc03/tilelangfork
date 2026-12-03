@@ -1,0 +1,412 @@
+{
+  "candidate": "group3-v010-bf16",
+  "parent": "0c8e379390a74bcd2a05c175114cfcd6df3f92e6",
+  "input_output": "bfloat16",
+  "accumulation_reference": "float32",
+  "cpu_tests": 48,
+  "ruff_python_files": 12,
+  "offline_default_cases": 7,
+  "offline_controls": 4,
+  "algorithm_AST_unchanged_after_dtype_normalization": true,
+  "toolchain": {
+    "tilelang": "0.1.15+cpu.git9630aad8",
+    "tilelang_file": "/usr/local/python3.12.14/lib/python3.12/site-packages/tilelang/__init__.py",
+    "scope": "offline C/IR only; host_codegen=False; device_compile=False; no NPU/simulator"
+  },
+  "source_sha256": {
+    "grouped_gemm.py": "b1788182a9fd3d2aecc857d7a1f237ec079e1667127c7d7f0fcc98623e863564",
+    "run.py": "5860ea697674cedf4d7144fe7d6a9654fb1f3b09a8c41f0bb726a9d58fcc4387",
+    "tile_plan.py": "fa5f52188afcbab00cf1871e1588ffaf206498fdbd1e8e8d43bfe7d816b44579",
+    "check_l0b.py": "f672d49ebf19eb55eb22a882f89527c9786283e9adba8ebae0d7f5768ef25ade",
+    "collect_profile.py": "3039c816783d6037dbec5064b50143ed11b327e840baa0914d830543835d7606",
+    "benchmark_metrics.py": "6da3df5dafd6cd5dd6c11542e21c39fc0bbf8c9ba67815734048165ddfc1c9d5"
+  },
+  "cases": [
+    {
+      "label": "F01",
+      "allocation_bytes": {
+        "shared.l1.dyn": 196608,
+        "shared.l0a": 65536,
+        "shared.l0b": 65536,
+        "shared.l0c": 65536
+      },
+      "generated_C_sha256": "504a23bc14d82fbfc1e976a35d99445160672790662d8d6d640d8b6ebe60e4af",
+      "l0b_bounds": {
+        "capacity_bytes": 65536,
+        "tile_bytes": 32768,
+        "regions": [
+          {
+            "line": 32,
+            "base": "b_l0",
+            "min_start_bytes": 0,
+            "max_end_bytes": 65536
+          }
+        ]
+      }
+    },
+    {
+      "label": "F02",
+      "allocation_bytes": {
+        "shared.l1.dyn": 393216,
+        "shared.l0c.dyn": 262144,
+        "shared.l0a": 65536,
+        "shared.l0b": 65536
+      },
+      "generated_C_sha256": "5be05393a676376e79d2c13deb7176b2d913072803e28000642e04a0c42e4057",
+      "l0b_bounds": {
+        "capacity_bytes": 65536,
+        "tile_bytes": 32768,
+        "regions": [
+          {
+            "line": 83,
+            "base": "b_l0",
+            "min_start_bytes": 0,
+            "max_end_bytes": 65536
+          },
+          {
+            "line": 146,
+            "base": "b_l0",
+            "min_start_bytes": 0,
+            "max_end_bytes": 65536
+          },
+          {
+            "line": 239,
+            "base": "b_l0",
+            "min_start_bytes": 0,
+            "max_end_bytes": 65536
+          },
+          {
+            "line": 339,
+            "base": "b_l0",
+            "min_start_bytes": 0,
+            "max_end_bytes": 65536
+          }
+        ]
+      }
+    },
+    {
+      "label": "F03",
+      "allocation_bytes": {
+        "shared.l1.dyn": 196608,
+        "shared.l0a": 65536,
+        "shared.l0b": 65536,
+        "shared.l0c": 65536
+      },
+      "generated_C_sha256": "ded47970695d75d553b3eae08262df32e5218113993463df3ac815be5b65e93f",
+      "l0b_bounds": {
+        "capacity_bytes": 65536,
+        "tile_bytes": 32768,
+        "regions": [
+          {
+            "line": 33,
+            "base": "b_l0",
+            "min_start_bytes": 0,
+            "max_end_bytes": 65536
+          }
+        ]
+      }
+    },
+    {
+      "label": "F04",
+      "allocation_bytes": {
+        "shared.l1.dyn": 262144,
+        "shared.l0c.dyn": 262144,
+        "shared.l0a": 65536,
+        "shared.l0b": 65536
+      },
+      "generated_C_sha256": "ca084720f414ae7e308c4c384668d839fb79ea10e472b5dece0b355d95a2519d",
+      "l0b_bounds": {
+        "capacity_bytes": 65536,
+        "tile_bytes": 32768,
+        "regions": [
+          {
+            "line": 51,
+            "base": "b_l0",
+            "min_start_bytes": 0,
+            "max_end_bytes": 65536
+          },
+          {
+            "line": 115,
+            "base": "b_l0",
+            "min_start_bytes": 0,
+            "max_end_bytes": 65536
+          },
+          {
+            "line": 227,
+            "base": "b_l0",
+            "min_start_bytes": 0,
+            "max_end_bytes": 65536
+          },
+          {
+            "line": 344,
+            "base": "b_l0",
+            "min_start_bytes": 0,
+            "max_end_bytes": 65536
+          },
+          {
+            "line": 419,
+            "base": "b_l0",
+            "min_start_bytes": 0,
+            "max_end_bytes": 65536
+          },
+          {
+            "line": 536,
+            "base": "b_l0",
+            "min_start_bytes": 0,
+            "max_end_bytes": 65536
+          }
+        ]
+      }
+    },
+    {
+      "label": "F05",
+      "allocation_bytes": {
+        "shared.l1.dyn": 262144,
+        "shared.l0c.dyn": 262144,
+        "shared.l0a": 65536,
+        "shared.l0b": 65536
+      },
+      "generated_C_sha256": "960d410c3841e58fa4af2c48a07bdccc467a0944b8ffd4b44fc7eefdfe604a81",
+      "l0b_bounds": {
+        "capacity_bytes": 65536,
+        "tile_bytes": 32768,
+        "regions": [
+          {
+            "line": 56,
+            "base": "b_l0",
+            "min_start_bytes": 0,
+            "max_end_bytes": 65536
+          },
+          {
+            "line": 112,
+            "base": "b_l0",
+            "min_start_bytes": 0,
+            "max_end_bytes": 65536
+          },
+          {
+            "line": 168,
+            "base": "b_l0",
+            "min_start_bytes": 0,
+            "max_end_bytes": 65536
+          },
+          {
+            "line": 234,
+            "base": "b_l0",
+            "min_start_bytes": 0,
+            "max_end_bytes": 65536
+          },
+          {
+            "line": 343,
+            "base": "b_l0",
+            "min_start_bytes": 0,
+            "max_end_bytes": 65536
+          }
+        ]
+      }
+    },
+    {
+      "label": "F06",
+      "allocation_bytes": {
+        "shared.l1.dyn": 16384,
+        "shared.dyn": 768,
+        "shared.l0a": 8192,
+        "shared.l0b": 8192,
+        "shared.l0c": 1024
+      },
+      "generated_C_sha256": "62d1b571cc16349c622bece45dcf69222f4e7963b69c1720a7bcda3287b2e783",
+      "l0b_bounds": {
+        "capacity_bytes": 65536,
+        "tile_bytes": 4096,
+        "regions": [
+          {
+            "line": 38,
+            "base": "b_l0",
+            "min_start_bytes": 0,
+            "max_end_bytes": 8192
+          }
+        ]
+      }
+    },
+    {
+      "label": "F07",
+      "allocation_bytes": {
+        "shared.l1.dyn": 196608,
+        "shared.l0c.dyn": 131072,
+        "shared.l0a": 65536,
+        "shared.l0b": 65536
+      },
+      "generated_C_sha256": "7cfd414c71fabc0baf468665c8bb78739edd65ffa786df155635715a281540bb",
+      "l0b_bounds": {
+        "capacity_bytes": 65536,
+        "tile_bytes": 32768,
+        "regions": [
+          {
+            "line": 36,
+            "base": "b_l0",
+            "min_start_bytes": 0,
+            "max_end_bytes": 65536
+          }
+        ]
+      }
+    },
+    {
+      "label": "F02-v008",
+      "allocation_bytes": {
+        "shared.l1.dyn": 262144,
+        "shared.l0c.dyn": 262144,
+        "shared.l0a": 65536,
+        "shared.l0b": 65536
+      },
+      "generated_C_sha256": "5f84b89582a97f7e06bb0ec074ec37d4ec13f5d7e4c195fde6d7b2b087c26861",
+      "l0b_bounds": {
+        "capacity_bytes": 65536,
+        "tile_bytes": 32768,
+        "regions": [
+          {
+            "line": 77,
+            "base": "b_l0",
+            "min_start_bytes": 0,
+            "max_end_bytes": 65536
+          },
+          {
+            "line": 139,
+            "base": "b_l0",
+            "min_start_bytes": 0,
+            "max_end_bytes": 65536
+          },
+          {
+            "line": 231,
+            "base": "b_l0",
+            "min_start_bytes": 0,
+            "max_end_bytes": 65536
+          },
+          {
+            "line": 328,
+            "base": "b_l0",
+            "min_start_bytes": 0,
+            "max_end_bytes": 65536
+          }
+        ]
+      }
+    },
+    {
+      "label": "F02-slots1",
+      "allocation_bytes": {
+        "shared.l1.dyn": 393216,
+        "shared.l0c.dyn": 262144,
+        "shared.l0a": 32768,
+        "shared.l0b": 32768
+      },
+      "generated_C_sha256": "8d60f131bfeaaf53c6d0f66b43991a2d8c43259e0bff2e97344b22e0e696c93a",
+      "l0b_bounds": {
+        "capacity_bytes": 65536,
+        "tile_bytes": 32768,
+        "regions": [
+          {
+            "line": 63,
+            "base": "b_l0",
+            "min_start_bytes": 0,
+            "max_end_bytes": 32768
+          },
+          {
+            "line": 148,
+            "base": "b_l0",
+            "min_start_bytes": 0,
+            "max_end_bytes": 32768
+          },
+          {
+            "line": 209,
+            "base": "b_l0",
+            "min_start_bytes": 0,
+            "max_end_bytes": 32768
+          },
+          {
+            "line": 275,
+            "base": "b_l0",
+            "min_start_bytes": 0,
+            "max_end_bytes": 32768
+          }
+        ]
+      }
+    },
+    {
+      "label": "F02-stages1",
+      "allocation_bytes": {
+        "shared.l1.dyn": 393216,
+        "shared.l0c.dyn": 262144,
+        "shared.l0a": 65536,
+        "shared.l0b": 65536
+      },
+      "generated_C_sha256": "5be05393a676376e79d2c13deb7176b2d913072803e28000642e04a0c42e4057",
+      "l0b_bounds": {
+        "capacity_bytes": 65536,
+        "tile_bytes": 32768,
+        "regions": [
+          {
+            "line": 83,
+            "base": "b_l0",
+            "min_start_bytes": 0,
+            "max_end_bytes": 65536
+          },
+          {
+            "line": 146,
+            "base": "b_l0",
+            "min_start_bytes": 0,
+            "max_end_bytes": 65536
+          },
+          {
+            "line": 239,
+            "base": "b_l0",
+            "min_start_bytes": 0,
+            "max_end_bytes": 65536
+          },
+          {
+            "line": 339,
+            "base": "b_l0",
+            "min_start_bytes": 0,
+            "max_end_bytes": 65536
+          }
+        ]
+      }
+    },
+    {
+      "label": "F02-cores16",
+      "allocation_bytes": {
+        "shared.l1.dyn": 262144,
+        "shared.l0c.dyn": 262144,
+        "shared.l0a": 65536,
+        "shared.l0b": 65536
+      },
+      "generated_C_sha256": "a3092961de892d1340465335e2220c5666618e35def18bea6246b6917910eb5e",
+      "l0b_bounds": {
+        "capacity_bytes": 65536,
+        "tile_bytes": 32768,
+        "regions": [
+          {
+            "line": 47,
+            "base": "b_l0",
+            "min_start_bytes": 0,
+            "max_end_bytes": 65536
+          },
+          {
+            "line": 83,
+            "base": "b_l0",
+            "min_start_bytes": 0,
+            "max_end_bytes": 65536
+          },
+          {
+            "line": 126,
+            "base": "b_l0",
+            "min_start_bytes": 0,
+            "max_end_bytes": 65536
+          }
+        ]
+      }
+    }
+  ],
+  "device_compilation": "not_run",
+  "device_accuracy": "not_run",
+  "performance_MFU": "not_run",
+  "simulator": "not_run",
+  "limits": "Lowering and static bounds do not prove runtime accuracy or asynchronous safety. Existing F02 flag pressure and reverse-order warnings remain; BF16 requires B-machine validation."
+}

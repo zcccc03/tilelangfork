@@ -10,7 +10,7 @@ def nominal_compute_peak(device_name, physical_cube_cores):
         "peak_tflops": 378.0 if known else None,
         "device_name": device_name,
         "physical_cube_cores": physical_cube_cores,
-        "scope": "whole physical chip; FP16 Cube with FP32 accumulation; FMA=2",
+        "scope": "whole physical chip; BF16 Cube with FP32 accumulation; FMA=2",
         "source": "HARDWARE_950PR_9579.md; Ascend 950 architecture whitepaper table 3-1, PR 28-core" if known else None,
         "status": "nominal" if known else "unavailable_for_this_device_identity",
         "frequency_corrected": False,

@@ -140,6 +140,7 @@ def collect_profiles(args, cases, output, runner, candidate):
         argv = profile_command(args, case, folder, runner)
         record = {
             "case": case,
+            "dtype": "bfloat16",
             "sizes": list(cases[case]["sizes"]),
             "K": cases[case]["K"],
             "N": cases[case]["N"],
@@ -190,7 +191,7 @@ def collect_profiles(args, cases, output, runner, candidate):
                     raise RuntimeError("profile worker configuration does not match the collection plan")
                 if len(child.get("cases", [])) != 1 or child["cases"][0].get("case") != record["case"]:
                     raise RuntimeError("profile worker case does not match the requested target")
-                if any(child["cases"][0].get(key) != record[key] for key in ("sizes", "K", "N")):
+                if any(child["cases"][0].get(key) != record[key] for key in ("sizes", "K", "N", "dtype")):
                     raise RuntimeError("profile worker dimensions do not match the collection plan")
                 actual = child["cases"][0].get("kernel_configuration")
                 declared = child.get("kernel_configuration", {}).get("per_case", {}).get(record["case"])

@@ -75,7 +75,7 @@ class CollectionChecks(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             receipt = json.loads((output / "collection.json").read_text())
             self.assertEqual(receipt["status"], "planned_not_run")
-            self.assertEqual(receipt["candidate_id"], "group3-v009")
+            self.assertEqual(receipt["candidate_id"], "group3-v010-bf16")
             self.assertEqual(
                 receipt["kernel_configuration"]["per_case"]["F02"],
                 {
@@ -123,7 +123,7 @@ class CollectionChecks(unittest.TestCase):
                 receipt = {
                     "status": "completed",
                     "source_sha256": hashes,
-                    "configuration_id": "group3-v009-policyauto-balanced-l0slots2-stages2-cores28",
+                    "configuration_id": "group3-v010-bf16-policyauto-balanced-l0slots2-stages2-cores28",
                     "kernel_configuration": {"route_policy": "auto", "per_case": {"F02": collection.kernel_configuration((64, 128, 256))}},
                     "cases": [
                         {
@@ -132,6 +132,7 @@ class CollectionChecks(unittest.TestCase):
                             "K": 8192,
                             "N": 8192,
                             "accuracy": "passed",
+                            "dtype": "bfloat16",
                             "kernel_configuration": collection.kernel_configuration((64, 128, 256)),
                             "panel_schedule": collection.kernel_schedule((64, 128, 256)),
                         }
@@ -149,7 +150,7 @@ class CollectionChecks(unittest.TestCase):
             mock.patch.object(collection.subprocess, "run", side_effect=fake_run),
         ):
             code = collection.collect_profiles(
-                arguments(), {"F02": {"sizes": (64, 128, 256), "K": 8192, "N": 8192}}, output, ROOT / "run.py", "group3-v009"
+                arguments(), {"F02": {"sizes": (64, 128, 256), "K": 8192, "N": 8192}}, output, ROOT / "run.py", "group3-v010-bf16"
             )
         return code, json.loads((output / "collection.json").read_text())
 
@@ -176,7 +177,7 @@ class CollectionChecks(unittest.TestCase):
     def test_existing_output_is_preserved(self):
         with tempfile.TemporaryDirectory() as temporary, self.assertRaises(FileExistsError):
             collection.collect_profiles(
-                arguments(plan=True), {"F01": {"sizes": (64,), "K": 8192, "N": 8192}}, Path(temporary), ROOT / "run.py", "group3-v009"
+                arguments(plan=True), {"F01": {"sizes": (64,), "K": 8192, "N": 8192}}, Path(temporary), ROOT / "run.py", "group3-v010-bf16"
             )
 
     def test_worker_route_mismatch_is_rejected_even_with_matching_run_identity(self):

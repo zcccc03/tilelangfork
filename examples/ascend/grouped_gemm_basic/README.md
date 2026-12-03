@@ -1,4 +1,8 @@
-# Ascend 950 Group GEMM：v009
+# Ascend 950 Group GEMM：v010 BF16
+
+当前七个 case 已切换 **BF16 输入/权重/输出、FP32 累加**，候选 `group3-v010-bf16`。48 项 CPU 和 11 个配置离线 C/IR 检查通过；BF16 上板精度/耗时/MFU 待用户验证。完整规格及迁移检查见 [BF16_MIGRATION.md](BF16_MIGRATION.md)。分块与调度不变，route-policy 控制也全部使用 BF16。
+
+以下 v008/v009 测量与流水图均为迁移前 **FP16 历史结果**，不能作为 BF16 实测。
 
 最新v009已收到用户结果：六case精度通过；F02为305.439μs/MFU52.080%，本批尚未优于v008双槽。后续每轮所有含trace的case均独立出可缩放HTML和PNG，按版本/case/capture保留历史，回复逐项给链接，然后继续分析优化。规则见[WORKFLOW.md](WORKFLOW.md)。
 
@@ -22,21 +26,21 @@ v008六case精度通过，F02事件302.441μs/MFU52.596%，跨轮较v007耗时�
 | F06 | 2 | [256,256] | 256 | 4 | 16/16/256（N16物理） | 1 / 16 | 16/16/128 | 32 |
 | F07 | 32 | [128] × 32 | 7168 | 4096 | 128/256/128 | 2 / 192 | 128/128/128 | 512 |
 
-七case均FP16输入输出/FP32累加及独立参考、trans_b=False、packed连续。F06外部A[512,256]/B[2,256,4]/C[512,4]，片上N16补零不计有效FLOPs，无GM工作区。HF32关闭/NaN哨兵/容差1e-2/seed/所有精度先计时不变，六运行Python一起pull，无新增依赖。
+当前七case均BF16输入输出/FP32累加及独立参考、trans_b=False、packed连续。F06外部A[512,256]/B[2,256,4]/C[512,4]，片上N16补零不计有效FLOPs，无GM工作区。HF32关闭/NaN哨兵/容差1e-2/seed/所有精度先计时不变，六运行Python一起pull，无新增依赖。
 
 ## 运行
 
 ```bash
 python3 examples/ascend/grouped_gemm_basic/run.py --list-cases
-python3 examples/ascend/grouped_gemm_basic/run.py --case all --cores 28 --bench --output group3-results/v009-bench
-python3 examples/ascend/grouped_gemm_basic/run.py --case F02 --cores 28 --bench --route-policy v008 --output group3-results/v009-f02-v008-bench
+python3 examples/ascend/grouped_gemm_basic/run.py --case all --cores 28 --bench --output group3-results/v010-bf16-bench
+python3 examples/ascend/grouped_gemm_basic/run.py --case F02 --cores 28 --bench --route-policy v008 --output group3-results/v010-bf16-f02-v008-bench
 ```
 
 auto仅F02三L1版本/K预算3，v008为双槽父路线同源码对照，v007保留无尾拆分，panel256保留旧宽N强制控制；F06不变。--stages1是K串行诊断，正常--stages2的F02内部M/N预算2、K caller实际3，版本/预算均存实际配置；小核数无尾拆分时记录实际2版本。--l0-slots1/--task-order linear诊断保留。
 
-默认warmup5/repeat30/inner-repeat10，目录必须全新；事件不含编译/分配/参考，可能含提交间隙。完整事件/原始样本/median-mean TFLOPS/MFU继续打印保存，F=2ΣMKN，TFLOPS=F/(latency_ms×10^9)，MFU%=TFLOPS/378×100。378为9579整28核FP16 Cube标称峰值，不按launch缩小，未知SKU不给猜测值。F06仅计有效N4、完整MIX时间。配对AB/BA命令与物理容量/同步风险见[V009_IMPLEMENTATION.md](V009_IMPLEMENTATION.md)。
+默认warmup5/repeat30/inner-repeat10，目录必须全新；事件不含编译/分配/参考，可能含提交间隙。完整事件/原始样本/median-mean TFLOPS/MFU继续打印保存，F=2ΣMKN，TFLOPS=F/(latency_ms×10^9)，MFU%=TFLOPS/378×100。378为9579整28核BF16 Cube标称峰值，不按launch缩小，未知SKU不给猜测值。F06仅计有效N4、完整MIX时间。配对AB/BA命令与物理容量/同步风险见[V009_IMPLEMENTATION.md](V009_IMPLEMENTATION.md)。
 
-## 已测v008与流水
+## 已测v008与流水（历史FP16）
 
 | Case | 每组 M | K | N | v008事件中位 μs | 有效 TFLOPS | 标称 MFU |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
@@ -54,7 +58,7 @@ auto仅F02三L1版本/K预算3，v008为双槽父路线同源码对照，v007保
 ## 独立采集和检查
 
 ```bash
-python3 examples/ascend/grouped_gemm_basic/run.py --case F02 --cores 28 --profile device --profile-plan-only --output group3-results/v009-f02-plan
+python3 examples/ascend/grouped_gemm_basic/run.py --case F02 --cores 28 --profile device --profile-plan-only --output group3-results/v010-bf16-f02-plan
 python3 -m unittest discover -s examples/ascend/grouped_gemm_basic -p 'test_*.py'
 ```
 

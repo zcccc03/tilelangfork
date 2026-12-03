@@ -1,4 +1,16 @@
-# Ascend 950 基础 Group GEMM 规格 r16（F07均匀分派编译修复）
+# Ascend 950 基础 Group GEMM 规格 r17（七case BF16）
+
+当前 r17：用户于2026-12-03要求改为 BF16，覆盖 F01–F07，FP32 累加/参考与容差1e-2保持。完整当前规格表、生成代码和验证边界见 [BF16_MIGRATION.md](BF16_MIGRATION.md)。后文 r1–r16 的 FP16 测量/实现描述保留为历史，不能当作 BF16 实测。
+
+| Case | G | 每组 M | 总 M | K | N | 输入/权重/输出 | 累加/参考 |
+| --- | ---: | --- | ---: | ---: | ---: | --- | --- |
+| F01 | 1 | [64] | 64 | 8192 | 8192 | BF16 | FP32 |
+| F02 | 3 | [64,128,256] | 448 | 8192 | 8192 | BF16 | FP32 |
+| F03 | 1 | [63] | 63 | 8192 | 8192 | BF16 | FP32 |
+| F04 | 4 | [100,200,300,400] | 1000 | 8192 | 8192 | BF16 | FP32 |
+| F05 | 4 | [63,77,111,280] | 531 | 8192 | 8192 | BF16 | FP32 |
+| F06 | 2 | [256,256] | 512 | 256 | 4 | BF16 | FP32 |
+| F07 | 32 | [128] × 32 | 4096 | 7168 | 4096 | BF16 | FP32 |
 
 用户决定：采用上游 `examples/grouped_gemm/example_grouped_gemm_fwd.py::test_grouped_gemm()` 的五个case作为初版规格；仅编写，B机由用户运行，后续逐轮反馈、分析、记录。
 
@@ -20,21 +32,21 @@
 | --- | --- |
 | 目标 | Ascend 950，TileLang Ascend dialect |
 | 语义 | start_g=sum(M_i,i<g)；C[start_g:start_g+M_g]=A[start_g:start_g+M_g] @ B[g] |
-| dtype | 保留上游runner的FP16输入/权重/输出，FP32累加；本轮不扩展BF16/FP8/FP4 |
+| dtype | r17：BF16输入/权重/输出，FP32累加；不扩展FP8/FP4 |
 | layout | A/C连续拼接，B连续[G,K,N]，trans_b=False；不要求调用方给每组M做256行padding |
 | 动静态 | sizes/G/N/K均编译专化；本轮不要求同一二进制覆盖不同分组 |
 | 当前tile | v006 L1 M/N/K=256/256/128，L0=128/128/128；v005历史L1=128/128/256。tile不是业务shape |
 | launch | 默认28个Cube核（可指定cores），不得超出探测核数；探针缺失时按用户报告28核限制。persistent遍历各组M tile与N tile；一次kernel调用 |
-| 搬运与计算 | GM→L1→显式L0A/L0B→FP32 L0C→FP16 GM；使用NN L0 GEMM，保持原始B布局 |
+| 搬运与计算 | GM→L1→显式BF16 L0A/L0B→FP32 L0C→BF16 GM；使用NN L0 GEMM，保持原始B布局 |
 | 流水 | v005外层K256搬入32轮、内层两个K128 epoch，默认2 stages；L1在两次读取结束前保持，L0每子片推进counter；可用--stages 1诊断 |
 | L0版本 | 默认L0A/L0B各2个counter版本；--l0-slots 1为同源码诊断配置，configuration_id分开记录；v005 L0C单份64KiB |
 | 尾块 | 每组完整块与尾块拆成独立静态M分支，所有分支共用每核一套L1/L0工作区；显式统一L0A/FIXP compact pitch，K每轮清零L1物理M padding；N/K只支持整tile |
-| 编译后保护 | 首次kernel调用前检查当前FP16 L1→L0B目的地址范围不超过64KiB；未知表达式停止。仅检查此路径，不能替代设备正确性 |
+| 编译后保护 | 首次kernel调用前检查当前BF16 L1→L0B目的地址范围不超过64KiB；未知表达式停止。仅检查此路径，不能替代设备正确性 |
 | 不包含 | backward、MoE routing/activation、运行时组长、量化、性能启发式、AICPU/host矩阵计算回退 |
 
 ## 精度与测量协议 r1
 
-- 独立参考：NPU上逐组FP32 matmul，关闭HF32，输出转FP16；容差rtol=atol=1e-2，沿用上游阈值，参考累加明确使用FP32。
+- 独立参考：NPU上逐组FP32 matmul，关闭HF32，输出转BF16；容差rtol=atol=1e-2，沿用上游阈值，参考累加明确使用FP32。
 - 输入按case固定seed，输出先填NaN哨兵；逐组检查所有元素、有限值与误差；错误保留case/group/坐标、seed及traceback。
 - 所选全部case精度通过后才能开始计时；默认运行全部五项。--case仅用于诊断，不代表完整覆盖。
 - --bench显式启用计时；默认warmup=5、repeat=30、inner-repeat=10，均可通过参数指定，报告保留实际计数。编译、输入分配、参考计算不计入kernel计时。

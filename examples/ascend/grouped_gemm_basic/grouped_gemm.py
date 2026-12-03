@@ -9,7 +9,7 @@ def _grouped_gemm_small128(
 ):
     """Build one persistent Cube kernel specialized to positive per-group sizes.
 
-    The first version supports FP16 contiguous tensors and full N/K tiles.
+    The first version supports BF16 contiguous tensors and full N/K tiles.
     Full/tail macros retain constant M regions but share one per-core buffer
     set. Group count therefore cannot multiply physical L0B allocations.
     """
@@ -68,19 +68,19 @@ def _grouped_gemm_small128(
 
     @T.prim_func
     def main(
-        A: T.Tensor((rows, K), "float16"),
-        B: T.Tensor((groups, K, N), "float16"),
-        C: T.Tensor((rows, N), "float16"),
+        A: T.Tensor((rows, K), "bfloat16"),
+        B: T.Tensor((groups, K, N), "bfloat16"),
+        C: T.Tensor((rows, N), "bfloat16"),
     ):
         with T.Kernel(launch_cores) as core:
             # One allocation per resource for the entire kernel, not per group.
             # All segment guards are disjoint and finish their store before
             # another tile reuses these buffers. Compact tail pitches are
             # specified by each consumer region, not by the capacity here.
-            a_l1 = T.alloc_l1((block_M, l1_K), "float16")
-            b_l1 = T.alloc_l1((l1_K, block_N), "float16")
-            a_l0 = T.alloc_l0a((block_M, block_K), "float16")
-            b_l0 = T.alloc_l0b((block_K, block_N), "float16")
+            a_l1 = T.alloc_l1((block_M, l1_K), "bfloat16")
+            b_l1 = T.alloc_l1((l1_K, block_N), "bfloat16")
+            a_l0 = T.alloc_l0a((block_M, block_K), "bfloat16")
+            b_l0 = T.alloc_l0b((block_K, block_N), "bfloat16")
             acc = T.alloc_l0c((block_M, block_N), "float32")
             # Version existing storage rather than adding a second slot axis.
             # Counter epochs follow active K loops across disjoint segments.
@@ -184,14 +184,14 @@ def _grouped_gemm_panel256(
     bodies = tuple((plan, tuple((s, panel_body(s.valid_m)) for s in segments if s.group == plan.group)) for plan in plans)
 
     @T.prim_func
-    def main(A: T.Tensor((rows, K), "float16"), B: T.Tensor((groups, K, N), "float16"), C: T.Tensor((rows, N), "float16")):
+    def main(A: T.Tensor((rows, K), "bfloat16"), B: T.Tensor((groups, K, N), "bfloat16"), C: T.Tensor((rows, N), "bfloat16")):
         with T.Kernel(launch) as core:
             # Two independently compact A halves implement the M256 L1 panel.
-            a_top = T.alloc_l1((block_M, l1_K), "float16")
-            a_bottom = T.alloc_l1((block_M, l1_K), "float16")
-            b_l1 = T.alloc_l1((l1_K, l1_N), "float16")
-            a_l0 = T.alloc_l0a((block_M, block_K), "float16")
-            b_l0 = T.alloc_l0b((block_K, block_N), "float16")
+            a_top = T.alloc_l1((block_M, l1_K), "bfloat16")
+            a_bottom = T.alloc_l1((block_M, l1_K), "bfloat16")
+            b_l1 = T.alloc_l1((l1_K, l1_N), "bfloat16")
+            a_l0 = T.alloc_l0a((block_M, block_K), "bfloat16")
+            b_l0 = T.alloc_l0b((block_K, block_N), "bfloat16")
             c00 = T.alloc_l0c((block_M, block_N), "float32")
             c01 = T.alloc_l0c((block_M, block_N), "float32")
             c10 = T.alloc_l0c((block_M, block_N), "float32")
@@ -349,14 +349,14 @@ def _grouped_gemm_tail256(
     narrow = dispatch_body(block_N)
 
     @T.prim_func
-    def main(A: T.Tensor((rows, K), "float16"), B: T.Tensor((groups, K, N), "float16"), C: T.Tensor((rows, N), "float16")):
+    def main(A: T.Tensor((rows, K), "bfloat16"), B: T.Tensor((groups, K, N), "bfloat16"), C: T.Tensor((rows, N), "bfloat16")):
         with T.Kernel(launch) as core:
             # Two independently compact A halves implement the M256 L1 panel.
-            a_top = T.alloc_l1((block_M, l1_K), "float16")
-            a_bottom = T.alloc_l1((block_M, l1_K), "float16")
-            b_l1 = T.alloc_l1((l1_K, l1_N), "float16")
-            a_l0 = T.alloc_l0a((block_M, block_K), "float16")
-            b_l0 = T.alloc_l0b((block_K, block_N), "float16")
+            a_top = T.alloc_l1((block_M, l1_K), "bfloat16")
+            a_bottom = T.alloc_l1((block_M, l1_K), "bfloat16")
+            b_l1 = T.alloc_l1((l1_K, l1_N), "bfloat16")
+            a_l0 = T.alloc_l0a((block_M, block_K), "bfloat16")
+            b_l0 = T.alloc_l0b((block_K, block_N), "bfloat16")
             c00 = T.alloc_l0c((block_M, block_N), "float32")
             c01 = T.alloc_l0c((block_M, block_N), "float32")
             c10 = T.alloc_l0c((block_M, block_N), "float32")
@@ -399,15 +399,15 @@ def _grouped_gemm_n4(num_cores=28, num_stages=2, l0_slots=2):
     launch = min(num_cores, 32)
 
     @T.prim_func
-    def main(A: T.Tensor((512, 256), "float16"), B: T.Tensor((2, 256, 4), "float16"), C: T.Tensor((512, 4), "float16")):
+    def main(A: T.Tensor((512, 256), "bfloat16"), B: T.Tensor((2, 256, 4), "bfloat16"), C: T.Tensor((512, 4), "bfloat16")):
         with T.Kernel(launch) as core:
-            a_l1 = T.alloc_l1((16, 256), "float16")
-            b_l1 = T.alloc_l1((256, 16), "float16")
-            a_l0 = T.alloc_l0a((16, 128), "float16")
-            b_l0 = T.alloc_l0b((128, 16), "float16")
+            a_l1 = T.alloc_l1((16, 256), "bfloat16")
+            b_l1 = T.alloc_l1((256, 16), "bfloat16")
+            a_l0 = T.alloc_l0a((16, 128), "bfloat16")
+            b_l0 = T.alloc_l0b((128, 16), "bfloat16")
             acc = T.alloc_l0c((16, 16), "float32")
             cropped_ub = T.alloc_shared((8, 16), "float32")
-            packed_ub = T.alloc_shared((8, 16), "float16")
+            packed_ub = T.alloc_shared((8, 16), "bfloat16")
             T.annotate_buffer_versions({a_l0: (l0_slots, "counter"), b_l0: (l0_slots, "counter"), acc: 1, cropped_ub: 1, packed_ub: 1})
             for task in T.Persistent([32], launch, core):
                 group = task // 16
@@ -424,7 +424,7 @@ def _grouped_gemm_n4(num_cores=28, num_stages=2, l0_slots=2):
                 T.dual_copy(acc, cropped_ub)
                 with T.SimtVF(threads=32):
                     for r, c in T.Parallel(8, 4):
-                        packed_ub[r, c] = T.Cast("float16", cropped_ub[r, c])
+                        packed_ub[r, c] = T.Cast("bfloat16", cropped_ub[r, c])
                 T.dual_copy(packed_ub[:, :4], C[row : row + 16, :])
 
     return main
@@ -437,12 +437,12 @@ def _grouped_gemm_uniform_f07(num_cores=28, num_stages=2, l0_slots=2):
     launch = min(num_cores, 512)
 
     @T.prim_func
-    def main(A: T.Tensor((4096, 7168), "float16"), B: T.Tensor((32, 7168, 4096), "float16"), C: T.Tensor((4096, 4096), "float16")):
+    def main(A: T.Tensor((4096, 7168), "bfloat16"), B: T.Tensor((32, 7168, 4096), "bfloat16"), C: T.Tensor((4096, 4096), "bfloat16")):
         with T.Kernel(launch) as core:
-            a_l1 = T.alloc_l1((128, 128), "float16")
-            b_l1 = T.alloc_l1((128, 256), "float16")
-            a_l0 = T.alloc_l0a((128, 128), "float16")
-            b_l0 = T.alloc_l0b((128, 128), "float16")
+            a_l1 = T.alloc_l1((128, 128), "bfloat16")
+            b_l1 = T.alloc_l1((128, 256), "bfloat16")
+            a_l0 = T.alloc_l0a((128, 128), "bfloat16")
+            b_l0 = T.alloc_l0b((128, 128), "bfloat16")
             c0 = T.alloc_l0c((128, 128), "float32")
             c1 = T.alloc_l0c((128, 128), "float32")
             T.annotate_buffer_versions(
