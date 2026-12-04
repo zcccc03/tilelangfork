@@ -1,9 +1,7 @@
 # DeepGEMM M-GROUPED 算子转测文档
 
 **转测范围：当前仅 M-GROUPED，覆盖 BF16 与 FP8 E4M3FN 两类输入。**
-
 本文约定 BF16 与 FP8 E4M3FN 两种基础格式的 M-GROUPED：M 维动态、连续物理存储，组间按 256 行对齐。
-
 
 ## 一、代码仓位置
 
@@ -109,7 +107,6 @@ INT16 每个元素打包两个 UE8M0 scale。满足紧凑 MN-major 布局时直�
 
 ## 五、BF16 与 FP8 M-GROUPED 基础使用示例
 
-本节只介绍 BF16、FP8 E4M3FN 两种基础调用。测试运行遵循 [950DT 算子运行与性能测量规范](D:/daydayday/chargpt/环境/950DT-算子运行与性能测量规范.md)，以下命令用于精度检查，不采集性能。
 
 ### 5.1 BF16 调用示例
 
@@ -202,7 +199,7 @@ def test_fp8_m_grouped_basic():
 
 ```bash
 # FP8 E4M3FN
-python -m pytest -v -rA examples/ascend/deepgemm/test_m_grouped_basic.py::test_fp8_m_grouped_basic
+python -m pytest -v -rA ****.py::test_fp8_m_grouped_basic
 ```
 ## 附录 A：DeepGEMM 参数填充示例
 
