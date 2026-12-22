@@ -21,7 +21,7 @@ template <> struct vec<bfloat16_t> {
 template <> struct vec<fp8_e4_t> {
   using type = vector_f8e4m3;
 };
-template <> struct vec<tl::float_e5m2_t> {
+template <> struct vec<fp8_e5_t> {
   using type = vector_f8e5m2;
 };
 template <> struct vec<float8_e5m2_t> {
@@ -1028,7 +1028,6 @@ __simd_callee__ inline void vsts_pack_quarter(vec_t<T> data, __ubuf__ T *base,
     asc_storealign_pack_quarter(base, data, offset, mask);
   } else if constexpr (std::is_same<T, fp8_e4_t>::value ||
                        std::is_same<T, fp8_e5_t>::value ||
-                       std::is_same<T, tl::float_e5m2_t>::value ||
                        std::is_same<T, float4_e2m1x2_t>::value ||
                        std::is_same<T, float4_e1m2x2_t>::value ||
                        std::is_same<T, uint8_t>::value ||

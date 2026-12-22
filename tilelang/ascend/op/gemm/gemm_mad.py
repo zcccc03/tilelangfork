@@ -53,18 +53,11 @@ _ASCEND_DTYPE_MAP = {
     "int32": "int32_t",
     "float8_e4m3": "float8_e4m3_t",
     "float8_e4m3fn": "float8_e4m3_t",
-    "float8_e5m2": "float8_e5m2_t",
     "float4_e2m1fn": "float4_e2m1x2_t",
 }
 
 
 class GemmMAD(GemmBase):
-    @property
-    def allow_f8f6f4_mixed_dtypes(self) -> bool:
-        # Both MAD paths use the same K packing for E4M3 and E5M2.
-        pair = {str(self.a_dtype), str(self.b_dtype)}
-        return pair in ({"float8_e4m3fn", "float8_e5m2"}, {"float8_e4m3", "float8_e5m2"})
-
     @property
     def is_blockscaled(self) -> bool:
         # Structural, matching the C++ node hierarchy: explicit SFA/SFB

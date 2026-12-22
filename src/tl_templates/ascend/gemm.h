@@ -33,20 +33,17 @@
  * \tparam TILE_K_SUB  Sub-K chunk size that fits in L0A/L0B
  * \tparam TRANS_B     Whether B is transposed (must be true on dav-3510;
  *                     for NN matmul use dn2nz to transpose B during GM→L1)
- * \tparam InB         B type deduced from its L1 pointer (same packing as A).
  * \tparam InT         Input element type (bfloat16_t, half_t, etc.)
  * \tparam AccumT      Accumulator element type (deduced from cc_ptr)
  */
 template <int M, int K, int N, int TILE_K_SUB, bool TRANS_B, typename InT,
-          typename AccumT, typename InB = InT>
+          typename AccumT>
 __aicore__ inline void
 ascend_gemm_l1(__cc__ AccumT *cc_ptr, __cbuf__ InT *cbuf_a_ptr,
-               __cbuf__ InB *cbuf_b_ptr, int clear_accum, int buf_offset = 0,
+               __cbuf__ InT *cbuf_b_ptr, int clear_accum, int buf_offset = 0,
                int unit_flag_ctrl = 0) {
   // C0 = 32B / sizeof(InT): 16 for bf16/fp16, 8 for fp32, 32 for int8.
   // FRAC_N = 16: row-block size in the n-direction, dtype-independent.
-  static_assert(sizeof(InT) == sizeof(InB),
-                "A and B must have equal storage widths");
   constexpr int C0 = 32 / sizeof(InT);
   constexpr int FRAC_N = 16;
 
@@ -63,7 +60,7 @@ ascend_gemm_l1(__cc__ AccumT *cc_ptr, __cbuf__ InT *cbuf_a_ptr,
   constexpr int L0B_STAGE = N * TILE_K_SUB;
 
   __ca__ InT *l0a = (__ca__ InT *)0;
-  __cb__ InB *l0b = (__cb__ InB *)0;
+  __cb__ InT *l0b = (__cb__ InT *)0;
 
   for (int sk = 0; sk < SUB_K; ++sk) {
     // ASC_LOCK_BLOCK is the default lock mode; keep it explicit at call sites.
@@ -74,7 +71,7 @@ ascend_gemm_l1(__cc__ AccumT *cc_ptr, __cbuf__ InT *cbuf_a_ptr,
       // NT case: W[N,K] in L1, cb transpose=false (ZZ)
       // rows=N, cols=K → sub-K along cols (kStart)
       // mStep=N/16 (nBlk), kStep=TILE_K_SUB/C0 (nGroups in K)
-      asc_copy_l12l0b((__cb__ InB *)(l0b + ((sk & 1) * L0B_STAGE)), cbuf_b_ptr,
+      asc_copy_l12l0b((__cb__ InT *)(l0b + ((sk & 1) * L0B_STAGE)), cbuf_b_ptr,
                       0, (sk * kStep), mStepB, kStep, mStepB, mStepB);
     } else {
       // NN case: B[K,N] in L1, cb transpose=true (ZN).
@@ -83,7 +80,7 @@ ascend_gemm_l1(__cc__ AccumT *cc_ptr, __cbuf__ InT *cbuf_a_ptr,
       // rows=K, cols=N → sub-K along rows (mStart)
       constexpr int srcStrideNN = K / C0; // nBlk in L1
       asc_copy_l12l0b_transpose(
-          (__cb__ InB *)(l0b + ((sk & 1) * L0B_STAGE)), cbuf_b_ptr,
+          (__cb__ InT *)(l0b + ((sk & 1) * L0B_STAGE)), cbuf_b_ptr,
           (sk * kStep), // mStartPosition: sub-K row offset
           0,            // kStartPosition: start from col 0
           kStep,        // mStep: TILE_K_SUB/C0 K-row fractals
@@ -103,7 +100,7 @@ ascend_gemm_l1(__cc__ AccumT *cc_ptr, __cbuf__ InT *cbuf_a_ptr,
     }
 
     asc_mmad(cc_ptr, (__ca__ InT *)(l0a + ((sk & 1) * L0A_STAGE)),
-             (__cb__ InB *)(l0b + ((sk & 1) * L0B_STAGE)), M, TILE_K_SUB, N,
+             (__cb__ InT *)(l0b + ((sk & 1) * L0B_STAGE)), M, TILE_K_SUB, N,
              uf_ctrl, true, false, clear_accum && is_first);
     asc_unlock(PIPE_M, buf_offset + (sk & 1), ASC_LOCK_BLOCK);
   }
@@ -130,21 +127,18 @@ ascend_gemm_l1(__cc__ AccumT *cc_ptr, __cbuf__ InT *cbuf_a_ptr,
  * \tparam TILE_K_SUB  Sub-K chunk size that fits in L0A/L0B
  * \tparam TRANS_B     Whether B is transposed
  * \tparam SF_NZ_STRIDE  NZ stride in SF L1 buffer (int16 element count in
- * \tparam InB         B type deduced from its L1 pointer (same packing as A).
  * \tparam InT         Input element type (float8_e4m3_t, etc.)
  * \tparam SFT         Scale factor L1 storage type (int16_t: 2× float8_e8m0
  *                     packed per element, one pair per 64 K-elements)
  * \tparam AccumT      Accumulator element type (deduced from cc_ptr)
  */
 template <int M, int K, int N, int TILE_K_SUB, bool TRANS_B, int SF_NZ_STRIDE,
-          typename InT, typename SFT, typename AccumT, typename InB = InT>
+          typename InT, typename SFT, typename AccumT>
 __aicore__ inline void ascend_blockscaled_gemm_l1(
-    __cc__ AccumT *cc_ptr, __cbuf__ InT *cbuf_a_ptr, __cbuf__ InB *cbuf_b_ptr,
+    __cc__ AccumT *cc_ptr, __cbuf__ InT *cbuf_a_ptr, __cbuf__ InT *cbuf_b_ptr,
     __cbuf__ SFT *cbuf_sfa_ptr, __cbuf__ SFT *cbuf_sfb_ptr, int clear_accum,
     int buf_offset = 0, int sf_k_offset = 0, int unit_flag_ctrl = 0) {
   constexpr bool is_fp4 = std::is_same_v<InT, float4_e2m1x2_t>;
-  static_assert(sizeof(InT) == sizeof(InB),
-                "A and B must have equal storage widths");
   constexpr int C0 = is_fp4 ? 64 : 32 / sizeof(InT);
   constexpr int FRAC_N = 16;
 
@@ -172,7 +166,7 @@ __aicore__ inline void ascend_blockscaled_gemm_l1(
   static constexpr int kSFPairsPerInner = TILE_K_SUB / kSFDivisor;
 
   __ca__ InT *l0a = (__ca__ InT *)0;
-  __cb__ InB *l0b = (__cb__ InB *)0;
+  __cb__ InT *l0b = (__cb__ InT *)0;
 
   for (int sk = 0; sk < SUB_K; ++sk) {
     // ASC_LOCK_BLOCK is the default lock mode; keep it explicit at call sites.
@@ -182,11 +176,11 @@ __aicore__ inline void ascend_blockscaled_gemm_l1(
                     (sk * kStep), mStepA, kStep, mStepA, mStepA);
 
     if constexpr (TRANS_B) {
-      asc_copy_l12l0b((__cb__ InB *)(l0b + ((sk & 1) * L0B_STAGE)), cbuf_b_ptr,
+      asc_copy_l12l0b((__cb__ InT *)(l0b + ((sk & 1) * L0B_STAGE)), cbuf_b_ptr,
                       0, (sk * kStep), mStepB, kStep, mStepB, mStepB);
     } else {
       constexpr int srcStrideNN = K / C0;
-      asc_copy_l12l0b_transpose((__cb__ InB *)(l0b + ((sk & 1) * L0B_STAGE)),
+      asc_copy_l12l0b_transpose((__cb__ InT *)(l0b + ((sk & 1) * L0B_STAGE)),
                                 cbuf_b_ptr, (sk * kStep), 0, kStep, mStepB,
                                 srcStrideNN, kStep);
     }
@@ -196,7 +190,7 @@ __aicore__ inline void ascend_blockscaled_gemm_l1(
           (uint64_t)(uintptr_t)((__ca__ InT *)(l0a + ((sk & 1) * L0A_STAGE))) /
           kSFAddrDiv;
       uint64_t dst_b =
-          (uint64_t)(uintptr_t)((__cb__ InB *)(l0b + ((sk & 1) * L0B_STAGE))) /
+          (uint64_t)(uintptr_t)((__cb__ InT *)(l0b + ((sk & 1) * L0B_STAGE))) /
           kSFAddrDiv;
 
       uint16_t sf_y = sf_k_offset + sk * kSFPairsPerInner;
@@ -224,7 +218,7 @@ __aicore__ inline void ascend_blockscaled_gemm_l1(
     }
 
     asc_mmad_mx(cc_ptr, (__ca__ InT *)(l0a + ((sk & 1) * L0A_STAGE)),
-                (__cb__ InB *)(l0b + ((sk & 1) * L0B_STAGE)), M, TILE_K_SUB, N,
+                (__cb__ InT *)(l0b + ((sk & 1) * L0B_STAGE)), M, TILE_K_SUB, N,
                 uf_ctrl, true, false, clear_accum && is_first);
 
     asc_unlock(PIPE_M, buf_offset + (sk & 1), ASC_LOCK_BLOCK);

@@ -10,11 +10,10 @@ from tvm import tirx
 from testing.ascend._ir import calls, allocated_buffer, kernel
 
 
-def _lower(m, n, k, *, blockscaled=False, inputs=None):
+def _lower(m, n, k, *, blockscaled=False):
     dtype = "float8_e4m3fn" if blockscaled else "float32"
-    da, db = inputs or (dtype, dtype)
-    a = tirx.decl_buffer((64, 128), da, name="a", scope="shared.l0a")
-    b = tirx.decl_buffer((64, 128), db, name="b", scope="shared.l0b")
+    a = tirx.decl_buffer((64, 128), dtype, name="a", scope="shared.l0a")
+    b = tirx.decl_buffer((64, 128), dtype, name="b", scope="shared.l0b")
     c = tirx.decl_buffer((64, 64), "float32", name="c", scope="shared.l0c")
 
     def region(buffer, rows, cols):
@@ -127,14 +126,3 @@ def test_matching_leading_indices_and_compact_regions(case):
 def test_mismatched_sf_binding_fails_before_layout_inference():
     with pytest.raises(tvm.error.InternalError, match="is bound to"):
         transform.AscendLayoutInference()(_sf_gemm("wrong-data"))
-
-
-@pytest.mark.parametrize("blockscaled", [False, True])
-@pytest.mark.parametrize("inputs", [("float8_e4m3fn", "float8_e5m2"), ("float8_e5m2", "float8_e4m3fn"), ("float8_e5m2", "float8_e5m2")])
-def test_mad_fp8_operand_types(blockscaled, inputs):
-    after = tl_transform.LowerAccessPtr()(_lower(32, 64, 128, blockscaled=blockscaled, inputs=inputs))
-    (mad,) = calls(after, "tl.ascend_mad_mx" if blockscaled else "tl.ascend_mad")
-    for index, name in enumerate(("a", "b")):
-        buf = allocated_buffer(after, name)
-        assert str(buf.dtype) == inputs[index]
-        assert mad.args[index + 1].args[1].same_as(buf.data)
