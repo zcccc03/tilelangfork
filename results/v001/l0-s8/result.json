@@ -1,0 +1,33 @@
+{
+  "case": "l0-s8",
+  "inputs": [
+    "int8",
+    "int8"
+  ],
+  "mnk": [
+    32,
+    64,
+    128
+  ],
+  "stage": "passed",
+  "atol": 0,
+  "rtol": 0,
+  "kernel": "l0_gemm",
+  "revision": "4f5dc4622d2ff4fa8d2133e6b8e6cab44073a85a",
+  "torch": "2.10.0+cpu",
+  "torch_npu": "2.10.0",
+  "tilelang": "/home/z00957486/workspace/tilelang/tilelang/__init__.py",
+  "device": "Ascend950PR_9579",
+  "cann": "/usr/local/Ascend/cann-current",
+  "max_abs": 0.0,
+  "correctness": "passed",
+  "us": [
+    8.802989721298218,
+    8.321139812469482,
+    8.189700245857239,
+    8.07820975780487,
+    7.717990279197693
+  ],
+  "median_us": 8.189700245857239,
+  "stdev_us": 0.35302194408401727
+}
