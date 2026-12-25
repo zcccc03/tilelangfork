@@ -1,0 +1,39 @@
+{
+  "case": "SG01_M128",
+  "seed": 1214,
+  "impl": "candidate",
+  "shape": [
+    128,
+    2304,
+    5120
+  ],
+  "status": "pass",
+  "errors": {
+    "full": {
+      "mismatches": 0,
+      "nonfinite": 0,
+      "max_abs": 0.0,
+      "rel_l2": 0.0
+    },
+    "cached": {
+      "mismatches": 0,
+      "nonfinite": 0,
+      "max_abs": 0.0,
+      "rel_l2": 0.0
+    },
+    "main": {
+      "mismatches": 0,
+      "nonfinite": 0,
+      "max_abs": 0.0,
+      "rel_l2": 0.0
+    }
+  },
+  "plan": {
+    "bm": 128,
+    "bn": 64,
+    "cores": 28,
+    "resident": false,
+    "stages": 3
+  },
+  "accuracy": "pass"
+}
