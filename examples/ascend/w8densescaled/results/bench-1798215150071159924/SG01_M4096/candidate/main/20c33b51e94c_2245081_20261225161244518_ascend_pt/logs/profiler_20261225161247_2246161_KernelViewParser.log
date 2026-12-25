@@ -1,0 +1,5 @@
+[2026-12-25-16:12:47.217] [INFO] [AscendProfiler_KernelViewParser:97] Profiler logger initialized at: /home/z00957486/workspace/tilelang_w8/examples/ascend/w8densescaled/results/bench-1798215150071159924/SG01_M4096/candidate/main/20c33b51e94c_2245081_20261225161244518_ascend_pt/logs/profiler_20261225161247_2246161_KernelViewParser.log
+[2026-12-25-16:12:47.217] [INFO] [AscendProfiler_KernelViewParser:38] KernelViewParser start.
+[2026-12-25-16:12:47.217] [WARNING] [AscendProfiler_KernelViewParser:69] Get step range failed, the step node list is empty.
+[2026-12-25-16:12:47.218] [WARNING] [AscendProfiler_KernelViewParser:82] Kernel view get step range failed, the step range is empty.
+[2026-12-25-16:12:47.218] [INFO] [AscendProfiler_KernelViewParser:46] KernelViewParser finish.

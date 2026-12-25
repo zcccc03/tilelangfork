@@ -1,0 +1,3 @@
+[2026-12-25-16:12:45.136] [INFO] [AscendProfiler_CANNExportParser:97] Profiler logger initialized at: /home/z00957486/workspace/tilelang_w8/examples/ascend/w8densescaled/results/bench-1798215150071159924/SG01_M4096/candidate/main/20c33b51e94c_2245081_20261225161244518_ascend_pt/logs/profiler_20261225161245_2245972_CANNExportParser.log
+[2026-12-25-16:12:45.136] [INFO] [AscendProfiler_CANNExportParser:51] CANNExportParser start.
+[2026-12-25-16:12:47.153] [INFO] [AscendProfiler_CANNExportParser:79] CANNExportParser finish.

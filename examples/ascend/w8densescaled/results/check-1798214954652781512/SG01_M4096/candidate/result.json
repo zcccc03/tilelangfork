@@ -1,0 +1,45 @@
+{
+  "case": "SG01_M4096",
+  "seed": 1214,
+  "impl": "candidate",
+  "shape": [
+    4096,
+    2304,
+    5120
+  ],
+  "status": "pass",
+  "errors": {
+    "full": {
+      "mismatches": 0,
+      "nonfinite": 0,
+      "max_abs": 0.0,
+      "rel_l2": 0.0
+    },
+    "cached": {
+      "mismatches": 0,
+      "nonfinite": 0,
+      "max_abs": 0.0,
+      "rel_l2": 0.0
+    },
+    "main": {
+      "mismatches": 0,
+      "nonfinite": 0,
+      "max_abs": 0.0,
+      "rel_l2": 0.0
+    }
+  },
+  "plan": {
+    "bm": 128,
+    "bn": 128,
+    "bk": 256,
+    "mad_m": 128,
+    "mad_n": 128,
+    "mad_k": 128,
+    "num_l1_stages": 3,
+    "num_l0_stages": 2,
+    "num_sf_stages": 2,
+    "sf_k_blocks": 4,
+    "cores": 28
+  },
+  "accuracy": "pass"
+}

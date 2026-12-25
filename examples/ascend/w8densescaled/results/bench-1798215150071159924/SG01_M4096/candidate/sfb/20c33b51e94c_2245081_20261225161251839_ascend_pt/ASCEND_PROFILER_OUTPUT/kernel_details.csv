@@ -1,0 +1,6 @@
+Device_id,Name,Type,Accelerator Core,Start Time(us),Duration(us),Wait Time(us),Block Num
+1,pack_1214_kernel,N/A,N/A,1798215171981689.588	,1.337,0,18
+1,pack_1214_kernel,N/A,N/A,1798215171981884.814	,1.326,193.913000,18
+1,pack_1214_kernel,N/A,N/A,1798215171981965.591	,1.394,79.424000,18
+1,pack_1214_kernel,N/A,N/A,1798215171982031.634	,1.333,64.856000,18
+1,pack_1214_kernel,N/A,N/A,1798215171982094.716	,1.376,61.667000,18

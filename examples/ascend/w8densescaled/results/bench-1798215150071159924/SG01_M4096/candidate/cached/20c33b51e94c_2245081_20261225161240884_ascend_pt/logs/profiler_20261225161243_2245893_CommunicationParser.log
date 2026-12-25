@@ -1,0 +1,4 @@
+[2026-12-25-16:12:43.954] [INFO] [AscendProfiler_CommunicationParser:97] Profiler logger initialized at: /home/z00957486/workspace/tilelang_w8/examples/ascend/w8densescaled/results/bench-1798215150071159924/SG01_M4096/candidate/cached/20c33b51e94c_2245081_20261225161240884_ascend_pt/logs/profiler_20261225161243_2245893_CommunicationParser.log
+[2026-12-25-16:12:43.954] [INFO] [AscendProfiler_CommunicationParser:66] CommunicationParser start.
+[2026-12-25-16:12:43.954] [WARNING] [AscendProfiler_CommunicationParser:69] Get step range failed, the step node list is empty.
+[2026-12-25-16:12:43.955] [INFO] [AscendProfiler_CommunicationParser:73] CommunicationParser finish.

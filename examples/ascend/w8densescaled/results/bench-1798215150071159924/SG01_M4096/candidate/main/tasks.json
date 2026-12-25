@@ -1,0 +1,52 @@
+[
+  {
+    "Device_id": "1",
+    "Name": "dense_1214_kernel",
+    "Type": "N/A",
+    "Accelerator Core": "N/A",
+    "Start Time(us)": "1798215164657910.137\t",
+    "Duration(us)": "174.312",
+    "Wait Time(us)": "0",
+    "Block Num": "28"
+  },
+  {
+    "Device_id": "1",
+    "Name": "dense_1214_kernel",
+    "Type": "N/A",
+    "Accelerator Core": "N/A",
+    "Start Time(us)": "1798215164658085.000\t",
+    "Duration(us)": "174.140",
+    "Wait Time(us)": "0.438000",
+    "Block Num": "28"
+  },
+  {
+    "Device_id": "1",
+    "Name": "dense_1214_kernel",
+    "Type": "N/A",
+    "Accelerator Core": "N/A",
+    "Start Time(us)": "1798215164658259.682\t",
+    "Duration(us)": "174.010",
+    "Wait Time(us)": "0.610000",
+    "Block Num": "28"
+  },
+  {
+    "Device_id": "1",
+    "Name": "dense_1214_kernel",
+    "Type": "N/A",
+    "Accelerator Core": "N/A",
+    "Start Time(us)": "1798215164658434.234\t",
+    "Duration(us)": "174.099",
+    "Wait Time(us)": "0.490000",
+    "Block Num": "28"
+  },
+  {
+    "Device_id": "1",
+    "Name": "dense_1214_kernel",
+    "Type": "N/A",
+    "Accelerator Core": "N/A",
+    "Start Time(us)": "1798215164658608.876\t",
+    "Duration(us)": "173.668",
+    "Wait Time(us)": "0.651000",
+    "Block Num": "28"
+  }
+]

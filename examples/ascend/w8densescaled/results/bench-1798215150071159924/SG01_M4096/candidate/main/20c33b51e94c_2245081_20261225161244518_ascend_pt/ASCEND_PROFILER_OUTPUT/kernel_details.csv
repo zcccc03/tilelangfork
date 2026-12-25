@@ -1,0 +1,6 @@
+Device_id,Name,Type,Accelerator Core,Start Time(us),Duration(us),Wait Time(us),Block Num
+1,dense_1214_kernel,N/A,N/A,1798215164657910.137	,174.312,0,28
+1,dense_1214_kernel,N/A,N/A,1798215164658085.000	,174.140,0.438000,28
+1,dense_1214_kernel,N/A,N/A,1798215164658259.682	,174.010,0.610000,28
+1,dense_1214_kernel,N/A,N/A,1798215164658434.234	,174.099,0.490000,28
+1,dense_1214_kernel,N/A,N/A,1798215164658608.876	,173.668,0.651000,28

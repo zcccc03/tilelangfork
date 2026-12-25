@@ -1,0 +1,152 @@
+[
+  {
+    "Device_id": "1",
+    "Name": "pack_1214_kernel",
+    "Type": "N/A",
+    "Accelerator Core": "N/A",
+    "Start Time(us)": "1798215157385433.250\t",
+    "Duration(us)": "1.523",
+    "Wait Time(us)": "0",
+    "Block Num": "18"
+  },
+  {
+    "Device_id": "1",
+    "Name": "pack_1214_kernel",
+    "Type": "N/A",
+    "Accelerator Core": "N/A",
+    "Start Time(us)": "1798215157385505.135\t",
+    "Duration(us)": "3.336",
+    "Wait Time(us)": "70.477000",
+    "Block Num": "32"
+  },
+  {
+    "Device_id": "1",
+    "Name": "dense_1214_kernel",
+    "Type": "N/A",
+    "Accelerator Core": "N/A",
+    "Start Time(us)": "1798215157385535.512\t",
+    "Duration(us)": "175.165",
+    "Wait Time(us)": "26.914000",
+    "Block Num": "28"
+  },
+  {
+    "Device_id": "1",
+    "Name": "pack_1214_kernel",
+    "Type": "N/A",
+    "Accelerator Core": "N/A",
+    "Start Time(us)": "1798215157385711.227\t",
+    "Duration(us)": "1.795",
+    "Wait Time(us)": "0.585000",
+    "Block Num": "18"
+  },
+  {
+    "Device_id": "1",
+    "Name": "pack_1214_kernel",
+    "Type": "N/A",
+    "Accelerator Core": "N/A",
+    "Start Time(us)": "1798215157385717.220\t",
+    "Duration(us)": "3.335",
+    "Wait Time(us)": "4.205000",
+    "Block Num": "32"
+  },
+  {
+    "Device_id": "1",
+    "Name": "dense_1214_kernel",
+    "Type": "N/A",
+    "Accelerator Core": "N/A",
+    "Start Time(us)": "1798215157385728.307\t",
+    "Duration(us)": "174.655",
+    "Wait Time(us)": "7.665000",
+    "Block Num": "28"
+  },
+  {
+    "Device_id": "1",
+    "Name": "pack_1214_kernel",
+    "Type": "N/A",
+    "Accelerator Core": "N/A",
+    "Start Time(us)": "1798215157385903.503\t",
+    "Duration(us)": "1.541",
+    "Wait Time(us)": "0.595000",
+    "Block Num": "18"
+  },
+  {
+    "Device_id": "1",
+    "Name": "pack_1214_kernel",
+    "Type": "N/A",
+    "Accelerator Core": "N/A",
+    "Start Time(us)": "1798215157385905.066\t",
+    "Duration(us)": "3.176",
+    "Wait Time(us)": "0.000000",
+    "Block Num": "32"
+  },
+  {
+    "Device_id": "1",
+    "Name": "dense_1214_kernel",
+    "Type": "N/A",
+    "Accelerator Core": "N/A",
+    "Start Time(us)": "1798215157385908.264\t",
+    "Duration(us)": "174.554",
+    "Wait Time(us)": "0.074000",
+    "Block Num": "28"
+  },
+  {
+    "Device_id": "1",
+    "Name": "pack_1214_kernel",
+    "Type": "N/A",
+    "Accelerator Core": "N/A",
+    "Start Time(us)": "1798215157386083.359\t",
+    "Duration(us)": "1.630",
+    "Wait Time(us)": "0.446000",
+    "Block Num": "18"
+  },
+  {
+    "Device_id": "1",
+    "Name": "pack_1214_kernel",
+    "Type": "N/A",
+    "Accelerator Core": "N/A",
+    "Start Time(us)": "1798215157386085.011\t",
+    "Duration(us)": "3.398",
+    "Wait Time(us)": "0.120000",
+    "Block Num": "32"
+  },
+  {
+    "Device_id": "1",
+    "Name": "dense_1214_kernel",
+    "Type": "N/A",
+    "Accelerator Core": "N/A",
+    "Start Time(us)": "1798215157386088.431\t",
+    "Duration(us)": "174.497",
+    "Wait Time(us)": "0.102000",
+    "Block Num": "28"
+  },
+  {
+    "Device_id": "1",
+    "Name": "pack_1214_kernel",
+    "Type": "N/A",
+    "Accelerator Core": "N/A",
+    "Start Time(us)": "1798215157386263.471\t",
+    "Duration(us)": "1.363",
+    "Wait Time(us)": "0.503000",
+    "Block Num": "18"
+  },
+  {
+    "Device_id": "1",
+    "Name": "pack_1214_kernel",
+    "Type": "N/A",
+    "Accelerator Core": "N/A",
+    "Start Time(us)": "1798215157386264.856\t",
+    "Duration(us)": "3.421",
+    "Wait Time(us)": "0.000000",
+    "Block Num": "32"
+  },
+  {
+    "Device_id": "1",
+    "Name": "dense_1214_kernel",
+    "Type": "N/A",
+    "Accelerator Core": "N/A",
+    "Start Time(us)": "1798215157386268.299\t",
+    "Duration(us)": "174.387",
+    "Wait Time(us)": "0.079000",
+    "Block Num": "28"
+  }
+]

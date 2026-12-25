@@ -1,0 +1,4 @@
+[2026-12-25-16:12:53.809] [INFO] [AscendProfiler_TraceStepTimeParser:97] Profiler logger initialized at: /home/z00957486/workspace/tilelang_w8/examples/ascend/w8densescaled/results/bench-1798215150071159924/SG01_M4096/candidate/sfb/20c33b51e94c_2245081_20261225161251839_ascend_pt/logs/profiler_20261225161253_2246695_TraceStepTimeParser.log
+[2026-12-25-16:12:53.809] [INFO] [AscendProfiler_TraceStepTimeParser:169] TraceStepTimeParser start.
+[2026-12-25-16:12:53.809] [WARNING] [AscendProfiler_TraceStepTimeParser:69] Get step range failed, the step node list is empty.
+[2026-12-25-16:12:53.810] [INFO] [AscendProfiler_TraceStepTimeParser:177] TraceStepTimeParser finish.
