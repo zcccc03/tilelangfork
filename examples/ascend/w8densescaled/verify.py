@@ -9,7 +9,7 @@ import time
 import traceback
 from pathlib import Path
 
-from sg_plan import CASES, SMOKE, plan
+from sg_plan import CASES, SMOKE, FIXED
 
 
 def command(*args):
@@ -76,20 +76,31 @@ def operations(impl, tensors, out):
     a, b, sa, sb = tensors
     m, k = a.shape
     n = len(b)
-    fa = lambda: transform(sa, m, k, True, impl)
-    fb = lambda: transform(sb, n, k, False, impl)
-    pa, pb = fa(), fb()
-    if impl in ("candidate", "stream"):
-        reuse = impl == "candidate"
+    if impl == "candidate":
+        fa = lambda: transform(sa, True)
+        fb = lambda: transform(sb, False)
+        pa, pb = fa(), fb()
+        # Validate every byte, independently of GEMM and the candidate pair view.
+        import torch
+        for packed, raw, count in ((pa, sa, 1), (pb, sb, 32)):
+            actual = packed.cpu().contiguous().view(torch.uint8)
+            expected = raw.view(torch.uint8).cpu().repeat_interleave(count, dim=0)
+            if not torch.equal(actual, expected):
+                raise AssertionError(f"scale conversion mismatch (repeat={count})")
         cache = PreparedB(pb, n, k)
-        full = lambda: scaled_gemm(a, b, sa, sb, out=out, reuse=reuse)
-        cached = lambda: scaled_gemm(a, b, sa, cache, out=out, reuse=reuse)
-        main = lambda: launch(a, b, pa, pb, out, reuse)
+        full = lambda: scaled_gemm(a, b, sa, sb, out=out)
+        cached = lambda: scaled_gemm(a, b, sa, cache, out=out)
+        main = lambda: launch(a, b, pa, pb, out)
     else:
         if impl == "tile":
             from examples.ascend.deepgemm.api import fp8_gemm_nt as fn
+            from examples.ascend.deepgemm.api import _transform_sf_into_required_layout as convert
         else:
             from deep_gemm import fp8_fp4_gemm_nt as fn
+            from deep_gemm import transform_sf_into_required_layout as convert
+        fa = lambda: convert(pairs(sa), m, k, RAW, is_sfa=True)
+        fb = lambda: convert(pairs(sb), n, k, RAW, is_sfa=False)
+        pa, pb = fa(), fb()
         full = lambda: fn((a, pairs(sa)), (b, pairs(sb)), out, recipe=RAW)
         cached = lambda: fn((a, pairs(sa)), (b, pb), out, recipe=PACKED)
         main = lambda: fn((a, pa), (b, pb), out, recipe=PACKED)
@@ -98,15 +109,15 @@ def operations(impl, tensors, out):
 
 def run(bench=None):
     parser = argparse.ArgumentParser()
-    parser.add_argument("--all", action="store_true", help="smoke first, then remaining 111")
+    parser.add_argument("--all", action="store_true", help="compatibility alias, only SG01 M4096")
     parser.add_argument("--device", type=int, default=0)
     parser.add_argument("--seed", type=int, default=1214)
-    parser.add_argument("--impl", nargs="+", choices=["candidate", "tile", "deep", "stream"],
+    parser.add_argument("--impl", nargs="+", choices=["candidate", "tile", "deep"],
                         default=["candidate", "tile", "deep"] if bench else ["candidate"])
     parser.add_argument("--results", type=Path, default=Path("results"))
     parser.add_argument("--list", action="store_true")
     args = parser.parse_args()
-    cases = [SMOKE] + ([c for c in CASES if c != SMOKE] if args.all else [])
+    cases = CASES
     if args.list:
         for case in cases:
             print(*case)
@@ -125,14 +136,13 @@ def run(bench=None):
     import torch_npu
     torch.npu.set_device(args.device)
     import tilelang
-    from examples.ascend.deepgemm import api
     device = torch.device("npu", args.device)
     props = torch.npu.get_device_properties(args.device)
     name = torch.npu.get_device_name(args.device)
     cores = int(props.cube_core_num)
     info.update(name=name, cores=cores, props=str(props), torch=torch.__version__,
-                torch_npu=torch_npu.__version__, tilelang=tilelang.__file__, api=api.__file__)
-    for key, path in (("tile", api.__file__), ("deep", None)):
+                torch_npu=torch_npu.__version__, tilelang=tilelang.__file__, operator=str(Path(__file__).resolve()))
+    for key, path in (("tile", tilelang.__file__), ("deep", None)):
         if key == "deep":
             if "deep" not in args.impl:
                 continue
@@ -153,7 +163,7 @@ def run(bench=None):
     for case in cases:
         ident, m, n, k = case
         key = f"{ident}_M{m}"
-        seed = args.seed + CASES.index(case)
+        seed = args.seed
         if not enabled:
             break
         try:
@@ -170,8 +180,8 @@ def run(bench=None):
             folder = root / key / impl
             folder.mkdir(parents=True)
             row = dict(case=key, seed=seed, impl=impl, shape=[m, n, k], status="failed", errors={})
-            if impl in ("candidate", "stream"):
-                row["plan"] = vars(plan(m, n, k, cores, impl == "candidate"))
+            if impl == "candidate":
+                row["plan"] = vars(FIXED)
             ops = None
             try:
                 if impl == "deep" and int(info.get("deep_sms", -1)) != cores:

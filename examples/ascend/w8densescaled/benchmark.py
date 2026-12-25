@@ -11,9 +11,6 @@ def measure(ops, folder, row):
     from torch_npu import profiler as prof
     row["timing"] = {}
     for label, fn in ops.items():
-        if label == "sfa" and row["shape"][0] == 1 and row["impl"] in ("candidate", "stream"):
-            row["timing"][label] = {"view_only": True}
-            continue
         target = folder / label
         target.mkdir()
         for _ in range(3):

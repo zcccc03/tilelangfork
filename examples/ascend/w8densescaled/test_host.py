@@ -1,67 +1,74 @@
-"""Run without NPU, PyTorch or the compiler. Does not execute TileLang."""
+"""Host-only checks for the fixed SG01 schedule and scale addressing."""
 import ast
 from pathlib import Path
 import unittest
 
 import numpy as np
-from sg_plan import CASES, SMOKE, SHAPES, plan
+from sg_plan import CASES, FIXED as p, M, N, K
+
+
+def gather(bits, repeat):
+    src = bits.view("<u2").reshape(-1, 128 // repeat, 80)
+    idx = (np.arange(128) // repeat) * 80
+    offsets = idx[None, :] + np.arange(80)[:, None]
+    values = src.reshape(len(src), -1)[:, offsets]
+    return values.transpose(1, 0, 2).reshape(80, -1)
 
 
 class Host(unittest.TestCase):
     def test_sources(self):
         for file in Path(__file__).parent.glob("*.py"):
-            ast.parse(file.read_text(encoding="utf8"))
+            code = file.read_text(encoding="utf8")
+            ast.parse(code)
+            if file.name in ("sg_kernel.py", "scaled_gemm.py", "sg_scale.py"):
+                self.assertNotIn("deepgemm", code)
+                self.assertNotIn("deep_gemm", code)
 
     def test_grid(self):
-        self.assertEqual(len(set(CASES)), 112)
-        for _, m, n, k in CASES + [("tail", m, n, k) for n, k in SHAPES.values()
-                                   for m in (3, 17, 31, 33, 127, 129, 259)]:
-            for cores in (1, 9, 28):
-                p = plan(m, n, k, cores)
-                self.assertLessEqual(p.cores, cores)
-                self.assertLessEqual(p.l1(k), 512 * 1024)
-                self.assertLessEqual(p.bm * p.bn * 4, 128 * 1024)
-                self.assertLessEqual(max(p.bm, p.bn) * 128 * 2, 65536)
-                self.assertEqual(n % p.bn, 0)
-                self.assertEqual(k % 256, 0)
-                self.assertTrue(not p.resident or m <= p.bm)
-                total = ((m+p.bm-1)//p.bm) * (n//p.bn)
-                ids = [i*p.cores+c for c in range(p.cores)
-                       for i in range(total//p.cores + (c < total % p.cores))]
-                self.assertEqual(sorted(ids), list(range(total)))
-                self.assertFalse(plan(m, n, k, cores, False).resident)
+        self.assertEqual(CASES, [("SG01", 4096, 2304, 5120)])
+        self.assertEqual((p.bm, p.bn, p.bk, p.mad_m, p.mad_n, p.mad_k), (128,128,256,128,128,128))
+        self.assertEqual((p.num_l1_stages, p.num_l0_stages, p.num_sf_stages, p.sf_k_blocks), (3,2,2,4))
+        tiles = M // p.bm * (N // p.bn)
+        ids = [i*p.cores+c for c in range(p.cores)
+               for i in range(tiles//p.cores + (c < tiles % p.cores))]
+        self.assertEqual(sorted(ids), list(range(576)))
 
-    def test_packing_and_dot(self):
+    def test_all_scale_bytes(self):
         rng = np.random.default_rng(1214)
-        for _, m, n, k in [SMOKE, ("tail", 3, 512, 5120), ("single", 1, 32768, 1280)]:
-            a = rng.integers(-4, 5, (m, k), dtype=np.int8).astype("f")
-            b = rng.integers(-4, 5, (n, k), dtype=np.int8).astype("f")
-            sa = rng.integers(126, 129, (m, k//32), dtype=np.uint8)
-            sb = rng.integers(126, 129, (n//32, k//32), dtype=np.uint8)
-            pa = sa.view("<i2").T.copy()
-            pb = sb.view("<i2").T.repeat(32, axis=1)
-            # Probe rows across group, pair and tile boundaries.
-            cols = [0, 15, 16, 31, 32, 63, 64, 127, 128, n-1]
-            ref_a = a * np.exp2(sa.astype("f")-127).repeat(32, axis=1)
-            ref_b = b[cols] * np.exp2(sb[np.array(cols)//32].astype("f")-127).repeat(32, axis=1)
-            y = np.zeros((m, len(cols)), dtype="f")
-            for kk in range(k//256):
-                for j in range(2):
-                    for t in range(4):
-                        pair = kk*4 + j*2 + t//2
-                        shift = 8 * (t % 2)
-                        s = slice(pair*64 + t%2*32, pair*64 + t%2*32 + 32)
-                        ea = ((pa[pair].astype("i") >> shift) & 255) - 127
-                        eb = ((pb[pair, cols].astype("i") >> shift) & 255) - 127
-                        y += np.ldexp(a[:, s] @ b[cols, s].T, ea[:, None] + eb)
-            np.testing.assert_array_equal(y, ref_a @ ref_b.T)
+        for rows, repeat in ((M,1), (N,32)):
+            bits = rng.integers(0, 255, (rows//repeat, K//32), dtype=np.uint8)
+            actual = gather(bits, repeat).T.copy().view(np.uint8)
+            np.testing.assert_array_equal(actual, bits.repeat(repeat, axis=0))
 
-    def test_cancellation(self):
-        # Two dots cancel before scaling but yield -32 after the required scales.
-        x = np.ones(64, dtype="f")
-        w = np.r_[x[:32], -x[:32]]
-        self.assertEqual(x @ w, 0)
-        self.assertEqual(x @ (w * np.repeat([1., 2.], 32)), -32)
+    def test_chunks_and_dot(self):
+        rng = np.random.default_rng(1214)
+        sa = rng.integers(126,129,(M,160),dtype=np.uint8)
+        sb = rng.integers(126,129,(N//32,160),dtype=np.uint8)
+        rows, cols = [0,127,128,M-1], [0,31,32,127,128,N-1]
+        a = rng.integers(-4,5,(len(rows),K)).astype("f")
+        b = rng.integers(-4,5,(len(cols),K)).astype("f")
+        ref_a = a * np.exp2(sa[rows].astype("f")-127).repeat(32,axis=1)
+        ref_b = b * np.exp2(sb[np.array(cols)//32].astype("f")-127).repeat(32,axis=1)
+        pa, pb = gather(sa,1)[:,rows], gather(sb,32)[:,cols]
+        y = np.zeros((len(rows),len(cols)),dtype="f")
+        loads, consumed = [], []
+        for kk in range(K // p.bk):
+            if kk % p.sf_k_blocks == 0:
+                start = kk*4
+                loads.append(start)
+                fa, fb = pa[start:start+16], pb[start:start+16]
+            for j in range(2):
+                for t in range(4):
+                    q = (kk % 4)*4 + j*2 + t//2
+                    consumed.append(2*(start+q)+t%2)
+                    begin = kk*256 + j*128 + t*32
+                    s = slice(begin,begin+32)
+                    ea = ((fa[q].astype("i") >> (8*(t%2))) & 255)-127
+                    eb = ((fb[q].astype("i") >> (8*(t%2))) & 255)-127
+                    y += np.ldexp(a[:,s] @ b[:,s].T, ea[:,None]+eb)
+        self.assertEqual(loads, [0,16,32,48,64])
+        self.assertEqual(consumed, list(range(160)))
+        np.testing.assert_array_equal(y, ref_a @ ref_b.T)
 
 
 if __name__ == "__main__":

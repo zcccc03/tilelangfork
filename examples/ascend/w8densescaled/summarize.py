@@ -14,7 +14,7 @@ def summarize(root):
     for (key, impl), r in passed.items():
         if impl != "candidate":
             continue
-        for other in ("tile", "deep", "stream"):
+        for other in ("tile", "deep"):
             base = passed.get((key, other))
             if base is None:
                 continue

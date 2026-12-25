@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from functools import lru_cache
 
 import torch
-from sg_plan import SHAPES, plan
+from sg_plan import FIXED, M, N, K
 
 RAW = (1, 32, 32)
 PACKED = (1, 1, 32)
@@ -22,15 +22,17 @@ def pairs(x):
     return x.view(torch.int16)
 
 
-def transform(x, rows, k, is_a, impl="candidate"):
-    raw = pairs(x)
-    if impl == "candidate" and is_a and rows == 1:
-        return raw.as_strided((1, k // 64), (1, 1))
-    if impl == "deep":
-        from deep_gemm import transform_sf_into_required_layout as convert
-    else:
-        from examples.ascend.deepgemm.api import _transform_sf_into_required_layout as convert
-    return convert(raw, rows, k, RAW, is_sfa=is_a)
+@lru_cache(maxsize=8)
+def scale_kernel(device, is_a):
+    from sg_scale import build_scale
+    return build_scale(is_a)
+
+
+def transform(x, is_a):
+    rows = M if is_a else N
+    output = torch.empty((K // 64, rows), device=x.device, dtype=torch.int16)
+    scale_kernel(x.device, is_a)(pairs(x), output)
+    return output.t()
 
 
 @dataclass(frozen=True)
@@ -43,34 +45,32 @@ class PreparedB:
 
 def prepare_sfb(sfb):
     n, k = (d * 32 for d in sfb.shape)
-    if (n, k) not in SHAPES.values() or sfb.device.type != "npu":
+    if (n, k) != (N, K) or sfb.device.type != "npu" or sfb.device.index != torch.npu.current_device():
         raise ValueError("expected 1214 E8M0 weight scales on NPU")
     check(sfb, (n // 32, k // 32), torch.float8_e8m0fnu, sfb.device)
-    return PreparedB(transform(sfb, n, k, False), n, k)
+    return PreparedB(transform(sfb, False), n, k)
 
 
-@lru_cache(maxsize=128)
-def compiled(device, n, k, config):
+@lru_cache(maxsize=4)
+def compiled(device):
     from sg_kernel import build_dense
-    return build_dense(n, k, config)
+    if torch.npu.get_device_properties(device.index).cube_core_num != FIXED.cores:
+        raise RuntimeError("fixed SG01 requires 28 Cube cores")
+    return build_dense()
 
 
-def launch(a, b, pa, pb, out, reuse=True):
-    m, k = a.shape
-    n = b.shape[0]
-    available = torch.npu.get_device_properties(a.device.index).cube_core_num
-    cfg = plan(m, n, k, available, reuse)
-    compiled(a.device, n, k, cfg)(a, b, pa.t(), pb.t(), out)
+def launch(a, b, pa, pb, out):
+    compiled(a.device)(a, b, pa.t(), pb.t(), out)
     return out
 
 
-def scaled_gemm(a, b, sfa, sfb, *, out=None, reuse=True):
+def scaled_gemm(a, b, sfa, sfb, *, out=None):
     """C = dequant(A) @ dequant(B).T. sfb may be raw or prepare_sfb(raw)."""
     m, k = a.shape
     n = b.shape[0]
     dev = a.device
-    if (n, k) not in SHAPES.values() or dev.type != "npu" or dev.index != torch.npu.current_device():
-        raise ValueError("expected 1214 shape on current NPU")
+    if (m, n, k) != (M, N, K) or dev.type != "npu" or dev.index != torch.npu.current_device():
+        raise ValueError("expected SG01 M4096 N2304 K5120 on current NPU")
     check(a, (m, k), torch.float8_e4m3fn, dev)
     check(b, (n, k), torch.float8_e4m3fn, dev)
     check(sfa, (m, k // 32), torch.float8_e8m0fnu, dev)
@@ -85,9 +85,7 @@ def scaled_gemm(a, b, sfa, sfb, *, out=None, reuse=True):
     else:
         check(sfb, (n // 32, k // 32), torch.float8_e8m0fnu, dev)
         src = sfb
-    if not m:
-        return out
     if any(out.data_ptr() == x.data_ptr() for x in (a, b, sfa, src)):
         raise ValueError("out must not alias input")
-    pb = src if isinstance(sfb, PreparedB) else transform(src, n, k, False)
-    return launch(a, b, transform(sfa, m, k, True), pb, out, reuse)
+    pb = src if isinstance(sfb, PreparedB) else transform(src, False)
+    return launch(a, b, transform(sfa, True), pb, out)
