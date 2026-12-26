@@ -1,0 +1,71 @@
+{
+  "launches": {
+    "0": {
+      "cores": 28,
+      "span_us_mean": 181.383462620633,
+      "span_us_min": 177.01031601428986,
+      "span_us_max": 185.18301820755005,
+      "pipe_utilization": {
+        "SCALAR": 0.10821872652602182,
+        "CUBE": 0.840084425613383,
+        "MTE1": 0.740256483644014,
+        "MTE2": 0.9910123119358083,
+        "FIXP": 0.19793273066761172,
+        "FLOWCTRL": 1.3369240670451296e-05
+      },
+      "sync_stall": {
+        "CUBE": 0.63720995770104,
+        "MTE1": 0.3868724344102201,
+        "MTE2": 0.2718777566363242
+      }
+    },
+    "1": {
+      "cores": 28,
+      "span_us_mean": 170.04006398575646,
+      "span_us_min": 165.40969812870026,
+      "span_us_max": 173.56300175189972,
+      "pipe_utilization": {
+        "SCALAR": 0.11371980582412342,
+        "CUBE": 0.9001787052173486,
+        "MTE1": 0.8394074160733931,
+        "MTE2": 0.9932125037845129,
+        "FIXP": 0.20912312834965283,
+        "FLOWCTRL": 1.4264512154229899e-05
+      },
+      "sync_stall": {
+        "CUBE": 0.5954091335896777,
+        "MTE1": 0.3816219711558545,
+        "MTE2": 0.250624834340537
+      }
+    },
+    "2": {
+      "cores": 28,
+      "span_us_mean": 81.48636174902536,
+      "span_us_min": 81.42368889087811,
+      "span_us_max": 81.52726555103436,
+      "pipe_utilization": {
+        "SCALAR": 0.11594582017874154,
+        "CUBE": 0.8960164421984123,
+        "MTE1": 0.8282432462608492,
+        "MTE2": 0.9961316757930953,
+        "FIXP": 0.1906028853409501
+      },
+      "sync_stall": {
+        "CUBE": 0.5999077474407034,
+        "MTE1": 0.35175005519699687,
+        "MTE2": 0.24534632079528834
+      }
+    }
+  },
+  "method": {
+    "source": "msprof op simulator trace.json (per-core Chrome-tracing timeline)",
+    "pipe_utilization": "union(busy intervals of pipe) / kernel span",
+    "excluded": "SET_FLAG/WAIT_FLAG rows (is_duration_excluded=1) -> reported as sync_stall",
+    "cross_check": {
+      "hardware_kernel_us": 174.1,
+      "hardware_mfu_percent": 73.33,
+      "note": "simulator span and hardware kernel time agree in magnitude; CUBE utilization should be read against hardware MFU, not as us."
+    },
+    "raw_not_committed": "4.1 GB of per-core dumps; reproducible with msprof op simulator --export, checksums.txt pins inputs"
+  }
+}
