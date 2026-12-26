@@ -1,11 +1,11 @@
-"""Static SG01 NT. Each scale write owns four consecutive K tiles."""
+"""Static 1214 NT. Each scale write owns four consecutive K tiles."""
 import tilelang
 import tilelang.ascend.language as T
-from sg_plan import FIXED, M, N, K
+from sg_plan import FIXED, M, N as DEFAULT_N, K as DEFAULT_K
 
 
 @tilelang.jit
-def build_dense():
+def build_dense(N=DEFAULT_N, K=DEFAULT_K):
     p = FIXED
     bm, bn, bk = p.bm, p.bn, p.bk
     mm, mn, mk = p.mad_m, p.mad_n, p.mad_k
@@ -16,7 +16,7 @@ def build_dense():
     pairs = K // 64
     fp8 = "float8_e4m3fn"
     assert M % bm == N % bn == 0 and mk % 64 == 0
-    assert (mm, mn) == (bm, bn) and K % (bk * chunk) == 0 and bk % mk == 0
+    assert (mm, mn) == (bm, bn) and K % bk == 0 and bk % mk == 0
 
     @T.prim_func
     def dense_1214(
@@ -57,9 +57,11 @@ def build_dense():
                         T.copy(b[ni:ni+bn, base:base+bk], xb)
                     if local == 0:
                         start = kk * (bk // 64)
+                        # K=1280/2304 end with one BK. Only load the four live pairs.
+                        count = width if pairs % width == 0 else T.min(width, pairs - start)
                         with T.Task():
-                            T.copy(sa[start:start+width, mi:mi+bm], fa, transpose=True)
-                            T.copy(sb[start:start+width, ni:ni+bn], fb, transpose=True)
+                            T.copy(sa[start:start+count, mi:mi+bm], fa[0:bm, 0:count], transpose=True)
+                            T.copy(sb[start:start+count, ni:ni+bn], fb[0:bn, 0:count], transpose=True)
                     with T.Stage(0):
                         for j in T.serial(bk // mk, annotations={"multi_buffer_eligible": [la, lb, ua, ub]}):
                             with T.Stage(0):

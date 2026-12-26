@@ -22,3 +22,17 @@ class Plan:
 
 
 FIXED = Plan()
+
+# One run per distinct (N,K). Gate and Up share the same projection shape.
+PROJECTIONS = {
+    "SG01": ("Shared Gate / Up", 2304, 5120),
+    "SG02": ("Shared Down", 5120, 2304),
+    "SG03": ("Attention WQ_A", 1280, 5120),
+    "SG04": ("Attention WQ_B", 32768, 1280),
+    "SG05": ("Attention WKV", 512, 5120),
+    "SG06": ("Attention WO_B", 5120, 8192),
+    "SG07": ("Indexer WQ_B", 4096, 1280),
+    "SG08": ("Engram WKV", 25600, 6144),
+    "SG09": ("DSpark Main Projection", 5120, 15360),
+}
+SUPPORTED = frozenset((n, k) for _, n, k in PROJECTIONS.values())

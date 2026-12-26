@@ -4,7 +4,7 @@ from pathlib import Path
 import unittest
 
 import numpy as np
-from sg_plan import CASES, FIXED as p, M, N, K
+from sg_plan import CASES, FIXED as p, M, N, K, PROJECTIONS, SUPPORTED
 
 
 def gather(bits, repeat):
@@ -35,6 +35,31 @@ class Host(unittest.TestCase):
         self.assertEqual((p.cores, tiles), (28, 126))
         self.assertEqual(sorted(ids), list(range(126)))
         self.assertEqual(np.bincount(np.array(ids) % p.cores).tolist(), [5] * 14 + [4] * 14)
+
+    def test_nk_matrix(self):
+        self.assertEqual(len(SUPPORTED), 9)
+        rng = np.random.default_rng(1214)
+        for key, (_, n, k) in PROJECTIONS.items():
+            with self.subTest(case=key):
+                self.assertEqual((n % p.bn, k % p.bk), (0, 0))
+                pairs = k // 64
+                pitch = (pairs + 15) // 16 * 16
+                self.assertLess(127*pitch + pairs - 1, 65536)
+                for rows, repeat in ((M, 1), (n, 32)):
+                    raw = rng.integers(0, 65536, (rows//repeat, pairs), dtype=np.uint16)
+                    ub = np.pad(raw, ((0, 0), (0, pitch-pairs))).reshape(rows//128, -1)
+                    idx = (np.arange(128)//repeat)*pitch
+                    actual = ub[:, idx[:, None]+np.arange(pairs)].reshape(rows, pairs)
+                    np.testing.assert_array_equal(actual, raw.repeat(repeat, axis=0))
+                consumed = []
+                for kk in range(k//p.bk):
+                    if kk % 4 == 0:
+                        loaded = range(kk*4, min(kk*4+16, pairs))
+                    consumed.extend(loaded[(kk%4)*4:(kk%4+1)*4])
+                self.assertEqual(consumed, list(range(pairs)))
+                tiles = (M//p.bm)*(n//p.bn)
+                self.assertEqual(sorted(i*p.cores+c for c in range(p.cores)
+                                        for i in range(tiles//p.cores + (c < tiles%p.cores))), list(range(tiles)))
 
     def test_buffer_budget(self):
         data = (p.bm + p.bn) * p.bk * p.num_l1_stages

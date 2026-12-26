@@ -107,7 +107,7 @@ def operations(impl, tensors, out):
     return dict(full=full, cached=cached, main=main, sfa=fa, sfb=fb)
 
 
-def run(bench=None):
+def run(bench=None, cases=CASES):
     parser = argparse.ArgumentParser()
     parser.add_argument("--all", action="store_true", help="compatibility alias, only SG01 M3584")
     parser.add_argument("--device", type=int, default=0)
@@ -117,7 +117,6 @@ def run(bench=None):
     parser.add_argument("--results", type=Path, default=Path("results"))
     parser.add_argument("--list", action="store_true")
     args = parser.parse_args()
-    cases = CASES
     if args.list:
         for case in cases:
             print(*case)
