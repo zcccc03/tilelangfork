@@ -1,11 +1,11 @@
 # SG01 · 固定分块 A8W8 Dense Scaled GEMM
 
-当前仅优化 Ascend 950PR 28 Cube、TP=1、M=4096、N=2304、K=5120。旧版 M128 的结果留在 results 中，本版尚待上机。
+当前仅优化 Ascend 950PR 28 Cube、TP=1、M=3584、N=2304、K=5120。旧版 M128 和 M4096 的结果留在 results 中，本版尚待上机。
 
-- A[4096,5120]、B[2304,5120] 为连续 E4M3FN，NT。SFA[4096,160]、SFB[72,160] 为 E8M0 反量化乘数。每 K32 沿 A 单行和 B 32 行共享 scale。FP32 累加，最终输出 BF16，无 bias、无旧 C。接口只接受当前 NPU 上零偏移的连续输入。
-- sg_plan.py 只有固定参数。BM/BN/BK 为 128/128/256，MAD 为 128/128/128。L1 数据三级，L0 两级，Scale 两级。32×18 个输出块由 28 核轮转，16 核各 21 块、12 核各 20 块。
-- sg_scale.py 独立实现 AIV 转换。相邻指数按小端 int16 位视图成对，A 每核读 128 行、B 每核读 4 行。每个向量收集 128 个值，B 的 lane 右移 5 位选行，合并转置和广播。写 GM [80,4096] 和 [80,2304]。缓存 SFB 占 360 KiB，原始为 11.25 KiB。缓存随权重 Scale 变化重新生成。
-- sg_kernel.py 在 kk=0、4、8、12、16 搬运双方 Scale。每侧一次搬 16×128 个 int16（4 KiB），转置入 L1，覆盖 4 个 BK、8 次 MAD。每次 MAD 取 2 对指数，局部偏移为 (kk%4)*4+j*2。数据占用 192 KiB L1，双方 Scale 共 16 KiB L1，未计编译器额外开销。
+- A[3584,5120]、B[2304,5120] 为连续 E4M3FN，NT。SFA[3584,160]、SFB[72,160] 为 E8M0 反量化乘数。每 K32 沿 A 单行和 B 32 行共享 scale。FP32 累加，最终输出 BF16，无 bias、无旧 C。接口只接受当前 NPU 上零偏移的连续输入。
+- sg_plan.py 只有固定参数。参考 [example_gemm.py](../example_gemm.py) 的 FP8 分块和两级流水。BM/BN/BK 为 256/256/256。MX 路径显式设置 MAD 为 256/256/128，L1 数据、L0A/B、Scale 均为双缓冲。保留 28 核及原轮转顺序。14×9 共 126 个输出块，前 14 核各 5 块，其余 14 核各 4 块。
+- sg_scale.py 独立实现 AIV 转换。相邻指数按小端 int16 位视图成对，A 每核读 128 行、B 每核读 4 行。每个向量收集 128 个值，B 的 lane 右移 5 位选行，合并转置和广播。写 GM [80,3584] 和 [80,2304]。缓存 SFB 占 360 KiB，原始为 11.25 KiB。缓存随权重 Scale 变化重新生成。
+- sg_kernel.py 在 kk=0、4、8、12、16 搬运双方 Scale。每侧一次搬 16×256 个 int16（8 KiB），转置入 L1，覆盖 4 个 BK、8 次 MAD。每次 MAD 取 2 对指数，局部偏移为 (kk%4)*4+j*2。L1 数据 256 KiB，双方 Scale 共 32 KiB。L0A 和 L0B 数据各占 64 KiB，L0C 单缓冲占 256 KiB。容量按声明计算，实际分配和流水待编译验证。
 
 ```python
 from scaled_gemm import scaled_gemm, prepare_sfb
@@ -29,4 +29,4 @@ python -B benchmark.py --device 0 --impl candidate tile deep
 python -B summarize.py results/bench-实际运行编号
 ```
 
---all 兼容旧命令，也只执行 SG01 M4096。主机测试核验所有 Scale 字节、分核及跨批点积。设备验证先独立核对两侧转换的每个字节，再用独立 CPU FP32 解量化 matmul 转 BF16 校验 full、cached 和 main。固定种子 1214，指数取 126–128，输入整数取 -4 到 4，因此要求精确匹配。每个计时范围预热 3 次、采样 5 次，记录设备事件微秒和 profiler 任务。sfa、sfb 为独立转换，full 已包含两项，cached 缓存 B，main 预排双方。保留失败和实际任务信息，核对硬件、启动数和原始记录后再评估收益。
+--all 兼容旧命令，也只执行 SG01 M3584。主机测试核验所有 Scale 字节、分核及跨批点积。设备验证先独立核对两侧转换的每个字节，再用独立 CPU FP32 解量化 matmul 转 BF16 校验 full、cached 和 main。固定种子 1214，指数取 126–128，输入整数取 -4 到 4，因此要求精确匹配。每个计时范围预热 3 次、采样 5 次，记录设备事件微秒和 profiler 任务。sfa、sfb 为独立转换，full 已包含两项，cached 缓存 B，main 预排双方。保留失败和实际任务信息，核对硬件、启动数和原始记录后再评估收益。

@@ -15,6 +15,7 @@ def build_dense():
     width = chunk * bk // 64
     pairs = K // 64
     fp8 = "float8_e4m3fn"
+    assert M % bm == N % bn == 0 and mk % 64 == 0
     assert (mm, mn) == (bm, bn) and K % (bk * chunk) == 0 and bk % mk == 0
 
     @T.prim_func
@@ -36,6 +37,8 @@ def build_dense():
             ub = T.alloc_l0b_sf(lb, sf_dtype="int16")
             acc = T.alloc_l0c((mm, mn), "float32")
             T.annotate_buffer_versions({
+                # A full 256x256 FP32 accumulator occupies all 256 KiB of L0C.
+                acc: 1,
                 xa: p.num_l1_stages, xb: p.num_l1_stages,
                 fa: (p.num_sf_stages, "write_counter"),
                 fb: (p.num_sf_stages, "write_counter"),

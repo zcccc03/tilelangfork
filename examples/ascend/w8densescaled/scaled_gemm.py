@@ -70,7 +70,7 @@ def scaled_gemm(a, b, sfa, sfb, *, out=None):
     n = b.shape[0]
     dev = a.device
     if (m, n, k) != (M, N, K) or dev.type != "npu" or dev.index != torch.npu.current_device():
-        raise ValueError("expected SG01 M4096 N2304 K5120 on current NPU")
+        raise ValueError("expected SG01 M3584 N2304 K5120 on current NPU")
     check(a, (m, k), torch.float8_e4m3fn, dev)
     check(b, (n, k), torch.float8_e4m3fn, dev)
     check(sfa, (m, k // 32), torch.float8_e8m0fnu, dev)

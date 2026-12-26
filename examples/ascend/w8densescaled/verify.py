@@ -109,7 +109,7 @@ def operations(impl, tensors, out):
 
 def run(bench=None):
     parser = argparse.ArgumentParser()
-    parser.add_argument("--all", action="store_true", help="compatibility alias, only SG01 M4096")
+    parser.add_argument("--all", action="store_true", help="compatibility alias, only SG01 M3584")
     parser.add_argument("--device", type=int, default=0)
     parser.add_argument("--seed", type=int, default=1214)
     parser.add_argument("--impl", nargs="+", choices=["candidate", "tile", "deep"],

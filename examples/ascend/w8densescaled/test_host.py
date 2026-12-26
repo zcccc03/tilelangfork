@@ -25,13 +25,25 @@ class Host(unittest.TestCase):
                 self.assertNotIn("deep_gemm", code)
 
     def test_grid(self):
-        self.assertEqual(CASES, [("SG01", 4096, 2304, 5120)])
-        self.assertEqual((p.bm, p.bn, p.bk, p.mad_m, p.mad_n, p.mad_k), (128,128,256,128,128,128))
-        self.assertEqual((p.num_l1_stages, p.num_l0_stages, p.num_sf_stages, p.sf_k_blocks), (3,2,2,4))
+        self.assertEqual(CASES, [("SG01", 3584, 2304, 5120)])
+        self.assertEqual((p.bm, p.bn, p.bk, p.mad_m, p.mad_n, p.mad_k), (256,256,256,256,256,128))
+        self.assertEqual((p.num_l1_stages, p.num_l0_stages, p.num_sf_stages, p.sf_k_blocks), (2,2,2,4))
         tiles = M // p.bm * (N // p.bn)
         ids = [i*p.cores+c for c in range(p.cores)
                for i in range(tiles//p.cores + (c < tiles % p.cores))]
-        self.assertEqual(sorted(ids), list(range(576)))
+        self.assertEqual((M % p.bm, N % p.bn), (0, 0))
+        self.assertEqual((p.cores, tiles), (28, 126))
+        self.assertEqual(sorted(ids), list(range(126)))
+        self.assertEqual(np.bincount(np.array(ids) % p.cores).tolist(), [5] * 14 + [4] * 14)
+
+    def test_buffer_budget(self):
+        data = (p.bm + p.bn) * p.bk * p.num_l1_stages
+        scales = (p.bm + p.bn) * (p.sf_k_blocks * p.bk // 64) * 2 * p.num_sf_stages
+        self.assertEqual((data, scales), (256 * 1024, 32 * 1024))
+        self.assertLessEqual(data + scales, 512 * 1024)
+        for rows in (p.mad_m, p.mad_n):
+            self.assertEqual(rows * p.mad_k * p.num_l0_stages, 64 * 1024)
+        self.assertEqual(p.bm * p.bn * 4, 256 * 1024)
 
     def test_all_scale_bytes(self):
         rng = np.random.default_rng(1214)
@@ -44,7 +56,7 @@ class Host(unittest.TestCase):
         rng = np.random.default_rng(1214)
         sa = rng.integers(126,129,(M,160),dtype=np.uint8)
         sb = rng.integers(126,129,(N//32,160),dtype=np.uint8)
-        rows, cols = [0,127,128,M-1], [0,31,32,127,128,N-1]
+        rows, cols = [0,127,128,255,256,M-1], [0,31,32,127,128,255,256,N-1]
         a = rng.integers(-4,5,(len(rows),K)).astype("f")
         b = rng.integers(-4,5,(len(cols),K)).astype("f")
         ref_a = a * np.exp2(sa[rows].astype("f")-127).repeat(32,axis=1)
