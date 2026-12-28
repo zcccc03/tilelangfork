@@ -1,0 +1,21 @@
+case,batch,seed,op,g,m,n,k,tile,cores,pattern,soc,rule,calc_diff,mismatches,nonfinite,max_abs,rel_l2,precision_pass
+04,0,1214,dense,1,128,128,3072,128,1,random,Ascend950PR_9589,diff<1e-5,0.0,51,0,0.125,0.00010585781234410645,True
+07,0,1214,batch,3,256,256,3072,256,3,random,Ascend950PR_9589,diff<1e-5,0.0,193,0,0.125,0.00010307439098376587,True
+07,1,1215,batch,3,256,256,3072,256,3,random,Ascend950PR_9589,diff<1e-5,0.0,200,0,0.125,8.76450989146528e-05,True
+07,2,1216,batch,3,256,256,3072,256,3,random,Ascend950PR_9589,diff<1e-5,0.0,213,0,0.125,9.869410587690169e-05,True
+dense-int,0,1214,dense,1,256,256,1024,256,1,int,Ascend950PR_9589,exact BF16,0.0,0,0,0.0,0.0,True
+dense-tailA,0,1214,dense,1,256,256,1280,256,1,scaleA,Ascend950PR_9589,exact BF16,0.0,0,0,0.0,0.0,True
+dense-tailB,0,1214,dense,1,256,256,2304,256,1,scaleB,Ascend950PR_9589,exact BF16,0.0,0,0,0.0,0.0,True
+dense-tiles,0,1214,dense,1,512,512,3072,256,1,both,Ascend950PR_9589,exact BF16,0.0,0,0,0.0,0.0,True
+batch-int,0,1214,batch,3,256,256,1024,256,1,int,Ascend950PR_9589,exact BF16,0.0,0,0,0.0,0.0,True
+batch-int,1,1215,batch,3,256,256,1024,256,1,int,Ascend950PR_9589,exact BF16,0.0,0,0,0.0,0.0,True
+batch-int,2,1216,batch,3,256,256,1024,256,1,int,Ascend950PR_9589,exact BF16,0.0,0,0,0.0,0.0,True
+batch-tailA,0,1214,batch,3,256,256,1280,256,1,scaleA,Ascend950PR_9589,exact BF16,0.0,0,0,0.0,0.0,True
+batch-tailA,1,1215,batch,3,256,256,1280,256,1,scaleA,Ascend950PR_9589,exact BF16,0.0,0,0,0.0,0.0,True
+batch-tailA,2,1216,batch,3,256,256,1280,256,1,scaleA,Ascend950PR_9589,exact BF16,0.0,0,0,0.0,0.0,True
+batch-tailB,0,1214,batch,3,256,256,2304,256,1,scaleB,Ascend950PR_9589,exact BF16,0.0,0,0,0.0,0.0,True
+batch-tailB,1,1215,batch,3,256,256,2304,256,1,scaleB,Ascend950PR_9589,exact BF16,0.0,0,0,0.0,0.0,True
+batch-tailB,2,1216,batch,3,256,256,2304,256,1,scaleB,Ascend950PR_9589,exact BF16,0.0,0,0,0.0,0.0,True
+batch-tiles,0,1214,batch,3,512,512,3072,256,1,both,Ascend950PR_9589,exact BF16,0.0,0,0,0.0,0.0,True
+batch-tiles,1,1215,batch,3,512,512,3072,256,1,both,Ascend950PR_9589,exact BF16,0.0,0,0,0.0,0.0,True
+batch-tiles,2,1216,batch,3,512,512,3072,256,1,both,Ascend950PR_9589,exact BF16,0.0,0,0,0.0,0.0,True

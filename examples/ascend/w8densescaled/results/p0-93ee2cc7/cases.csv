@@ -1,0 +1,11 @@
+case,folder,exit_ok,source_ok,script_ok,marker_ok,scales_ok,finished,shape_ok,count_ok,device_ok,accuracy_ok,passed
+04,/tmp/w8-p0-OtFgHc,True,True,True,True,True,True,True,True,True,True,True
+07,/tmp/w8-p0-A5hzrs,True,True,True,True,True,True,True,True,True,True,True
+dense-int,/tmp/w8-p0-wSpWoW,True,True,True,True,True,True,True,True,True,True,True
+dense-tailA,/tmp/w8-p0-T8VDKc,True,True,True,True,True,True,True,True,True,True,True
+dense-tailB,/tmp/w8-p0-vImFBN,True,True,True,True,True,True,True,True,True,True,True
+dense-tiles,/tmp/w8-p0-sRYbPL,True,True,True,True,True,True,True,True,True,True,True
+batch-int,/tmp/w8-p0-4BY1yx,True,True,True,True,True,True,True,True,True,True,True
+batch-tailA,/tmp/w8-p0-mkswX0,True,True,True,True,True,True,True,True,True,True,True
+batch-tailB,/tmp/w8-p0-K3QuCQ,True,True,True,True,True,True,True,True,True,True,True
+batch-tiles,/tmp/w8-p0-hsDTTj,True,True,True,True,True,True,True,True,True,True,True

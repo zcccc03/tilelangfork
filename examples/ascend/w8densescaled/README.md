@@ -1,3 +1,42 @@
+# Ascend 950PR A8W8 Dense 与 Batch Scaled GEMM
+
+## P0 基础功能回归（WSL Docker 仿真）
+
+[93ee2cc7](https://github.com/zcccc03/tilelangfork/commit/93ee2cc70328444dbc9febbbb6343aaf5f1cdbfa) 在 `Ascend950PR_9589` CA Model 上通过 **10/10 例、20/20 个 batch**。两侧 Scale 打包均逐字节一致，所有输出均有限。4 个随机批次通过误差阈值，16 个确定性批次的 BF16 输出与 CPU 参考逐元素一致。
+
+- [逐例验收表](results/p0-93ee2cc7/cases.csv) · [逐批精度](results/p0-93ee2cc7/precision.csv) · [源码哈希、退出码和详细指标](results/p0-93ee2cc7/audit.json)
+- [原始证据包](results/p0-93ee2cc7/evidence.zip) 包含总日志、脚本快照和各例的 `direct.log`、`metrics.json`、`passed`。包内 audit.py 仅记录该次本地归档过程，复跑请使用本目录的 [sim_w8_p0.py](sim_w8_p0.py)。
+
+### 运行方法
+
+在 Windows PowerShell 或 WSL 进入本目录。主机使用 Python 3，生成器自检需 NumPy。仿真要求 WSL 内 Docker 容器 `zcc` 已启动，仓库挂载至 `/workspace/code/w8densescaled`。脚本通过标准输入传入测试程序，实际加载的内核来自该挂载目录，复跑前应确认它对应待测版本。容器需具备 `/root/.tilelang_env.sh` 中的 `set_sim`、CANN CA Model、TileLang Ascend、torch_npu、支持 E4M3FN 和 E8M0 的 PyTorch 及 NumPy。
+
+```bash
+python -B sim_w8_p0.py --list
+python -B sim_w8_p0.py --self-test
+python -B sim_w8_p0.py
+python -B sim_w8_p0.py dense-tailA batch-tiles
+```
+
+前两条只列出用例和检查生成器。第三条串行执行全部 10 例，第四条演示指定用例复跑，名称区分大小写。每例启动独立进程，打印容器目录 `/tmp/w8-p0-XXXXXX`。先看末尾的 `exit codes`，再按目录核对日志、指标和成功标记。任一用例失败时脚本返回非零。容器临时文件不会自动写回仓库，留存新结果时请复制到新的版本目录。
+
+| Dense 用例 | Batch 用例 | M×N×K | 检查重点 |
+|---|---|---|---|
+| 04 | 07 | 128×128×3072 / 256×256×3072 | 有限 E4M3FN 随机输入，07 启动 3 核 |
+| dense-int | batch-int | 256×256×1024 | 整数输入、单位 Scale、完整 4 个 BK |
+| dense-tailA | batch-tailA | 256×256×1280 | 仅 A Scale 变化，末批剩 1 个 BK |
+| dense-tailB | batch-tailB | 256×256×2304 | 仅 B Scale 变化，检查 N32 广播和末批 |
+| dense-tiles | batch-tiles | 512×512×3072 | 两侧 Scale 变化，单核连续处理 4 或 12 个输出块 |
+
+Dense 的 G=1，Batch 的 G=3。除 07 外均使用 1 核。脚本仅在子进程内特化尺寸、分块与核数，保留 BK=256、MAD_K=128、每批 4 个 BK 的 Scale 加载和双缓冲。直接调用 `build_scale` 和 `build_dense` 或 `build_batch`，覆盖打包、计算及批次索引。生产尺寸、公开 API、缓存路径和实机性能需另行验证。
+
+### 验收规则
+
+每批种子为 1214 加从 0 开始的批次号。CPU 独立解量化后用 FP32 矩阵乘并转 BF16。每例均先核验 SFA 和 SFB 的实际打包字节，逐批拒绝非有限输出。
+
+- 04 和 07 按 FP32 `calc_diff < 1e-5` 判定。输入覆盖有限 E4M3FN 编码，Scale 从 2⁻⁹、2⁻⁸、2⁻⁷ 取值。本次 4 批的 calc_diff 均为 0，最大绝对误差均为 0.125。FP32 指标舍入到 0 仍可能有逐元素差异，详见 precision.csv 的 mismatches 和 rel_l2。
+- 其余 8 例采用 BF16 零容差（`rtol=0, atol=0`），任何不一致元素均失败。
+
 ## 固定 M3584 多组 N/K 测试
 
 在本目录及已配置的 950PR 28 Cube 环境执行 `python -B bench_nk.py --device 0`。脚本复用同目录的内核和验证模块，需拉取整个分支。只需候选算子环境，无需 DeepGEMM。先运行 `python -B bench_nk.py --list` 查看清单。仅测尾批用 `--cases SG02 SG04 SG07`。
@@ -6,7 +45,7 @@
 
 K=1280 和 2304 最后只加载 4 对 Scale，AIV 输入 UB 行按 16 对向上对齐，GM 保持原尺寸。其他规格沿用完整 16 对。主核固定参数不变。
 
-# SG01 · 固定分块 A8W8 Dense Scaled GEMM
+## SG01 · 固定分块 A8W8 Dense Scaled GEMM
 
 单例默认测试 Ascend 950PR 28 Cube、TP=1、M=3584、N=2304、K=5120。旧版 M128 和 M4096 的结果留在 results 中，本版尚待上机。
 
@@ -22,7 +61,7 @@ cached_b = prepare_sfb(sfb)
 scaled_gemm(a, b, sfa, cached_b, out=c)
 ```
 
-## 验收
+### Dense 实机验收
 
 在本目录运行。使用已加载 CANN 的 950PR 环境，匹配仓库的 TileLang Ascend、torch_npu 及支持 E8M0 的 PyTorch。候选核不依赖两个 DeepGEMM 转换实现。对标另需构建 tilelang_deepgemm_heuristics 并安装 deep_gemm。原版 tile 和 deep 的转换只用于各自的基线。
 
@@ -37,7 +76,7 @@ python -B benchmark.py --device 0 --impl candidate tile deep
 python -B summarize.py results/bench-实际运行编号
 ```
 
---all 兼容旧命令，也只执行 SG01 M3584。主机测试核验所有 Scale 字节、分核及跨批点积。设备验证先独立核对两侧转换的每个字节，再用独立 CPU FP32 解量化 matmul 转 BF16 校验 full、cached 和 main。固定种子 1214，指数取 126–128，输入整数取 -4 到 4，因此要求精确匹配。每个计时范围预热 3 次、采样 5 次，记录设备事件微秒和 profiler 任务。sfa、sfb 为独立转换，full 已包含两项，cached 缓存 B，main 预排双方。保留失败和实际任务信息，核对硬件、启动数和原始记录后再评估收益。
+--all 兼容旧命令，也只执行 SG01 M3584。主机测试核验所有 Scale 字节、分核及跨批点积。设备验证先独立核对两侧转换的每个字节，再用独立 CPU FP32 解量化 matmul 转 BF16 校验 full、cached 和 main。默认种子 1214，输入和 Scale 采样同 P0 随机用例，三条路径各自要求输出有限且 `calc_diff < 1e-5`。每个计时范围预热 3 次、采样 5 次，记录设备事件微秒和 profiler 任务。sfa、sfb 为独立转换，full 已包含两项，cached 缓存 B，main 预排双方。保留失败和实际任务信息，核对硬件、启动数和原始记录后再评估收益。
 
 ## Batch Scaled GEMM
 
@@ -59,4 +98,4 @@ python -B bench_batch.py --device 0 --bench
 python -B bench_batch.py --device 0 --case SG02 --g 3 --bench
 ```
 
-逐批使用 seed+g（g 从 0 起），完成两侧 Scale 字节校验和 CPU FP32 参考对照。缓存和预排结果与已验证输出逐元素比较。--bench 在通过后按 Dense 的 3 次预热、5 次采样采集性能。结果写入独立 results/batch-* 目录，主核有效吞吐按 2GMNK 计算。主机检查只验证调度和索引，Batch 设备编译、正确性及性能待测。
+逐批使用 seed+g（g 从 0 起），完成两侧 Scale 字节校验和 CPU FP32 参考对照。full、cached 和 main 分别对照每批独立的 CPU 参考结果，逐批要求输出有限且 `calc_diff < 1e-5`。--bench 在通过后按 Dense 的 3 次预热、5 次采样采集性能。结果写入独立 results/batch-* 目录，主核有效吞吐按 2GMNK 计算。主机检查只验证调度和索引，Batch 设备编译、正确性及性能待测。
