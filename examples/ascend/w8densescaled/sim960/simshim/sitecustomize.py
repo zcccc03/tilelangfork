@@ -36,6 +36,10 @@ if os.environ.get("SIM92_960_HACKS") == "bridge92":
     _shim_dir = os.path.dirname(os.path.abspath(__file__))
     _pre = ["-D__BISHENG_CCEC__", "-I", os.path.join(_shim_dir, "inc")]
     _extra = ["-include", os.path.join(_shim_dir, "cube_capi_bridge_9201.h")]
+    # SIM92_OPT_LEVEL=<N>: replace tilelang's default -O2 (e.g. 0) to tell a bisheng optimisation
+    # miscompile apart from codegen / algorithm issues. Use a separate TILELANG_CACHE_DIR per level:
+    # the kernel cache key does not include this flag.
+    _opt = os.environ.get("SIM92_OPT_LEVEL")
 
     def _patch_bisheng():
         try:
@@ -47,6 +51,8 @@ if os.environ.get("SIM92_960_HACKS") == "bridge92":
 
             def _patched(npu_arch=None, options=None):
                 res = _orig(npu_arch, options)
+                if _opt is not None:
+                    res = [f"-O{_opt}" if r in ("-O0", "-O1", "-O2", "-O3", "-Os") else r for r in res]
                 # the shadow -I must precede tilelang's own -I<repo>/src
                 return [*_pre, *res, *_extra]
 
@@ -63,7 +69,7 @@ if os.environ.get("SIM92_960_HACKS") == "bridge92":
             _b._run_command = _run
         if os.environ.get("W8_SHIM_VERBOSE"):
             print(f"[simshim] bisheng options patched (prepend {_pre}, append {_extra}, "
-                  f"drop cvlink-mmap flag)", file=sys.stderr)
+                  f"opt={_opt if _opt is not None else 'default'}, drop cvlink-mmap flag)", file=sys.stderr)
 
     def _audit(event, args):
         if event == "import" and args and args[0] == "tilelang.contrib.bisheng":
