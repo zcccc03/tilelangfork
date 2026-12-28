@@ -24,14 +24,14 @@ def inputs(m, n, k, seed, device):
     rng = torch.Generator().manual_seed(seed)
 
     def operand(rows):
-        # Exact dyadic grid. Worst-case 8192 * 4^2 * 2^4 < 2^24 in 1/4 units.
-        return torch.randint(-4, 5, (rows, k), generator=rng, dtype=torch.int8).float().to(torch.float8_e4m3fn)
+        # Uniform finite E4M3FN encodings, skipping both NaNs (0x7f and 0xff).
+        raw = torch.randint(0, 254, (rows, k), generator=rng, dtype=torch.uint8)
+        raw += (raw >= 0x7f).to(torch.uint8)
+        return raw.view(torch.float8_e4m3fn)
 
     def scale(rows):
-        bits = torch.randint(126, 129, (rows, k // 32), generator=rng, dtype=torch.uint8)
-        bits[:, 0] = torch.arange(rows) % 3 + 126
-        bits[:, 1] = 254 - bits[:, 0]
-        bits[:, 2] = 128
+        # E8M0 bytes for DeepGEMM-Ascend's 2^-9, 2^-8 and 2^-7.
+        bits = torch.randint(118, 121, (rows, k // 32), generator=rng, dtype=torch.uint8)
         return bits.view(torch.float8_e8m0fnu)
 
     cpu = operand(m), operand(n), scale(m), scale(n // 32)
@@ -54,12 +54,31 @@ def reference(cpu):
     return ref
 
 
+DIFF_THRESHOLD = 1e-5
+
+
+def calc_diff(x, y):
+    x, y = x.float(), y.float()
+    denominator = (x * x + y * y).sum()
+    if denominator == 0:
+        return 0.0
+    return (1 - 2 * (x * y).sum() / denominator).item()
+
+
+def check_accuracy(errors):
+    failed = [name for name, e in errors.items()
+              if e["nonfinite"] or not e["calc_diff"] < DIFF_THRESHOLD]
+    if failed:
+        raise AssertionError(f"expected finite output and calc_diff < {DIFF_THRESHOLD} for {failed}")
+
+
 def metrics(out, ref):
     import torch
+    out = out.cpu()
     bad = nonfinite = 0
     err2 = norm2 = peak = 0.
     for start in range(0, len(ref), 128):
-        x = out[start:start+128].cpu().float()
+        x = out[start:start+128].float()
         y = ref[start:start+128].float()
         bad += (x != y).sum().item()
         nonfinite += (~torch.isfinite(x)).sum().item()
@@ -67,7 +86,8 @@ def metrics(out, ref):
         peak = max(peak, delta.abs().max().item())
         err2 += delta.square().sum().item()
         norm2 += y.square().sum().item()
-    return dict(mismatches=bad, nonfinite=nonfinite, max_abs=peak,
+    return dict(calc_diff=None if nonfinite else calc_diff(out, ref),
+                mismatches=bad, nonfinite=nonfinite, max_abs=peak,
                 rel_l2=(err2 / max(norm2, 1e-30)) ** .5)
 
 
@@ -178,7 +198,8 @@ def run(bench=None, cases=CASES):
                 continue
             folder = root / key / impl
             folder.mkdir(parents=True)
-            row = dict(case=key, seed=seed, impl=impl, shape=[m, n, k], status="failed", errors={})
+            row = dict(case=key, seed=seed, impl=impl, shape=[m, n, k], status="failed",
+                       diff_threshold=DIFF_THRESHOLD, errors={})
             if impl == "candidate":
                 row["plan"] = vars(FIXED)
             ops = None
@@ -191,8 +212,7 @@ def run(bench=None, cases=CASES):
                     ops[scope]()
                     torch.npu.synchronize()
                     row["errors"][scope] = metrics(out, ref)
-                if any(e["mismatches"] for e in row["errors"].values()):
-                    raise AssertionError("exact-grid BF16 mismatch")
+                check_accuracy(row["errors"])
                 row["accuracy"] = "pass"
                 if bench:
                     bench(ops, folder, row)

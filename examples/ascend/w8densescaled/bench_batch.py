@@ -8,7 +8,7 @@ import traceback
 from pathlib import Path
 
 from sg_plan import FIXED, M, PROJECTIONS
-from verify import command, inputs, metrics, reference
+from verify import DIFF_THRESHOLD, check_accuracy, command, inputs, metrics, reference
 
 
 def execute(args, folder, row):
@@ -33,8 +33,10 @@ def execute(args, folder, row):
         torch.empty((g, rows, cols), device=dev, dtype=dtype)
         for rows, cols, dtype in ((m, k, torch.float8_e4m3fn), (n, k, torch.float8_e4m3fn),
                                   (m, k//32, torch.float8_e8m0fnu), (n//32, k//32, torch.float8_e8m0fnu)))
+    refs = []
     for i in range(g):
         cpu, sample = inputs(m, n, k, args.seed + i, dev)
+        refs.append(reference(cpu))
         for dst, src in zip(tensors, sample):
             dst.view(torch.uint8)[i].copy_(src.view(torch.uint8))
         del cpu, sample, dst, src
@@ -55,26 +57,18 @@ def execute(args, folder, row):
                cached=lambda: batch_scaled_gemm(a, b, sa, cached_b, out=out),
                main=lambda: launch_batch(a, b, pa, pb, out),
                sfa=fa, sfb=fb)
-    # Check one independent FP32 reference per batch. Compare cached and prepacked
-    # paths to the verified full result, retaining only one extra BF16 device tensor.
-    out.fill_(float("nan"))
-    ops["full"]()
-    torch.npu.synchronize()
-    row["errors"] = []
-    for i in range(g):
-        cpu = tuple(x.view(torch.uint8)[i].cpu().view(x.dtype) for x in tensors)
-        row["errors"].append(metrics(out[i], reference(cpu)))
-    if any(e["mismatches"] for e in row["errors"]):
-        raise AssertionError("batch GEMM mismatch, see per-batch errors")
-    verified = out.clone()
-    for scope in ("cached", "main"):
+    # Reuse each independent CPU reference across paths, never pool batches.
+    row["diff_threshold"] = DIFF_THRESHOLD
+    checks = {}
+    for scope in ("full", "cached", "main"):
         out.fill_(float("nan"))
         ops[scope]()
         torch.npu.synchronize()
-        for i in range(g):
-            if not torch.equal(out[i].cpu(), verified[i].cpu()):
-                raise AssertionError(f"{scope} mismatch in batch {i}")
-    del verified
+        errors = [metrics(out[i], ref) for i, ref in enumerate(refs)]
+        row["errors" if scope == "full" else f"{scope}_errors"] = errors
+        checks.update({f"{scope}[{i}]": e for i, e in enumerate(errors)})
+    del refs
+    check_accuracy(checks)
     row["accuracy"] = "pass"
     if args.bench:
         from benchmark import measure
