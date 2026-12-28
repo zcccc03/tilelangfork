@@ -1,0 +1,208 @@
+{
+  "sha256": {
+    "sg_plan.py": "22df17e88cd54bb876300cf5e735a9e15f46fc2dc557dd70891ce31412e2bf63",
+    "sg_group_kernel.py": "d8068ac99b2f34dd036f21fc09a00f445fa99489308962dc6512232d165cbfa3",
+    "group_scaled_gemm.py": "5a69267795e147854140314352b741a8c80ea557b3c627d87d8dab2b90f35bdc",
+    "sg_scale.py": "a20e5ba8ce8129588557c604b2ff7879a361c146896dbf2d2c259fb959477837",
+    "scaled_gemm.py": "42c4a4a4d90f1d14d03c536250a7dbeb49eac47de482d3bade0a1a311f38e413",
+    "batch_scaled_gemm.py": "55088299623291354365dd8aa8e5f55946693c7bfb9e7041e3529e8e3027c146",
+    "verify.py": "27eff1c5727431dcab6c1ff4909e8e108327cd994284005f8d1c2c4830f909a1",
+    "sim_w8_p0.py": "16f41e44631b9bd2aaba5f4874282afd97953a45e3a033b2cb0f3a19f6953b0f",
+    "sim_group_p0.py": "81385b410c5f2d2e17da684cba96d22c730a355a293fdff1845f621d1c92ebb6"
+  },
+  "cases": {
+    "short": {
+      "folder": "/tmp/w8-group-bv1ABS",
+      "exit_code": 0,
+      "underflow_log_lines": 0,
+      "rule": "calc_diff < 1e-5",
+      "case": "short",
+      "seed": 1214,
+      "soc": "Ascend950PR_9589",
+      "sizes": [
+        36,
+        16,
+        12
+      ],
+      "n": 256,
+      "k": 256,
+      "cores": 2,
+      "pattern": "random",
+      "scale_bytes": "pass",
+      "groups": {
+        "0": {
+          "calc_diff": 0.0,
+          "mismatches": 28,
+          "nonfinite": 0,
+          "max_abs": 0.03125,
+          "rel_l2": 9.576808250187094e-05
+        },
+        "1": {
+          "calc_diff": 5.960464477539063e-08,
+          "mismatches": 14,
+          "nonfinite": 0,
+          "max_abs": 0.015625,
+          "rel_l2": 9.702004704410845e-05
+        },
+        "2": {
+          "calc_diff": 0.0,
+          "mismatches": 5,
+          "nonfinite": 0,
+          "max_abs": 0.015625,
+          "rel_l2": 7.163713886246827e-05
+        }
+      }
+    },
+    "random": {
+      "folder": "/tmp/w8-group-7D7mCb",
+      "exit_code": 0,
+      "underflow_log_lines": 0,
+      "rule": "calc_diff < 1e-5",
+      "case": "random",
+      "seed": 1214,
+      "soc": "Ascend950PR_9589",
+      "sizes": [
+        36,
+        16,
+        12
+      ],
+      "n": 256,
+      "k": 1024,
+      "cores": 3,
+      "pattern": "random",
+      "scale_bytes": "pass",
+      "groups": {
+        "0": {
+          "calc_diff": 0.0,
+          "mismatches": 36,
+          "nonfinite": 0,
+          "max_abs": 0.125,
+          "rel_l2": 0.00016288712797437365
+        },
+        "1": {
+          "calc_diff": 0.0,
+          "mismatches": 8,
+          "nonfinite": 0,
+          "max_abs": 0.015625,
+          "rel_l2": 3.944714270118752e-05
+        },
+        "2": {
+          "calc_diff": 0.0,
+          "mismatches": 9,
+          "nonfinite": 0,
+          "max_abs": 0.015625,
+          "rel_l2": 5.6629366157148624e-05
+        }
+      }
+    },
+    "tailA": {
+      "folder": "/tmp/w8-group-EkqIm5",
+      "exit_code": 0,
+      "underflow_log_lines": 0,
+      "rule": "exact BF16",
+      "case": "tailA",
+      "seed": 1214,
+      "soc": "Ascend950PR_9589",
+      "sizes": [
+        0,
+        5,
+        0,
+        58,
+        0
+      ],
+      "n": 256,
+      "k": 1280,
+      "cores": 1,
+      "pattern": "scaleA",
+      "scale_bytes": "pass",
+      "groups": {
+        "1": {
+          "calc_diff": 0.0,
+          "mismatches": 0,
+          "nonfinite": 0,
+          "max_abs": 0.0,
+          "rel_l2": 0.0
+        },
+        "3": {
+          "calc_diff": 0.0,
+          "mismatches": 0,
+          "nonfinite": 0,
+          "max_abs": 0.0,
+          "rel_l2": 0.0
+        }
+      }
+    },
+    "tailB": {
+      "folder": "/tmp/w8-group-nMSFjF",
+      "exit_code": 0,
+      "underflow_log_lines": 0,
+      "rule": "exact BF16",
+      "case": "tailB",
+      "seed": 1214,
+      "soc": "Ascend950PR_9589",
+      "sizes": [
+        0,
+        5,
+        0,
+        58,
+        0
+      ],
+      "n": 256,
+      "k": 2304,
+      "cores": 1,
+      "pattern": "scaleB",
+      "scale_bytes": "pass",
+      "groups": {
+        "1": {
+          "calc_diff": 0.0,
+          "mismatches": 0,
+          "nonfinite": 0,
+          "max_abs": 0.0,
+          "rel_l2": 0.0
+        },
+        "3": {
+          "calc_diff": 0.0,
+          "mismatches": 0,
+          "nonfinite": 0,
+          "max_abs": 0.0,
+          "rel_l2": 0.0
+        }
+      }
+    },
+    "tiles": {
+      "folder": "/tmp/w8-group-00j7d6",
+      "exit_code": 0,
+      "underflow_log_lines": 19786,
+      "rule": "exact BF16",
+      "case": "tiles",
+      "seed": 1214,
+      "soc": "Ascend950PR_9589",
+      "sizes": [
+        274,
+        0,
+        21
+      ],
+      "n": 512,
+      "k": 512,
+      "cores": 2,
+      "pattern": "both",
+      "scale_bytes": "pass",
+      "groups": {
+        "0": {
+          "calc_diff": 0.0,
+          "mismatches": 0,
+          "nonfinite": 0,
+          "max_abs": 0.0,
+          "rel_l2": 0.0
+        },
+        "2": {
+          "calc_diff": 0.0,
+          "mismatches": 0,
+          "nonfinite": 0,
+          "max_abs": 0.0,
+          "rel_l2": 0.0
+        }
+      }
+    }
+  }
+}

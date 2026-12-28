@@ -1,6 +1,6 @@
-# Ascend 950PR A8W8 Dense 与 Batch Scaled GEMM
+# Ascend 950PR A8W8 Dense、Batch 与 Group Scaled GEMM
 
-## P0 基础功能回归（WSL Docker 仿真）
+## Dense 与 Batch P0 基础功能回归（WSL Docker 仿真）
 
 [93ee2cc7](https://github.com/zcccc03/tilelangfork/commit/93ee2cc70328444dbc9febbbb6343aaf5f1cdbfa) 在 `Ascend950PR_9589` CA Model 上通过 **10/10 例、20/20 个 batch**。两侧 Scale 打包均逐字节一致，所有输出均有限。4 个随机批次通过误差阈值，16 个确定性批次的 BF16 输出与 CPU 参考逐元素一致。
 
@@ -99,3 +99,47 @@ python -B bench_batch.py --device 0 --case SG02 --g 3 --bench
 ```
 
 逐批使用 seed+g（g 从 0 起），完成两侧 Scale 字节校验和 CPU FP32 参考对照。full、cached 和 main 分别对照每批独立的 CPU 参考结果，逐批要求输出有限且 `calc_diff < 1e-5`。--bench 在通过后按 Dense 的 3 次预热、5 次采样采集性能。结果写入独立 results/batch-* 目录，主核有效吞吐按 2GMNK 计算。主机检查只验证调度和索引，Batch 设备编译、正确性及性能待测。
+
+## Group Scaled GEMM（MoE 按专家拼接）
+
+`sizes[g]` 是主机侧给出的第 g 个专家的行数，可以为零。令 R 为所有行数之和。调用前按专家顺序排好 A 和 SFA，B 和 SFB 保留空专家的槽位。输出按相同顺序紧凑拼接，不插入填充行。路由排序、恢复原 token 顺序和 top-k 加权由调用方负责。
+
+```python
+from group_scaled_gemm import group_scaled_gemm
+
+sizes = [274, 0, 21]
+c = group_scaled_gemm(a, b, sfa, sfb, sizes)
+# c[:274] 使用 b[0]，c[274:295] 使用 b[2]
+```
+
+- 当前 NPU 上的连续张量，存储偏移为零。A[R,K]、B[G,N,K] 为 E4M3FN，SFA[R,K/32]、SFB[G,N/32,K/32] 为 E8M0 反量化乘数。C[R,N] 为 BF16。G 由 sizes 长度确定，R 小于 2³¹。
+- 各组共用 N 和 K，均为 256 的正整数倍，K ≤ 15360。NT、K32 缩放与 Dense 相同。每组权重和 Scale 独立。传入原始 SFB 时复用 Batch 的转换，也可传入对应的 BatchSFB 快照。
+- 主机按每组 256 行切块，上传每块三个 int32 值，依次为专家编号、绝对起始行和有效行数。空组不分配任务，全空直接返回。每个任务只属于一个专家。主核按输出块轮转，默认最多 28 核。
+- AIV 将紧凑 SFA 转为 [K/64,R]，SFB 转为 [G,K/64,N]。Cube 只读取有效输入行，在片上执行完整的 256×256 分块，写回保持 L0C 全块步长，仅写有效行。短组会增加无效计算。
+
+### Group P0 回归
+
+沿用上文 zcc 容器、工作树挂载和 CA Model 环境。从本目录运行以下命令。
+
+```bash
+python -B -m unittest test_host test_batch_host test_group_host
+python -B sim_group_p0.py --list
+python -B sim_group_p0.py
+python -B sim_group_p0.py --seed 1214 tiles
+```
+
+各例用固定种子随机生成分组行数。逐字节核对两侧打包结果，并按专家切分输出，对照独立 CPU FP32 解量化矩阵乘转 BF16。所有输出必须有限。
+
+| 用例 | 各组 M | N / K | 核数 | 验收标准 |
+|---|---|---|---|---|
+| short | 36, 16, 12 | 256 / 256 | 2 | 每组 calc_diff < 1e-5，任务数不能整除核数 |
+| random | 36, 16, 12 | 256 / 1024 | 3 | 每组 calc_diff < 1e-5，完整 Scale 窗口 |
+| tailA | 0, 5, 0, 58, 0 | 256 / 1280 | 1 | 仅 A Scale 变化，BF16 逐元素一致 |
+| tailB | 0, 5, 0, 58, 0 | 256 / 2304 | 1 | 仅 B Scale 变化，BF16 逐元素一致 |
+| tiles | 274, 0, 21 | 512 / 512 | 2 | 双侧 Scale 变化，跨 M/N 块，BF16 逐元素一致 |
+
+主机测试另覆盖全空、负数、28 组和 50 个种子的路由。仿真覆盖原始 Scale 接口。缓存 SFB、全空返回路径、生产形状和物理设备性能未做本次仿真验证。
+
+**Ascend950PR_9589 CA Model，seed 1214** 通过 5/5 例、12/12 个非空组。6 个随机组的最大 `calc_diff` 为 5.96e-8，合计 100 个 BF16 元素与参考不同。其余 6 组逐元素一致。两侧 Scale 全部逐字节通过。见[逐组指标和源码哈希](results/group-p0-1214/audit.json)与[原始日志和脚本快照](results/group-p0-1214/evidence.zip)。
+
+`tiles` 的仿真日志有 Cube 下溢告警，两个专家的有效输出均与参考逐元素一致。片上尾块也计算不写回的行，告警来源尚未定位。仿真器还报告无法打开 PMU 目录 `./log_ca/`，本轮只验功能。
