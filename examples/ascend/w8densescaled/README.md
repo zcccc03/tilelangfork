@@ -38,3 +38,25 @@ python -B summarize.py results/bench-实际运行编号
 ```
 
 --all 兼容旧命令，也只执行 SG01 M3584。主机测试核验所有 Scale 字节、分核及跨批点积。设备验证先独立核对两侧转换的每个字节，再用独立 CPU FP32 解量化 matmul 转 BF16 校验 full、cached 和 main。固定种子 1214，指数取 126–128，输入整数取 -4 到 4，因此要求精确匹配。每个计时范围预热 3 次、采样 5 次，记录设备事件微秒和 profiler 任务。sfa、sfb 为独立转换，full 已包含两项，cached 缓存 B，main 预排双方。保留失败和实际任务信息，核对硬件、启动数和原始记录后再评估收益。
+
+## Batch Scaled GEMM
+
+与 Dense 共用 M=3584、SG01–SG09 的 N/K、分块和独立 Scale 转换。默认 SG01 为 G=28、N=2304、K=5120。接口按输入推断正整数 G，每个 G 单独编译。每个 batch 独立执行 NT，A[G,M,K]、B[G,N,K] 为 E4M3FN，SFA[G,M,K/32]、SFB[G,N/32,K/32] 为 E8M0，C[G,M,N] 为 BF16。所有张量连续、零存储偏移。无 batch 间广播或累加。
+
+```python
+from batch_scaled_gemm import batch_scaled_gemm, prepare_batch_sfb
+c = batch_scaled_gemm(a, b, sfa, sfb)
+packed_b = prepare_batch_sfb(sfb)
+batch_scaled_gemm(a, b, sfa, packed_b, out=c)
+```
+
+sg_batch_kernel.py 将 G 和每批的二维输出块合并调度。每个块独立初始化累加器，28 个 Cube 轮转。默认总计 3528 块，每核 126 块。两侧 Scale 各启动一次 AIV，输出连续 [G,K/64,M] 和 [G,K/64,N] 的 int16 指数对。主核一次启动覆盖所有 batch。缓存随 SFB 变化重新准备。宽投影可能占用数 GiB，尤其 SG08，运行前检查可用内存。
+
+```bash
+python -B test_batch_host.py -v
+python -B bench_batch.py --device 0
+python -B bench_batch.py --device 0 --bench
+python -B bench_batch.py --device 0 --case SG02 --g 3 --bench
+```
+
+逐批使用 seed+g（g 从 0 起），完成两侧 Scale 字节校验和 CPU FP32 参考对照。缓存和预排结果与已验证输出逐元素比较。--bench 在通过后按 Dense 的 3 次预热、5 次采样采集性能。结果写入独立 results/batch-* 目录，主核有效吞吐按 2GMNK 计算。主机检查只验证调度和索引，Batch 设备编译、正确性及性能待测。
