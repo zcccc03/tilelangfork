@@ -2,7 +2,7 @@
 from functools import lru_cache
 from operator import index
 
-from sg_plan import FIXED
+from sg_plan import FIXED, launch_grid
 
 
 def schedule(sizes):
@@ -23,10 +23,19 @@ def _kernels(g, n, k, cores, device):
     return build_group_sfa(k), build_group(g, n, k, cores)
 
 
+def transform_group_a(sfa, pack_a):
+    import torch
+    from scaled_gemm import pairs
+    rows, groups = sfa.shape
+    pa = torch.empty((groups // 2, rows), dtype=torch.int16, device=sfa.device)
+    pack_a(pairs(sfa), pa)
+    return pa
+
+
 def group_scaled_gemm(a, b, sfa, sfb, sizes, *, out=None, cores=28, _inspect=None):
     """sizes is a host sequence of token counts in B expert order, including zeros."""
     import torch
-    from scaled_gemm import check, pairs
+    from scaled_gemm import check
     from batch_scaled_gemm import transform_batch, BatchSFB
 
     cores = index(cores)
@@ -36,8 +45,8 @@ def group_scaled_gemm(a, b, sfa, sfb, sizes, *, out=None, cores=28, _inspect=Non
     dev = a.device
     if dev.type != "npu" or dev.index != torch.npu.current_device():
         raise ValueError("inputs must be on current NPU")
-    if n <= 0 or n % FIXED.bn or not 0 < k <= 15360 or k % FIXED.bk or not 1 <= cores <= FIXED.cores:
-        raise ValueError("require N,K multiples of 256, 0<K<=15360 and 1..28 cores")
+    if n <= 0 or n % FIXED.bn or not 0 < k <= 15360 or k % FIXED.bk or cores < 1:
+        raise ValueError("require N,K multiples of 256, 0<K<=15360 and positive cores")
     check(a, (m, k), torch.float8_e4m3fn, dev)
     check(b, (g, n, k), torch.float8_e4m3fn, dev)
     check(sfa, (m, k//32), torch.float8_e8m0fnu, dev)
@@ -54,11 +63,12 @@ def group_scaled_gemm(a, b, sfa, sfb, sizes, *, out=None, cores=28, _inspect=Non
         return out
     if any(out.data_ptr() == x.data_ptr() for x in (a, b, sfa, src)):
         raise ValueError("out aliases input")
-    grid = min(cores, len(work)*(n // FIXED.bn))
+    grid = launch_grid(cores, n, lengths)
+    if grid > int(torch.npu.get_device_properties(dev.index).cube_core_num):
+        raise ValueError("requested grid exceeds device Cube count")
     pack_a, gemm = _kernels(g, n, k, grid, dev)
     meta = torch.tensor(work, dtype=torch.int32, device="cpu").to(dev)
-    pa = torch.empty((k//64, m), dtype=torch.int16, device=dev)
-    pack_a(pairs(sfa), pa)
+    pa = transform_group_a(sfa, pack_a)
     pb = src if cached else transform_batch(src, False)
     if _inspect is not None:
         _inspect(pa, pb)

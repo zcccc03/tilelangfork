@@ -1,4 +1,4 @@
-"""One static 950PR experiment. No search or runtime shape heuristics."""
+"""Shared static tiling. Device benchmarks specialize the launch grid separately."""
 from dataclasses import dataclass
 
 M, N, K = 3584, 2304, 5120
@@ -36,3 +36,17 @@ PROJECTIONS = {
     "SG09": ("DSpark Main Projection", 5120, 15360),
 }
 SUPPORTED = frozenset((n, k) for _, n, k in PROJECTIONS.values())
+
+
+def launch_grid(cores, n, sizes):
+    """One work item per (expert, M tile, N tile), skipping empty experts."""
+    if cores <= 0:
+        raise RuntimeError(f"invalid cube_core_num={cores}")
+    blocks = sum((m + FIXED.bm - 1) // FIXED.bm for m in sizes)
+    return min(cores, blocks * (n // FIXED.bn))
+
+
+def device_grid(device, n, sizes):
+    import torch
+    cores = int(torch.npu.get_device_properties(device.index).cube_core_num)
+    return launch_grid(cores, n, sizes)

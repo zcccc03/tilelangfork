@@ -4,7 +4,7 @@ from functools import lru_cache
 
 import torch
 from scaled_gemm import check, pairs
-from sg_plan import FIXED, M, SUPPORTED
+from sg_plan import M, SUPPORTED, device_grid
 
 
 @dataclass(frozen=True)
@@ -15,8 +15,6 @@ class BatchSFB:
 def validate(g, n, k, dev):
     if g < 1 or (n, k) not in SUPPORTED or dev.type != "npu" or dev.index != torch.npu.current_device():
         raise ValueError("expected positive G, supported N/K and current NPU")
-    if torch.npu.get_device_properties(dev.index).cube_core_num != FIXED.cores:
-        raise RuntimeError("batch 1214 requires 28 Cube cores")
 
 
 @lru_cache(maxsize=32)
@@ -45,7 +43,7 @@ def prepare_batch_sfb(sfb):
 @lru_cache(maxsize=16)
 def _compiled(device, g, n, k):
     from sg_batch_kernel import build_batch
-    return build_batch(g, n, k)
+    return build_batch(g, n, k, device_grid(device, n, (M,) * g))
 
 
 def launch_batch(a, b, pa, pb, out):

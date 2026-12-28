@@ -5,11 +5,11 @@ from sg_plan import FIXED, M, N as DEFAULT_N, K as DEFAULT_K
 
 
 @tilelang.jit
-def build_dense(N=DEFAULT_N, K=DEFAULT_K):
+def build_dense(N=DEFAULT_N, K=DEFAULT_K, cores=FIXED.cores):
     p = FIXED
     bm, bn, bk = p.bm, p.bn, p.bk
     mm, mn, mk = p.mad_m, p.mad_n, p.mad_k
-    grid, nt = p.cores, N // bn
+    grid, nt = cores, N // bn
     tiles = M // bm * nt
     chunk = p.sf_k_blocks
     width = chunk * bk // 64

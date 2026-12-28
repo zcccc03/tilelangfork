@@ -5,11 +5,11 @@ from sg_plan import FIXED, M, N as DEFAULT_N, K as DEFAULT_K
 
 
 @tilelang.jit
-def build_batch(G=28, N=DEFAULT_N, K=DEFAULT_K):
+def build_batch(G=28, N=DEFAULT_N, K=DEFAULT_K, cores=FIXED.cores):
     p = FIXED
     bm, bn, bk = p.bm, p.bn, p.bk
     mm, mn, mk = p.mad_m, p.mad_n, p.mad_k
-    grid, nt = p.cores, N // bn
+    grid, nt = cores, N // bn
     per_batch = M // bm * nt
     tiles = G * per_batch
     chunk = p.sf_k_blocks

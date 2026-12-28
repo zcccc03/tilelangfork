@@ -9,7 +9,8 @@ import time
 import traceback
 from pathlib import Path
 
-from sg_plan import CASES, SMOKE, FIXED
+from sg_plan import CASES, SMOKE, FIXED, launch_grid
+from bench_960 import require_960
 
 
 def command(*args):
@@ -19,7 +20,7 @@ def command(*args):
         return str(e)
 
 
-def inputs(m, n, k, seed, device):
+def cpu_inputs(m, n, k, seed):
     import torch
     rng = torch.Generator().manual_seed(seed)
 
@@ -34,7 +35,12 @@ def inputs(m, n, k, seed, device):
         bits = torch.randint(118, 121, (rows, k // 32), generator=rng, dtype=torch.uint8)
         return bits.view(torch.float8_e8m0fnu)
 
-    cpu = operand(m), operand(n), scale(m), scale(n // 32)
+    return operand(m), operand(n), scale(m), scale(n // 32)
+
+
+def inputs(m, n, k, seed, device):
+    import torch
+    cpu = cpu_inputs(m, n, k, seed)
     # Byte transport does not require an NPU cast kernel for E8M0.
     return cpu, tuple(x.view(torch.uint8).to(device).view(x.dtype) for x in cpu)
 
@@ -174,9 +180,13 @@ def run(bench=None, cases=CASES):
                 continue
         info[key] = dict(path=path, commit=command("git", "-C", str(Path(path).parent), "rev-parse", "HEAD"),
                          status=command("git", "-C", str(Path(path).parent), "status", "--short"))
+    try:
+        info["arch"] = require_960(name, cores)
+    except RuntimeError as exc:
+        info["device_error"] = str(exc)
+        env.write_text(json.dumps(info, indent=2, default=str))
+        raise
     env.write_text(json.dumps(info, indent=2, default=str))
-    if "950PR" not in name.upper().replace(" ", "").replace("_", "").replace("-", "") or cores != 28:
-        raise RuntimeError(f"expected 950PR / 28 Cube, got {name}, {cores}")
     failures = 0
     enabled = set(args.impl)
     for case in cases:
@@ -201,7 +211,7 @@ def run(bench=None, cases=CASES):
             row = dict(case=key, seed=seed, impl=impl, shape=[m, n, k], status="failed",
                        diff_threshold=DIFF_THRESHOLD, errors={})
             if impl == "candidate":
-                row["plan"] = vars(FIXED)
+                row["plan"] = dict(vars(FIXED), cores=launch_grid(cores, n, (m,)))
             ops = None
             try:
                 if impl == "deep" and int(info.get("deep_sms", -1)) != cores:

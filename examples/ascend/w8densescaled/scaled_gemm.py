@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from functools import lru_cache
 
 import torch
-from sg_plan import FIXED, M, SUPPORTED
+from sg_plan import M, SUPPORTED, device_grid
 
 RAW = (1, 32, 32)
 PACKED = (1, 1, 32)
@@ -55,9 +55,7 @@ def prepare_sfb(sfb):
 @lru_cache(maxsize=4)
 def compiled(device, n, k):
     from sg_kernel import build_dense
-    if torch.npu.get_device_properties(device.index).cube_core_num != FIXED.cores:
-        raise RuntimeError("fixed 1214 requires 28 Cube cores")
-    return build_dense(n, k)
+    return build_dense(n, k, device_grid(device, n, (M,)))
 
 
 def launch(a, b, pa, pb, out):

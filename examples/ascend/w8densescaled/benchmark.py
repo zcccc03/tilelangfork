@@ -1,6 +1,7 @@
 """Three warm-ups, five event intervals per scope, with raw NPU traces."""
 import csv
 import json
+import math
 import statistics
 from verify import run
 
@@ -33,7 +34,7 @@ def measure(ops, folder, row):
         samples = [a.elapsed_time(b) * 1000 for a, b in events]
         item = row["timing"][label] = dict(samples_us=samples, median_us=statistics.median(samples),
                                           min_us=min(samples), max_us=max(samples))
-        if min(samples) <= 0:
+        if not all(math.isfinite(t) and t > 0 for t in samples):
             raise RuntimeError(f"invalid device event interval {samples}")
         # Keep per-task hardware duration and launch metadata. Event spans include gaps.
         records = []
