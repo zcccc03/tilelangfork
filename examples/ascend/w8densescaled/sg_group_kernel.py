@@ -61,6 +61,10 @@ def build_group(G=28, N=DEFAULT_N, K=DEFAULT_K, cores=28):
                     local = kk % chunk
                     with T.Task():
                         T.copy(a[mi:mi+valid, base:base+bk], xa[0:valid, 0:bk])
+                        # MMAD consumes all bm rows. Clear stale A from earlier experts
+                        # before applying scales from a different buffer version.
+                        if valid < bm:
+                            T.fill(xa[valid:bm, 0:bk], 0)
                         T.copy(b[g, ni:ni+bn, base:base+bk], xb)
                     if local == 0:
                         start = kk * (bk // 64)

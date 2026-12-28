@@ -140,6 +140,14 @@ python -B sim_group_p0.py --seed 1214 tiles
 
 主机测试另覆盖全空、负数、28 组和 50 个种子的路由。仿真覆盖原始 Scale 接口。缓存 SFB、全空返回路径、生产形状和物理设备性能未做本次仿真验证。
 
-**Ascend950PR_9589 CA Model，seed 1214** 通过 5/5 例、12/12 个非空组。6 个随机组的最大 `calc_diff` 为 5.96e-8，合计 100 个 BF16 元素与参考不同。其余 6 组逐元素一致。两侧 Scale 全部逐字节通过。见[逐组指标和源码哈希](results/group-p0-1214/audit.json)与[原始日志和脚本快照](results/group-p0-1214/evidence.zip)。
+**Ascend950PR_9589 CA Model，seed 1214** 通过 5/5 例、12/12 个非空组。6 个随机组的最大 `calc_diff` 为 5.96e-8，合计 100 个 BF16 元素与参考不同。其余 6 组逐元素一致。两侧 Scale 全部逐字节通过。见[逐组指标和源码哈希](results/group-p0-tail-fix/audit.json)与[原始日志和脚本快照](results/group-p0-tail-fix/evidence.zip)。
 
-`tiles` 的仿真日志有 Cube 下溢告警，两个专家的有效输出均与参考逐元素一致。片上尾块也计算不写回的行，告警来源尚未定位。仿真器还报告无法打开 PMU 目录 `./log_ca/`，本轮只验功能。
+### 尾块下溢排查与回归
+
+[修复前的记录](results/group-p0-1214/audit.json)中，`tiles` 有 19,786 条 Cube 下溢日志。该用例的有效输入是小整数，Scale 为 1、2 或 4，有效点积的非零结果不会小到发生 FP32 下溢。
+
+每核依次处理 256、18、21 行。K=512 时两个 BK 各占一个 A 的 L1 缓冲槽，下一任务复用这两个槽。原实现只更新有效行，Scale 按独立的写入计数轮换。MMAD 仍消费完整 256 行，旧的非零 A 会与无效行上的 Scale 一起参与计算。写回只取有效行，因此旧版输出校验也能通过。
+
+现在在每个 BK 的 A 搬运任务中对 `xa[valid:256, :]` 清零。完整块跳过清零。对照两版生成的 `tiles` 指令，仅增加了带条件的 `asc_fill_l1`，没有修改输入、Scale、MMAD 或写回范围。仿真脚本在进程退出后检查完整 `direct.log`，若有 `setUnderflowReg` 或 `instr data underflow` 则用例失败，不生成 `passed`。
+
+修复后同配置复跑五例，Cube 下溢告警全部为 0，12 组误差指标与历史记录逐项一致。证据包中的 `tiles/device_kernel.diff` 保存了生成指令差异。仿真器仍报告无法打开 PMU 目录 `./log_ca/`，本轮只验功能。

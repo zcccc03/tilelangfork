@@ -80,8 +80,7 @@ def worker(case, seed):
         verify.check_accuracy(checks)
     elif any(e["mismatches"] or e["nonfinite"] for e in checks.values()):
         raise AssertionError("expected exact BF16 for each nonempty expert")
-    print("PASS", case, flush=True)
-    Path("passed").write_text(case)
+    Path("accuracy_ok").write_text(case)
 
 
 def launch(case, seed):
@@ -97,7 +96,13 @@ cat > run.py
 sha256sum /workspace/code/w8densescaled/examples/ascend/w8densescaled/{sg_plan,sg_group_kernel,group_scaled_gemm,sg_scale,scaled_gemm,batch_scaled_gemm,verify,sim_w8_p0}.py
 set -o pipefail
 python -B -u run.py --worker "$1" --seed "$2" 2>&1 | tee direct.log | grep --line-buffered -Ev '^\\[(DRVSTUB_LOG|info|INFO)\\]'
-test "$(cat passed)" = "$1"
+test "$(cat accuracy_ok)" = "$1"
+# Inspect the complete simulator log, including any late messages at shutdown.
+count=$(awk '/setUnderflowReg|instr data underflow/ {n++} END {print n+0}' direct.log)
+echo "Cube underflow lines: $count"
+test "$count" = 0
+mv accuracy_ok passed
+echo "PASS $1"
 """
     return subprocess.run(prefix + ["docker", "exec", "-i", "zcc", "bash", "-lc",
                                     command, "w8", case, str(seed)], input=Path(__file__).read_bytes()).returncode
