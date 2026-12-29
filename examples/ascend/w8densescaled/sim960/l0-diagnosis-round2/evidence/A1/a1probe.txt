@@ -1,0 +1,353 @@
+
+███╗   ██╗██████╗ ██╗   ██╗    ███████╗██╗███╗   ███╗    
+████╗  ██║██╔══██╗██║   ██║    ██╔════╝██║████╗ ████║    
+██╔██╗ ██║██████╔╝██║   ██║    ███████╗██║██╔████╔██║    
+██║╚██╗██║██╔═══╝ ██║   ██║    ╚════██║██║██║╚██╔╝██║    
+██║ ╚████║██║     ╚██████╔╝    ███████║██║██║ ╚═╝ ██║    
+╚═╝  ╚═══╝╚═╝      ╚═════╝     ╚══════╝╚═╝╚═╝     ╚═╝    
+                                                        
+    Join the conversation and help shape the future.
+    └─ https://gitcode.com/org/cann/discussions/50
+
+Notice: The cannsim command has been renamed to npusim and will be deprecated soon.
+Please use npusim instead.
+
+
+===============================================================================
+    AscendC Kernel Simulation Tool  -  Start (2026-12-29 11:29:09 +0000)
+===============================================================================
+[1/3] Preflight                OK  USER_APP=a1_probe.py SoC=Ascend960
+[2/3] Paths resolved           OK
+[3/3] Simulation
+[2026-12-29 11:29:10] [INFO] Runtime dirs ready: log, log/ub_log, run_log under /home/z00957486/workspace/a6-demo/l0-diagnosis-round2-20261229-1050/A1/runs
+[2026-12-29 11:29:10] [INFO] log_ca under /home/z00957486/workspace/a6-demo/l0-diagnosis-round2-20261229-1050/A1/runs/npusim-a1probe/npusim_20261229112910_a1_probe.py/record
+
+Reference benchmarks (lab baseline · 64c@2.8GHz · for reference only)
+[NOTE] CAMODEL runs on CPU — slower than real hardware
+[NOTE] CPU > 16 cores · Memory > 32GB
+
++--------------+-----------------------+----------------------------------+-----------------+
+|Operator type | Case name             | Parameters                       | Simulation time |
++--------------+-----------------------+----------------------------------+-----------------+
+|CV MIX        | FA                    | query, key, value shape: {256, 1 | 93.6s           |
+|              |                       | 128}                             |                 |
+|CV MIX        | FAG                   | query, key, value shape: {256, 1 | 130.0s          |
+|              |                       | 128}                             |                 |
+|CV MIX        | IFA                   | query shape:{1, 2, 1, 16}, key   | 63.0s           |
+|              |                       | value shape: {1, 2, 2, 16}       |                 |
+|CV MIX        | PFA                   | query shape:{1, 2, 1, 16}, key   | 58.4s           |
+|              |                       | value shape: {1, 2, 2, 16}       |                 |
+|CUBE          | Matmul(Non-Quantized) | M*N, N*K, M=16, N=32, K=16       | 30.7s           |
+|CUBE          | Matmul A8W8           | M*N, N*K, M=16, N=16, K=16       | 32.7s           |
+|CUBE          | Matmul A16W8          | M*N, N*K, M=16, N=32, K=16       | 40.9s           |
+|VECTOR        | Softmax(Regbase)      | batch_size:4, feature_dim:2      | 24.5s           |
++--------------+-----------------------+----------------------------------+-----------------+
+
+  What will run
+   cwd             /home/z00957486/workspace/a6-demo/l0-diagnosis-round2-20261229-1050/A1/runs
+   cmd             bash -c '/home/z00957486/workspace/venv_a6/bin/python -B /home/z00957486/workspace/a6-demo/l0-diagnosis-round2-20261229-1050/shim/a1_probe.py'
+   soc             Ascend960
+   python-env      /usr/local/python3.12.14/bin/python3
+   launch-kind     command
+[2026-12-29 11:29:10] [INFO] cannsim_helper bypassed for Ascend960; instruction data collected from model-produced instr.bin.
+
+[npusim 00:03.3] [user] » [round2] plan replaced: {'num_l0_stages': 1} -> Plan(bm=256, bn=256, bk=256, mad_m=256, mad_n=256, mad_k=128, num_l1_stages=2, num_l0_stages=1, num_sf_stages=2,
+[npusim 00:03.6] [phase] phase → driver init
+[npusim 00:03.6] [user] » [camodel_config] Using config from SO dir: /home/z00957486/workspace/Ascend_a6/cann-9.2.0/tools/simulator/dav_9201/camodel/camodel_v121.json
+[npusim 00:03.6] [user] » [camodel_config] Alias: sysconf -> soc_mp.cfg
+[npusim 00:03.6] [user] » [camodel_config] Loaded config from: /home/z00957486/workspace/Ascend_a6/cann-9.2.0/tools/simulator/dav_9201/camodel/camodel_v121.json (1 sections)
+[npusim 00:03.6] [user] » [camodel_config] Override esl_top_thread_cnt = 32 (in soc_mp.cfg)
+[npusim 00:05.0] [warn] Warning! Fail read configuration file for DDR checkpoint
+[npusim 00:05.0] [phase] phase → loading model files
+[npusim 00:05.8] [user] » [dvc_ext_config] Using config from SO dir: /home/z00957486/workspace/Ascend_a6/cann-9.2.0/tools/simulator/dav_9201/camodel/camodel_v121.json
+[npusim 00:05.8] [user] » [dvc_ext_config] Alias: sysconf -> soc_mp.cfg
+[npusim 00:05.8] [user] » [dvc_ext_config] Loaded config from: /home/z00957486/workspace/Ascend_a6/cann-9.2.0/tools/simulator/dav_9201/camodel/camodel_v121.json (1 sections)
+[npusim 00:05.9] [phase] phase → core init (die 0)
+[npusim 00:06.0] [phase] phase → stars scheduler config
+[npusim 00:06.0] [user] » Using valu option: 4bb6a
+[npusim 00:06.0] [user] » Valu chip ver: V310_SIMD_DAVID121_RELEASE
+[npusim 00:06.5] [phase] phase → core build (die 0)
+[npusim 00:06.7] [phase] phase → sim start
+[npusim 00:06.7] [info] die 0 created
+[npusim 00:09.7] [info] die 1 created
+[npusim 00:09.7] [user] » parse xml file: ub_case_config.xml
+[npusim 00:09.8] [user] » parse xml file: ub_module_config.xml
+[npusim 00:10.4] [info] die 2 created
+[npusim 00:10.4] [user] » parse xml file: ub_case_config.xml
+[npusim 00:10.4] [user] » parse xml file: ub_module_config.xml
+[npusim 00:11.0] [info] die 3 created
+[npusim 00:11.0] [phase] phase → SoC ready, awaiting tasks
+[npusim 00:11.0] [info] hardware sim finished: 0.66s (die 0)
+[npusim 00:11.0] [info] hardware sim finished: 1.34s (die 1)
+[npusim 00:11.6] [user] » Loading tilelang libs from dev root: /home/z00957486/workspace/tilelang_w8/build
+[npusim 00:12.2] [info] hardware sim finished: 5.53s (die 2)
+[npusim 00:19.2] [phase] phase → task dispatching
+[npusim 00:30.3] [heartbeat] signal=alive + recent logs phase=task_dispatch pgid=212842 processes=1 threads=264 cpu_cores=33.2 resident=9.17G log_lines=463
+[npusim 00:51.3] [user] » [error] [core32.cubecore0] [warn_mte_nop_cfg_instr_t0] (PC: 0x9000b10498) MTE2     : (Binary: 0x60420102) (ID: 009034) SET_2D
+[npusim 00:51.3] [user] » [error] [core0.cubecore0] [warn_mte_nop_cfg_instr_t0] (PC: 0x9000b10498) MTE2     : (Binary: 0x60420102) (ID: 008608) SET_2D
+[npusim 00:51.4] [user] » [error] [core33.cubecore0] [warn_mte_nop_cfg_instr_t0] (PC: 0x9000b10498) MTE2     : (Binary: 0x60420102) (ID: 009092) SET_2D
+[npusim 00:51.4] [user] » [error] [core1.cubecore0] [warn_mte_nop_cfg_instr_t0] (PC: 0x9000b10498) MTE2     : (Binary: 0x60420102) (ID: 008695) SET_2D
+[npusim 00:54.0] [user] » [error] [core0.cubecore0] [warn_mte_nop_cfg_instr_t0] (PC: 0x9000b10498) MTE2     : (Binary: 0x60420102) (ID: 009505) SET_2D
+[npusim 00:54.3] [user] » [error] [core1.cubecore0] [warn_mte_nop_cfg_instr_t0] (PC: 0x9000b10498) MTE2     : (Binary: 0x60420102) (ID: 009588) SET_2D
+[npusim 00:54.4] [user] » [error] [core33.cubecore0] [warn_mte_nop_cfg_instr_t0] (PC: 0x9000b10498) MTE2     : (Binary: 0x60420102) (ID: 010382) SET_2D
+[npusim 00:54.5] [user] » [error] [core32.cubecore0] [warn_mte_nop_cfg_instr_t0] (PC: 0x9000b10498) MTE2     : (Binary: 0x60420102) (ID: 010299) SET_2D
+[npusim 00:57.5] [user] » [error] [core0.cubecore0] [cube_invld_input] (PC: 0x9000b1066c) CUBE     : (Binary: 0xf31b6b5c) (ID: 009402) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 X
+[npusim 00:58.0] [user] » [error] [core1.cubecore0] [cube_invld_input] (PC: 0x9000b1066c) CUBE     : (Binary: 0xf31b6b5c) (ID: 009492) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 X
+[npusim 00:58.1] [user] » [error] [core33.cubecore0] [cube_invld_input] (PC: 0x9000b1066c) CUBE     : (Binary: 0xf31b6b5c) (ID: 010286) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 
+[npusim 00:58.2] [user] » [error] [core32.cubecore0] [cube_invld_input] (PC: 0x9000b1066c) CUBE     : (Binary: 0xf31b6b5c) (ID: 010152) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 
+[npusim 01:00.3] [heartbeat] signal=alive + recent logs phase=task_dispatch pgid=212842 processes=1 threads=1284 cpu_cores=34.8 resident=9.42G log_lines=475
+[npusim 01:00.4] [user] » [error] [core0.cubecore0] [warn_mte_nop_cfg_instr_t0] (PC: 0x9000b10498) MTE2     : (Binary: 0x60420102) (ID: 009799) SET_2D
+[npusim 01:00.5] [user] » [error] [core1.cubecore0] [warn_mte_nop_cfg_instr_t0] (PC: 0x9000b10498) MTE2     : (Binary: 0x60420102) (ID: 009889) SET_2D
+[npusim 01:00.9] [user] » [error] [core33.cubecore0] [warn_mte_nop_cfg_instr_t0] (PC: 0x9000b10498) MTE2     : (Binary: 0x60420102) (ID: 010683) SET_2D
+[npusim 01:01.0] [user] » [error] [core32.cubecore0] [warn_mte_nop_cfg_instr_t0] (PC: 0x9000b10498) MTE2     : (Binary: 0x60420102) (ID: 010593) SET_2D
+[npusim 01:01.0] [user] » [error] [core0.cubecore0] [cube_invld_input] (PC: 0x9000b103f8) CUBE     : (Binary: 0xf31b6b04) (ID: 009437) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 X
+[npusim 01:01.6] [user] » [error] [core1.cubecore0] [cube_invld_input] (PC: 0x9000b103f8) CUBE     : (Binary: 0xf31b6b04) (ID: 009523) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 X
+[npusim 01:01.8] [user] » [error] [core33.cubecore0] [cube_invld_input] (PC: 0x9000b103f8) CUBE     : (Binary: 0xf31b6b04) (ID: 010317) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 
+[npusim 01:01.9] [user] » [error] [core32.cubecore0] [cube_invld_input] (PC: 0x9000b103f8) CUBE     : (Binary: 0xf31b6b04) (ID: 010210) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 
+[npusim 01:05.2] [user] » [error] [core0.cubecore0] [cube_invld_input] (PC: 0x9000b1066c) CUBE     : (Binary: 0xf31b6b5c) (ID: 009685) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 X
+[npusim 01:05.8] [user] » [error] [core1.cubecore0] [cube_invld_input] (PC: 0x9000b1066c) CUBE     : (Binary: 0xf31b6b5c) (ID: 009786) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 X
+[npusim 01:06.0] [user] » [error] [core33.cubecore0] [cube_invld_input] (PC: 0x9000b1066c) CUBE     : (Binary: 0xf31b6b5c) (ID: 010580) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 
+[npusim 01:06.0] [user] » [error] [core32.cubecore0] [cube_invld_input] (PC: 0x9000b1066c) CUBE     : (Binary: 0xf31b6b5c) (ID: 010479) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 
+[npusim 01:08.3] [user] » [error] [core0.cubecore0] [warn_mte_nop_cfg_instr_t0] (PC: 0x9000b10498) MTE2     : (Binary: 0x60420102) (ID: 010957) SET_2D
+[npusim 01:08.4] [user] » [error] [core1.cubecore0] [warn_mte_nop_cfg_instr_t0] (PC: 0x9000b10498) MTE2     : (Binary: 0x60420102) (ID: 011072) SET_2D
+[npusim 01:08.7] [user] » [error] [core32.cubecore0] [warn_mte_nop_cfg_instr_t0] (PC: 0x9000b10498) MTE2     : (Binary: 0x60420102) (ID: 011247) SET_2D
+[npusim 01:08.9] [user] » [error] [core33.cubecore0] [warn_mte_nop_cfg_instr_t0] (PC: 0x9000b10498) MTE2     : (Binary: 0x60420102) (ID: 011187) SET_2D
+[npusim 01:08.9] [user] » [error] [core0.cubecore0] [cube_invld_input] (PC: 0x9000b103f8) CUBE     : (Binary: 0xf31b6b04) (ID: 009722) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 X
+[npusim 01:09.4] [user] » [error] [core1.cubecore0] [cube_invld_input] (PC: 0x9000b103f8) CUBE     : (Binary: 0xf31b6b04) (ID: 009817) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 X
+[npusim 01:09.6] [user] » [error] [core32.cubecore0] [cube_invld_input] (PC: 0x9000b103f8) CUBE     : (Binary: 0xf31b6b04) (ID: 010516) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 
+[npusim 01:09.6] [user] » [error] [core33.cubecore0] [cube_invld_input] (PC: 0x9000b103f8) CUBE     : (Binary: 0xf31b6b04) (ID: 010611) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 
+[npusim 01:12.7] [user] » [error] [core0.cubecore0] [cube_invld_input] (PC: 0x9000b1066c) CUBE     : (Binary: 0xf31b6b5c) (ID: 010005) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 X
+[npusim 01:13.2] [user] » [error] [core1.cubecore0] [cube_invld_input] (PC: 0x9000b1066c) CUBE     : (Binary: 0xf31b6b5c) (ID: 010138) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 X
+[npusim 01:13.2] [user] » [error] [core33.cubecore0] [cube_invld_input] (PC: 0x9000b1066c) CUBE     : (Binary: 0xf31b6b5c) (ID: 010900) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 
+[npusim 01:13.3] [user] » [error] [core32.cubecore0] [cube_invld_input] (PC: 0x9000b1066c) CUBE     : (Binary: 0xf31b6b5c) (ID: 010799) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 
+[npusim 01:15.3] [user] » [error] [core0.cubecore0] [warn_mte_nop_cfg_instr_t0] (PC: 0x9000b10498) MTE2     : (Binary: 0x60420102) (ID: 011470) SET_2D
+[npusim 01:15.4] [user] » [error] [core1.cubecore0] [warn_mte_nop_cfg_instr_t0] (PC: 0x9000b10498) MTE2     : (Binary: 0x60420102) (ID: 011642) SET_2D
+[npusim 01:15.9] [user] » [error] [core33.cubecore0] [warn_mte_nop_cfg_instr_t0] (PC: 0x9000b10498) MTE2     : (Binary: 0x60420102) (ID: 011845) SET_2D
+[npusim 01:15.9] [user] » [error] [core32.cubecore0] [warn_mte_nop_cfg_instr_t0] (PC: 0x9000b10498) MTE2     : (Binary: 0x60420102) (ID: 011900) SET_2D
+[npusim 01:16.2] [user] » [error] [core0.cubecore0] [cube_invld_input] (PC: 0x9000b103f8) CUBE     : (Binary: 0xf31b6b04) (ID: 010046) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 X
+[npusim 01:16.7] [user] » [error] [core1.cubecore0] [cube_invld_input] (PC: 0x9000b103f8) CUBE     : (Binary: 0xf31b6b04) (ID: 010178) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 X
+[npusim 01:16.8] [user] » [error] [core33.cubecore0] [cube_invld_input] (PC: 0x9000b103f8) CUBE     : (Binary: 0xf31b6b04) (ID: 010920) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 
+[npusim 01:16.8] [user] » [error] [core32.cubecore0] [cube_invld_input] (PC: 0x9000b103f8) CUBE     : (Binary: 0xf31b6b04) (ID: 010836) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 
+[npusim 01:20.1] [user] » [error] [core0.cubecore0] [cube_invld_input] (PC: 0x9000b1066c) CUBE     : (Binary: 0xf31b6b5c) (ID: 011413) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 X
+[npusim 01:20.7] [user] » [error] [core1.cubecore0] [cube_invld_input] (PC: 0x9000b1066c) CUBE     : (Binary: 0xf31b6b5c) (ID: 011585) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 X
+[npusim 01:20.8] [user] » [error] [core33.cubecore0] [cube_invld_input] (PC: 0x9000b1066c) CUBE     : (Binary: 0xf31b6b5c) (ID: 011744) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 
+[npusim 01:20.8] [user] » [error] [core32.cubecore0] [cube_invld_input] (PC: 0x9000b1066c) CUBE     : (Binary: 0xf31b6b5c) (ID: 011788) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 
+[npusim 01:23.6] [user] » [error] [core33.cubecore0] [warn_mte_nop_cfg_instr_t0] (PC: 0x9000b10498) MTE2     : (Binary: 0x60420102) (ID: 012953) SET_2D
+[npusim 01:23.6] [user] » [error] [core32.cubecore0] [warn_mte_nop_cfg_instr_t0] (PC: 0x9000b10498) MTE2     : (Binary: 0x60420102) (ID: 012952) SET_2D
+[npusim 01:23.6] [user] » [error] [core1.cubecore0] [warn_mte_nop_cfg_instr_t0] (PC: 0x9000b10498) MTE2     : (Binary: 0x60420102) (ID: 012588) SET_2D
+[npusim 01:23.7] [user] » [error] [core0.cubecore0] [cube_invld_input] (PC: 0x9000b103f8) CUBE     : (Binary: 0xf31b6b04) (ID: 011433) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 X
+[npusim 01:24.0] [user] » [error] [core0.cubecore0] [warn_mte_nop_cfg_instr_t0] (PC: 0x9000b10498) MTE2     : (Binary: 0x60420102) (ID: 012310) SET_2D
+[npusim 01:24.3] [user] » [error] [core1.cubecore0] [cube_invld_input] (PC: 0x9000b103f8) CUBE     : (Binary: 0xf31b6b04) (ID: 011605) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 X
+[npusim 01:24.4] [user] » [error] [core33.cubecore0] [cube_invld_input] (PC: 0x9000b103f8) CUBE     : (Binary: 0xf31b6b04) (ID: 011777) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 
+[npusim 01:24.4] [user] » [error] [core32.cubecore0] [cube_invld_input] (PC: 0x9000b103f8) CUBE     : (Binary: 0xf31b6b04) (ID: 011819) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 
+[npusim 01:27.3] [user] » [error] [core0.cubecore0] [cube_invld_input] (PC: 0x9000b1066c) CUBE     : (Binary: 0xf31b6b5c) (ID: 012253) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 X
+[npusim 01:27.6] [user] » [error] [core1.cubecore0] [cube_invld_input] (PC: 0x9000b1066c) CUBE     : (Binary: 0xf31b6b5c) (ID: 012469) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 X
+[npusim 01:27.8] [user] » [error] [core32.cubecore0] [cube_invld_input] (PC: 0x9000b1066c) CUBE     : (Binary: 0xf31b6b5c) (ID: 012837) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 
+[npusim 01:27.8] [user] » [error] [core33.cubecore0] [cube_invld_input] (PC: 0x9000b1066c) CUBE     : (Binary: 0xf31b6b5c) (ID: 012839) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 
+[npusim 01:30.0] [user] » [error] [core0.cubecore0] [warn_mte_nop_cfg_instr_t0] (PC: 0x9000b10498) MTE2     : (Binary: 0x60420102) (ID: 013223) SET_2D
+[npusim 01:30.1] [user] » [error] [core1.cubecore0] [warn_mte_nop_cfg_instr_t0] (PC: 0x9000b10498) MTE2     : (Binary: 0x60420102) (ID: 013477) SET_2D
+[npusim 01:30.3] [user] » [error] [core32.cubecore0] [warn_mte_nop_cfg_instr_t0] (PC: 0x9000b10498) MTE2     : (Binary: 0x60420102) (ID: 013562) SET_2D
+[npusim 01:30.3] [user] » [error] [core33.cubecore0] [warn_mte_nop_cfg_instr_t0] (PC: 0x9000b10498) MTE2     : (Binary: 0x60420102) (ID: 013538) SET_2D
+[npusim 01:30.7] [user] » [error] [core0.cubecore0] [cube_invld_input] (PC: 0x9000b103f8) CUBE     : (Binary: 0xf31b6b04) (ID: 012273) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 X
+[npusim 01:30.8] [heartbeat] signal=alive + recent logs phase=task_dispatch pgid=212842 processes=1 threads=1284 cpu_cores=34.8 resident=9.42G log_lines=528
+[npusim 01:31.1] [user] » [error] [core1.cubecore0] [cube_invld_input] (PC: 0x9000b103f8) CUBE     : (Binary: 0xf31b6b04) (ID: 012497) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 X
+[npusim 01:31.2] [user] » [error] [core32.cubecore0] [cube_invld_input] (PC: 0x9000b103f8) CUBE     : (Binary: 0xf31b6b04) (ID: 012876) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 
+[npusim 01:31.2] [user] » [error] [core33.cubecore0] [cube_invld_input] (PC: 0x9000b103f8) CUBE     : (Binary: 0xf31b6b04) (ID: 012880) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 
+[npusim 01:34.4] [user] » [error] [core0.cubecore0] [cube_invld_input] (PC: 0x9000b1066c) CUBE     : (Binary: 0xf31b6b5c) (ID: 013166) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 X
+[npusim 01:34.7] [user] » [error] [core1.cubecore0] [cube_invld_input] (PC: 0x9000b1066c) CUBE     : (Binary: 0xf31b6b5c) (ID: 013301) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 X
+[npusim 01:34.7] [user] » [error] [core32.cubecore0] [cube_invld_input] (PC: 0x9000b1066c) CUBE     : (Binary: 0xf31b6b5c) (ID: 013481) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 
+[npusim 01:34.7] [user] » [error] [core33.cubecore0] [cube_invld_input] (PC: 0x9000b1066c) CUBE     : (Binary: 0xf31b6b5c) (ID: 013392) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 
+[npusim 01:37.6] [user] » [error] [core0.cubecore0] [cube_invld_input] (PC: 0x9000b103f8) CUBE     : (Binary: 0xf31b6b04) (ID: 013186) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 X
+[npusim 01:37.7] [user] » [error] [core0.cubecore0] [warn_mte_nop_cfg_instr_t0] (PC: 0x9000b10498) MTE2     : (Binary: 0x60420102) (ID: 014054) SET_2D
+[npusim 01:37.7] [user] » [error] [core1.cubecore0] [warn_mte_nop_cfg_instr_t0] (PC: 0x9000b10498) MTE2     : (Binary: 0x60420102) (ID: 014114) SET_2D
+[npusim 01:37.8] [user] » [error] [core32.cubecore0] [warn_mte_nop_cfg_instr_t0] (PC: 0x9000b10498) MTE2     : (Binary: 0x60420102) (ID: 014234) SET_2D
+[npusim 01:37.9] [user] » [error] [core33.cubecore0] [warn_mte_nop_cfg_instr_t0] (PC: 0x9000b10498) MTE2     : (Binary: 0x60420102) (ID: 014209) SET_2D
+[npusim 01:37.9] [user] » [error] [core1.cubecore0] [cube_invld_input] (PC: 0x9000b103f8) CUBE     : (Binary: 0xf31b6b04) (ID: 013347) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 X
+[npusim 01:38.0] [user] » [error] [core32.cubecore0] [cube_invld_input] (PC: 0x9000b103f8) CUBE     : (Binary: 0xf31b6b04) (ID: 013514) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 
+[npusim 01:38.0] [user] » [error] [core33.cubecore0] [cube_invld_input] (PC: 0x9000b103f8) CUBE     : (Binary: 0xf31b6b04) (ID: 013449) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 
+[npusim 01:41.9] [user] » [error] [core0.cubecore0] [cube_invld_input] (PC: 0x9000b1066c) CUBE     : (Binary: 0xf31b6b5c) (ID: 013997) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 X
+[npusim 01:42.0] [user] » [error] [core32.cubecore0] [cube_invld_input] (PC: 0x9000b1066c) CUBE     : (Binary: 0xf31b6b5c) (ID: 014148) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 
+[npusim 01:42.1] [user] » [error] [core1.cubecore0] [cube_invld_input] (PC: 0x9000b1066c) CUBE     : (Binary: 0xf31b6b5c) (ID: 014057) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 X
+[npusim 01:42.2] [user] » [error] [core33.cubecore0] [cube_invld_input] (PC: 0x9000b1066c) CUBE     : (Binary: 0xf31b6b5c) (ID: 014117) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 
+[npusim 01:44.6] [user] » [error] [core32.cubecore0] [warn_mte_nop_cfg_instr_t0] (PC: 0x9000b10498) MTE2     : (Binary: 0x60420102) (ID: 015123) SET_2D
+[npusim 01:44.6] [user] » [error] [core0.cubecore0] [warn_mte_nop_cfg_instr_t0] (PC: 0x9000b10498) MTE2     : (Binary: 0x60420102) (ID: 014726) SET_2D
+[npusim 01:44.7] [user] » [error] [core33.cubecore0] [warn_mte_nop_cfg_instr_t0] (PC: 0x9000b10498) MTE2     : (Binary: 0x60420102) (ID: 015133) SET_2D
+[npusim 01:44.8] [user] » [error] [core1.cubecore0] [warn_mte_nop_cfg_instr_t0] (PC: 0x9000b10498) MTE2     : (Binary: 0x60420102) (ID: 014898) SET_2D
+[npusim 01:45.5] [user] » [error] [core0.cubecore0] [cube_invld_input] (PC: 0x9000b103f8) CUBE     : (Binary: 0xf31b6b04) (ID: 014017) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 X
+[npusim 01:45.7] [user] » [error] [core32.cubecore0] [cube_invld_input] (PC: 0x9000b103f8) CUBE     : (Binary: 0xf31b6b04) (ID: 014179) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 
+[npusim 01:45.8] [user] » [error] [core1.cubecore0] [cube_invld_input] (PC: 0x9000b103f8) CUBE     : (Binary: 0xf31b6b04) (ID: 014077) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 X
+[npusim 01:45.9] [user] » [error] [core33.cubecore0] [cube_invld_input] (PC: 0x9000b103f8) CUBE     : (Binary: 0xf31b6b04) (ID: 014137) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 
+[npusim 01:49.6] [user] » [error] [core0.cubecore0] [cube_invld_input] (PC: 0x9000b1066c) CUBE     : (Binary: 0xf31b6b5c) (ID: 014669) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 X
+[npusim 01:49.7] [user] » [error] [core32.cubecore0] [cube_invld_input] (PC: 0x9000b1066c) CUBE     : (Binary: 0xf31b6b5c) (ID: 014976) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 
+[npusim 01:49.8] [user] » [error] [core1.cubecore0] [cube_invld_input] (PC: 0x9000b1066c) CUBE     : (Binary: 0xf31b6b5c) (ID: 014841) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 X
+[npusim 01:49.9] [user] » [error] [core33.cubecore0] [cube_invld_input] (PC: 0x9000b1066c) CUBE     : (Binary: 0xf31b6b5c) (ID: 014991) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 
+[npusim 01:52.3] [user] » [error] [core32.cubecore0] [warn_mte_nop_cfg_instr_t0] (PC: 0x9000b10498) MTE2     : (Binary: 0x60420102) (ID: 016186) SET_2D
+[npusim 01:52.3] [user] » [error] [core0.cubecore0] [warn_mte_nop_cfg_instr_t0] (PC: 0x9000b10498) MTE2     : (Binary: 0x60420102) (ID: 015566) SET_2D
+[npusim 01:52.5] [user] » [error] [core33.cubecore0] [warn_mte_nop_cfg_instr_t0] (PC: 0x9000b10498) MTE2     : (Binary: 0x60420102) (ID: 016214) SET_2D
+[npusim 01:52.5] [user] » [error] [core1.cubecore0] [warn_mte_nop_cfg_instr_t0] (PC: 0x9000b10498) MTE2     : (Binary: 0x60420102) (ID: 015990) SET_2D
+[npusim 01:53.3] [user] » [error] [core0.cubecore0] [cube_invld_input] (PC: 0x9000b103f8) CUBE     : (Binary: 0xf31b6b04) (ID: 014689) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 X
+[npusim 01:53.4] [user] » [error] [core32.cubecore0] [cube_invld_input] (PC: 0x9000b103f8) CUBE     : (Binary: 0xf31b6b04) (ID: 015018) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 
+[npusim 01:53.5] [user] » [error] [core1.cubecore0] [cube_invld_input] (PC: 0x9000b103f8) CUBE     : (Binary: 0xf31b6b04) (ID: 014861) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 X
+[npusim 01:53.7] [user] » [error] [core33.cubecore0] [cube_invld_input] (PC: 0x9000b103f8) CUBE     : (Binary: 0xf31b6b04) (ID: 015055) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 
+[npusim 01:57.1] [user] » [error] [core0.cubecore0] [cube_invld_input] (PC: 0x9000b1066c) CUBE     : (Binary: 0xf31b6b5c) (ID: 015509) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 X
+[npusim 01:57.2] [user] » [error] [core32.cubecore0] [cube_invld_input] (PC: 0x9000b1066c) CUBE     : (Binary: 0xf31b6b5c) (ID: 016067) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 
+[npusim 01:57.3] [user] » [error] [core1.cubecore0] [cube_invld_input] (PC: 0x9000b1066c) CUBE     : (Binary: 0xf31b6b5c) (ID: 015789) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 X
+[npusim 01:57.4] [user] » [error] [core33.cubecore0] [cube_invld_input] (PC: 0x9000b1066c) CUBE     : (Binary: 0xf31b6b5c) (ID: 016129) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 
+[npusim 01:59.6] [user] » [error] [core32.cubecore0] [warn_mte_nop_cfg_instr_t0] (PC: 0x9000b10498) MTE2     : (Binary: 0x60420102) (ID: 016592) SET_2D
+[npusim 01:59.7] [user] » [error] [core0.cubecore0] [warn_mte_nop_cfg_instr_t0] (PC: 0x9000b10498) MTE2     : (Binary: 0x60420102) (ID: 016479) SET_2D
+[npusim 01:59.7] [user] » [error] [core33.cubecore0] [warn_mte_nop_cfg_instr_t0] (PC: 0x9000b10498) MTE2     : (Binary: 0x60420102) (ID: 016818) SET_2D
+[npusim 01:59.7] [user] » [error] [core1.cubecore0] [warn_mte_nop_cfg_instr_t0] (PC: 0x9000b10498) MTE2     : (Binary: 0x60420102) (ID: 016757) SET_2D
+[npusim 02:00.4] [user] » [error] [core0.cubecore0] [cube_invld_input] (PC: 0x9000b103f8) CUBE     : (Binary: 0xf31b6b04) (ID: 015529) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 X
+[npusim 02:00.5] [user] » [error] [core32.cubecore0] [cube_invld_input] (PC: 0x9000b103f8) CUBE     : (Binary: 0xf31b6b04) (ID: 016112) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 
+[npusim 02:00.6] [user] » [error] [core1.cubecore0] [cube_invld_input] (PC: 0x9000b103f8) CUBE     : (Binary: 0xf31b6b04) (ID: 015853) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 X
+[npusim 02:00.7] [user] » [error] [core33.cubecore0] [cube_invld_input] (PC: 0x9000b103f8) CUBE     : (Binary: 0xf31b6b04) (ID: 016162) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 
+[npusim 02:00.9] [heartbeat] signal=alive + recent logs phase=task_dispatch pgid=212842 processes=1 threads=1284 cpu_cores=34.6 resident=9.43G log_lines=579
+[npusim 02:04.3] [user] » [error] [core0.cubecore0] [cube_invld_input] (PC: 0x9000b1066c) CUBE     : (Binary: 0xf31b6b5c) (ID: 016422) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 X
+[npusim 02:04.4] [user] » [error] [core32.cubecore0] [cube_invld_input] (PC: 0x9000b1066c) CUBE     : (Binary: 0xf31b6b5c) (ID: 016535) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 
+[npusim 02:04.4] [user] » [error] [core33.cubecore0] [cube_invld_input] (PC: 0x9000b1066c) CUBE     : (Binary: 0xf31b6b5c) (ID: 016761) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 
+[npusim 02:04.5] [user] » [error] [core1.cubecore0] [cube_invld_input] (PC: 0x9000b1066c) CUBE     : (Binary: 0xf31b6b5c) (ID: 016648) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 X
+[npusim 02:07.1] [user] » [error] [core32.cubecore0] [warn_mte_nop_cfg_instr_t0] (PC: 0x9000b10498) MTE2     : (Binary: 0x60420102) (ID: 017370) SET_2D
+[npusim 02:07.2] [user] » [error] [core33.cubecore0] [warn_mte_nop_cfg_instr_t0] (PC: 0x9000b10498) MTE2     : (Binary: 0x60420102) (ID: 017490) SET_2D
+[npusim 02:07.3] [user] » [error] [core0.cubecore0] [warn_mte_nop_cfg_instr_t0] (PC: 0x9000b10498) MTE2     : (Binary: 0x60420102) (ID: 017310) SET_2D
+[npusim 02:07.3] [user] » [error] [core1.cubecore0] [warn_mte_nop_cfg_instr_t0] (PC: 0x9000b10498) MTE2     : (Binary: 0x60420102) (ID: 017430) SET_2D
+[npusim 02:08.0] [user] » [error] [core0.cubecore0] [cube_invld_input] (PC: 0x9000b103f8) CUBE     : (Binary: 0xf31b6b04) (ID: 016442) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 X
+[npusim 02:08.1] [user] » [error] [core32.cubecore0] [cube_invld_input] (PC: 0x9000b103f8) CUBE     : (Binary: 0xf31b6b04) (ID: 016555) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 
+[npusim 02:08.2] [user] » [error] [core33.cubecore0] [cube_invld_input] (PC: 0x9000b103f8) CUBE     : (Binary: 0xf31b6b04) (ID: 016781) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 
+[npusim 02:08.3] [user] » [error] [core1.cubecore0] [cube_invld_input] (PC: 0x9000b103f8) CUBE     : (Binary: 0xf31b6b04) (ID: 016673) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 X
+[npusim 02:12.2] [user] » [error] [core0.cubecore0] [cube_invld_input] (PC: 0x9000b1066c) CUBE     : (Binary: 0xf31b6b5c) (ID: 017253) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 X
+[npusim 02:12.3] [user] » [error] [core32.cubecore0] [cube_invld_input] (PC: 0x9000b1066c) CUBE     : (Binary: 0xf31b6b5c) (ID: 017313) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 
+[npusim 02:12.4] [user] » [error] [core33.cubecore0] [cube_invld_input] (PC: 0x9000b1066c) CUBE     : (Binary: 0xf31b6b5c) (ID: 017433) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 
+[npusim 02:12.4] [user] » [error] [core1.cubecore0] [cube_invld_input] (PC: 0x9000b1066c) CUBE     : (Binary: 0xf31b6b5c) (ID: 017373) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 X
+[npusim 02:15.6] [user] » [error] [core32.cubecore0] [warn_mte_nop_cfg_instr_t0] (PC: 0x9000b10498) MTE2     : (Binary: 0x60420102) (ID: 018154) SET_2D
+[npusim 02:16.0] [user] » [error] [core0.cubecore0] [cube_invld_input] (PC: 0x9000b103f8) CUBE     : (Binary: 0xf31b6b04) (ID: 017273) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 X
+[npusim 02:16.1] [user] » [error] [core32.cubecore0] [cube_invld_input] (PC: 0x9000b103f8) CUBE     : (Binary: 0xf31b6b04) (ID: 017333) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 
+[npusim 02:16.1] [user] » [error] [core33.cubecore0] [warn_mte_nop_cfg_instr_t0] (PC: 0x9000b10498) MTE2     : (Binary: 0x60420102) (ID: 018457) SET_2D
+[npusim 02:16.2] [user] » [error] [core33.cubecore0] [cube_invld_input] (PC: 0x9000b103f8) CUBE     : (Binary: 0xf31b6b04) (ID: 017453) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 
+[npusim 02:16.2] [user] » [error] [core0.cubecore0] [warn_mte_nop_cfg_instr_t0] (PC: 0x9000b10498) MTE2     : (Binary: 0x60420102) (ID: 017982) SET_2D
+[npusim 02:16.2] [user] » [error] [core1.cubecore0] [cube_invld_input] (PC: 0x9000b103f8) CUBE     : (Binary: 0xf31b6b04) (ID: 017393) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 X
+[npusim 02:16.3] [user] » [error] [core1.cubecore0] [warn_mte_nop_cfg_instr_t0] (PC: 0x9000b10498) MTE2     : (Binary: 0x60420102) (ID: 018326) SET_2D
+[npusim 02:20.3] [user] » [error] [core32.cubecore0] [cube_invld_input] (PC: 0x9000b1066c) CUBE     : (Binary: 0xf31b6b5c) (ID: 018066) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 
+[npusim 02:20.3] [user] » [error] [core0.cubecore0] [cube_invld_input] (PC: 0x9000b1066c) CUBE     : (Binary: 0xf31b6b5c) (ID: 017925) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 X
+[npusim 02:20.5] [user] » [error] [core33.cubecore0] [cube_invld_input] (PC: 0x9000b1066c) CUBE     : (Binary: 0xf31b6b5c) (ID: 018333) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 
+[npusim 02:20.6] [user] » [error] [core1.cubecore0] [cube_invld_input] (PC: 0x9000b1066c) CUBE     : (Binary: 0xf31b6b5c) (ID: 018214) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 X
+[npusim 02:22.9] [user] » [error] [core32.cubecore0] [warn_mte_nop_cfg_instr_t0] (PC: 0x9000b10498) MTE2     : (Binary: 0x60420102) (ID: 019205) SET_2D
+[npusim 02:23.0] [user] » [error] [core33.cubecore0] [warn_mte_nop_cfg_instr_t0] (PC: 0x9000b10498) MTE2     : (Binary: 0x60420102) (ID: 019389) SET_2D
+[npusim 02:23.1] [user] » [error] [core0.cubecore0] [warn_mte_nop_cfg_instr_t0] (PC: 0x9000b10498) MTE2     : (Binary: 0x60420102) (ID: 018903) SET_2D
+[npusim 02:23.2] [user] » [error] [core1.cubecore0] [warn_mte_nop_cfg_instr_t0] (PC: 0x9000b10498) MTE2     : (Binary: 0x60420102) (ID: 019470) SET_2D
+[npusim 02:23.8] [user] » [error] [core32.cubecore0] [cube_invld_input] (PC: 0x9000b103f8) CUBE     : (Binary: 0xf31b6b04) (ID: 018108) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 
+[npusim 02:23.8] [user] » [error] [core0.cubecore0] [cube_invld_input] (PC: 0x9000b103f8) CUBE     : (Binary: 0xf31b6b04) (ID: 017945) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 X
+[npusim 02:24.0] [user] » [error] [core33.cubecore0] [cube_invld_input] (PC: 0x9000b103f8) CUBE     : (Binary: 0xf31b6b04) (ID: 018371) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 
+[npusim 02:24.0] [user] » [error] [core1.cubecore0] [cube_invld_input] (PC: 0x9000b103f8) CUBE     : (Binary: 0xf31b6b04) (ID: 018252) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 X
+[npusim 02:27.5] [user] » [error] [core32.cubecore0] [cube_invld_input] (PC: 0x9000b1066c) CUBE     : (Binary: 0xf31b6b5c) (ID: 019041) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 
+[npusim 02:27.5] [user] » [error] [core0.cubecore0] [cube_invld_input] (PC: 0x9000b1066c) CUBE     : (Binary: 0xf31b6b5c) (ID: 018778) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 X
+[npusim 02:27.6] [user] » [error] [core33.cubecore0] [cube_invld_input] (PC: 0x9000b1066c) CUBE     : (Binary: 0xf31b6b5c) (ID: 019262) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 
+[npusim 02:27.7] [user] » [error] [core1.cubecore0] [cube_invld_input] (PC: 0x9000b1066c) CUBE     : (Binary: 0xf31b6b5c) (ID: 019413) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 X
+[npusim 02:30.1] [user] » [error] [core32.cubecore0] [warn_mte_nop_cfg_instr_t0] (PC: 0x9000b10498) MTE2     : (Binary: 0x60420102) (ID: 019848) SET_2D
+[npusim 02:30.1] [user] » [error] [core33.cubecore0] [warn_mte_nop_cfg_instr_t0] (PC: 0x9000b10498) MTE2     : (Binary: 0x60420102) (ID: 020020) SET_2D
+[npusim 02:30.8] [user] » [error] [core32.cubecore0] [cube_invld_input] (PC: 0x9000b103f8) CUBE     : (Binary: 0xf31b6b04) (ID: 019101) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 
+[npusim 02:30.8] [user] » [error] [core0.cubecore0] [cube_invld_input] (PC: 0x9000b103f8) CUBE     : (Binary: 0xf31b6b04) (ID: 018816) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 X
+[npusim 02:30.9] [heartbeat] signal=alive + recent logs phase=task_dispatch pgid=212842 processes=1 threads=1284 cpu_cores=34.8 resident=9.44G log_lines=623
+[npusim 02:30.9] [user] » [error] [core33.cubecore0] [cube_invld_input] (PC: 0x9000b103f8) CUBE     : (Binary: 0xf31b6b04) (ID: 019305) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 
+[npusim 02:30.9] [user] » [error] [core0.cubecore0] [warn_mte_nop_cfg_instr_t0] (PC: 0x9000b10498) MTE2     : (Binary: 0x60420102) (ID: 019751) SET_2D
+[npusim 02:31.0] [user] » [error] [core1.cubecore0] [cube_invld_input] (PC: 0x9000b103f8) CUBE     : (Binary: 0xf31b6b04) (ID: 019433) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 X
+[npusim 02:31.0] [user] » [error] [core1.cubecore0] [warn_mte_nop_cfg_instr_t0] (PC: 0x9000b10498) MTE2     : (Binary: 0x60420102) (ID: 020074) SET_2D
+[npusim 02:34.7] [user] » [error] [core32.cubecore0] [cube_invld_input] (PC: 0x9000b1066c) CUBE     : (Binary: 0xf31b6b5c) (ID: 019791) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 
+[npusim 02:34.9] [user] » [error] [core1.cubecore0] [cube_invld_input] (PC: 0x9000b1066c) CUBE     : (Binary: 0xf31b6b5c) (ID: 020010) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 X
+[npusim 02:35.0] [user] » [error] [core0.cubecore0] [cube_invld_input] (PC: 0x9000b1066c) CUBE     : (Binary: 0xf31b6b5c) (ID: 019678) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 X
+[npusim 02:35.0] [user] » [error] [core33.cubecore0] [cube_invld_input] (PC: 0x9000b1066c) CUBE     : (Binary: 0xf31b6b5c) (ID: 019904) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 
+[npusim 02:37.4] [user] » [error] [core32.cubecore0] [warn_mte_nop_cfg_instr_t0] (PC: 0x9000b10498) MTE2     : (Binary: 0x60420102) (ID: 020601) SET_2D
+[npusim 02:37.5] [user] » [error] [core33.cubecore0] [warn_mte_nop_cfg_instr_t0] (PC: 0x9000b10498) MTE2     : (Binary: 0x60420102) (ID: 020686) SET_2D
+[npusim 02:37.9] [user] » [error] [core1.cubecore0] [warn_mte_nop_cfg_instr_t0] (PC: 0x9000b10498) MTE2     : (Binary: 0x60420102) (ID: 020746) SET_2D
+[npusim 02:38.0] [user] » [error] [core0.cubecore0] [warn_mte_nop_cfg_instr_t0] (PC: 0x9000b10498) MTE2     : (Binary: 0x60420102) (ID: 020626) SET_2D
+[npusim 02:38.5] [user] » [error] [core32.cubecore0] [cube_invld_input] (PC: 0x9000b103f8) CUBE     : (Binary: 0xf31b6b04) (ID: 019811) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 
+[npusim 02:38.7] [user] » [error] [core1.cubecore0] [cube_invld_input] (PC: 0x9000b103f8) CUBE     : (Binary: 0xf31b6b04) (ID: 020037) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 X
+[npusim 02:38.9] [user] » [error] [core0.cubecore0] [cube_invld_input] (PC: 0x9000b103f8) CUBE     : (Binary: 0xf31b6b04) (ID: 019698) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 X
+[npusim 02:38.9] [user] » [error] [core33.cubecore0] [cube_invld_input] (PC: 0x9000b103f8) CUBE     : (Binary: 0xf31b6b04) (ID: 019946) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 
+[npusim 02:42.6] [user] » [error] [core32.cubecore0] [cube_invld_input] (PC: 0x9000b1066c) CUBE     : (Binary: 0xf31b6b5c) (ID: 020509) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 
+[npusim 02:42.8] [user] » [error] [core1.cubecore0] [cube_invld_input] (PC: 0x9000b1066c) CUBE     : (Binary: 0xf31b6b5c) (ID: 020689) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 X
+[npusim 02:42.9] [user] » [error] [core0.cubecore0] [cube_invld_input] (PC: 0x9000b1066c) CUBE     : (Binary: 0xf31b6b5c) (ID: 020540) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 X
+[npusim 02:43.0] [user] » [error] [core33.cubecore0] [cube_invld_input] (PC: 0x9000b1066c) CUBE     : (Binary: 0xf31b6b5c) (ID: 020629) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 
+[npusim 02:45.3] [user] » [error] [core32.cubecore0] [warn_mte_nop_cfg_instr_t0] (PC: 0x9000b10498) MTE2     : (Binary: 0x60420102) (ID: 021240) SET_2D
+[npusim 02:45.4] [user] » [error] [core33.cubecore0] [warn_mte_nop_cfg_instr_t0] (PC: 0x9000b10498) MTE2     : (Binary: 0x60420102) (ID: 021558) SET_2D
+[npusim 02:45.8] [user] » [error] [core1.cubecore0] [warn_mte_nop_cfg_instr_t0] (PC: 0x9000b10498) MTE2     : (Binary: 0x60420102) (ID: 021737) SET_2D
+[npusim 02:45.9] [user] » [error] [core0.cubecore0] [warn_mte_nop_cfg_instr_t0] (PC: 0x9000b10498) MTE2     : (Binary: 0x60420102) (ID: 021356) SET_2D
+[npusim 02:46.4] [user] » [error] [core32.cubecore0] [cube_invld_input] (PC: 0x9000b103f8) CUBE     : (Binary: 0xf31b6b04) (ID: 020529) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 
+[npusim 02:46.7] [user] » [error] [core1.cubecore0] [cube_invld_input] (PC: 0x9000b103f8) CUBE     : (Binary: 0xf31b6b04) (ID: 020709) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 X
+[npusim 02:46.9] [user] » [error] [core0.cubecore0] [cube_invld_input] (PC: 0x9000b103f8) CUBE     : (Binary: 0xf31b6b04) (ID: 020571) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 X
+[npusim 02:47.0] [user] » [error] [core33.cubecore0] [cube_invld_input] (PC: 0x9000b103f8) CUBE     : (Binary: 0xf31b6b04) (ID: 020649) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 
+[npusim 02:50.6] [user] » [error] [core32.cubecore0] [cube_invld_input] (PC: 0x9000b1066c) CUBE     : (Binary: 0xf31b6b5c) (ID: 021181) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 
+[npusim 02:50.8] [user] » [error] [core1.cubecore0] [cube_invld_input] (PC: 0x9000b1066c) CUBE     : (Binary: 0xf31b6b5c) (ID: 021619) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 X
+[npusim 02:50.9] [user] » [error] [core0.cubecore0] [cube_invld_input] (PC: 0x9000b1066c) CUBE     : (Binary: 0xf31b6b5c) (ID: 021237) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 X
+[npusim 02:51.0] [user] » [error] [core33.cubecore0] [cube_invld_input] (PC: 0x9000b1066c) CUBE     : (Binary: 0xf31b6b5c) (ID: 021415) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 
+[npusim 02:53.1] [user] » [error] [core32.cubecore0] [warn_mte_nop_cfg_instr_t0] (PC: 0x9000b10498) MTE2     : (Binary: 0x60420102) (ID: 022078) SET_2D
+[npusim 02:53.2] [user] » [error] [core33.cubecore0] [warn_mte_nop_cfg_instr_t0] (PC: 0x9000b10498) MTE2     : (Binary: 0x60420102) (ID: 022726) SET_2D
+[npusim 02:53.5] [user] » [error] [core1.cubecore0] [warn_mte_nop_cfg_instr_t0] (PC: 0x9000b10498) MTE2     : (Binary: 0x60420102) (ID: 022395) SET_2D
+[npusim 02:53.7] [user] » [error] [core0.cubecore0] [warn_mte_nop_cfg_instr_t0] (PC: 0x9000b10498) MTE2     : (Binary: 0x60420102) (ID: 022704) SET_2D
+[npusim 02:54.1] [user] » [error] [core32.cubecore0] [cube_invld_input] (PC: 0x9000b103f8) CUBE     : (Binary: 0xf31b6b04) (ID: 021201) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 
+[npusim 02:54.4] [user] » [error] [core1.cubecore0] [cube_invld_input] (PC: 0x9000b103f8) CUBE     : (Binary: 0xf31b6b04) (ID: 021656) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 X
+[npusim 02:54.5] [user] » [error] [core0.cubecore0] [cube_invld_input] (PC: 0x9000b103f8) CUBE     : (Binary: 0xf31b6b04) (ID: 021271) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 X
+[npusim 02:54.5] [user] » [error] [core33.cubecore0] [cube_invld_input] (PC: 0x9000b103f8) CUBE     : (Binary: 0xf31b6b04) (ID: 021483) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 
+[npusim 02:58.3] [user] » [error] [core32.cubecore0] [cube_invld_input] (PC: 0x9000b1066c) CUBE     : (Binary: 0xf31b6b5c) (ID: 022021) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 
+[npusim 02:58.5] [user] » [error] [core1.cubecore0] [cube_invld_input] (PC: 0x9000b1066c) CUBE     : (Binary: 0xf31b6b5c) (ID: 022253) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 X
+[npusim 02:58.6] [user] » [error] [core33.cubecore0] [cube_invld_input] (PC: 0x9000b1066c) CUBE     : (Binary: 0xf31b6b5c) (ID: 022620) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 
+[npusim 02:58.7] [user] » [error] [core0.cubecore0] [cube_invld_input] (PC: 0x9000b1066c) CUBE     : (Binary: 0xf31b6b5c) (ID: 022596) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 X
+[npusim 03:01.0] [heartbeat] signal=alive + recent logs phase=task_dispatch pgid=212842 processes=1 threads=1284 cpu_cores=34.7 resident=9.44G log_lines=667
+[npusim 03:01.1] [user] » [error] [core32.cubecore0] [warn_mte_nop_cfg_instr_t0] (PC: 0x9000b10498) MTE2     : (Binary: 0x60420102) (ID: 022991) SET_2D
+[npusim 03:01.1] [user] » [error] [core33.cubecore0] [warn_mte_nop_cfg_instr_t0] (PC: 0x9000b10498) MTE2     : (Binary: 0x60420102) (ID: 023330) SET_2D
+[npusim 03:01.7] [user] » [error] [core1.cubecore0] [warn_mte_nop_cfg_instr_t0] (PC: 0x9000b10498) MTE2     : (Binary: 0x60420102) (ID: 023104) SET_2D
+[npusim 03:01.8] [user] » [error] [core0.cubecore0] [warn_mte_nop_cfg_instr_t0] (PC: 0x9000b10498) MTE2     : (Binary: 0x60420102) (ID: 023239) SET_2D
+[npusim 03:02.1] [user] » [error] [core32.cubecore0] [cube_invld_input] (PC: 0x9000b103f8) CUBE     : (Binary: 0xf31b6b04) (ID: 022041) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 
+[npusim 03:02.3] [user] » [error] [core1.cubecore0] [cube_invld_input] (PC: 0x9000b103f8) CUBE     : (Binary: 0xf31b6b04) (ID: 022296) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 X
+[npusim 03:02.4] [user] » [error] [core33.cubecore0] [cube_invld_input] (PC: 0x9000b103f8) CUBE     : (Binary: 0xf31b6b04) (ID: 022661) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 
+[npusim 03:02.4] [user] » [error] [core0.cubecore0] [cube_invld_input] (PC: 0x9000b103f8) CUBE     : (Binary: 0xf31b6b04) (ID: 022631) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 X
+[npusim 03:06.2] [user] » [error] [core32.cubecore0] [cube_invld_input] (PC: 0x9000b1066c) CUBE     : (Binary: 0xf31b6b5c) (ID: 022934) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 
+[npusim 03:06.4] [user] » [error] [core1.cubecore0] [cube_invld_input] (PC: 0x9000b1066c) CUBE     : (Binary: 0xf31b6b5c) (ID: 023047) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 X
+[npusim 03:06.5] [user] » [error] [core33.cubecore0] [cube_invld_input] (PC: 0x9000b1066c) CUBE     : (Binary: 0xf31b6b5c) (ID: 023273) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 
+[npusim 03:06.6] [user] » [error] [core0.cubecore0] [cube_invld_input] (PC: 0x9000b1066c) CUBE     : (Binary: 0xf31b6b5c) (ID: 023160) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 X
+[npusim 03:09.7] [user] » [error] [core32.cubecore0] [cube_invld_input] (PC: 0x9000b103f8) CUBE     : (Binary: 0xf31b6b04) (ID: 022954) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 
+[npusim 03:09.7] [user] » [error] [core32.cubecore0] [warn_mte_nop_cfg_instr_t0] (PC: 0x9000b10498) MTE2     : (Binary: 0x60420102) (ID: 023822) SET_2D
+[npusim 03:09.8] [user] » [error] [core1.cubecore0] [cube_invld_input] (PC: 0x9000b103f8) CUBE     : (Binary: 0xf31b6b04) (ID: 023067) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 X
+[npusim 03:10.0] [user] » [error] [core33.cubecore0] [cube_invld_input] (PC: 0x9000b103f8) CUBE     : (Binary: 0xf31b6b04) (ID: 023293) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 
+[npusim 03:10.1] [user] » [error] [core0.cubecore0] [cube_invld_input] (PC: 0x9000b103f8) CUBE     : (Binary: 0xf31b6b04) (ID: 023180) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 X
+[npusim 03:10.1] [user] » [error] [core33.cubecore0] [warn_mte_nop_cfg_instr_t0] (PC: 0x9000b10498) MTE2     : (Binary: 0x60420102) (ID: 024002) SET_2D
+[npusim 03:10.2] [user] » [error] [core1.cubecore0] [warn_mte_nop_cfg_instr_t0] (PC: 0x9000b10498) MTE2     : (Binary: 0x60420102) (ID: 023882) SET_2D
+[npusim 03:10.3] [user] » [error] [core0.cubecore0] [warn_mte_nop_cfg_instr_t0] (PC: 0x9000b10498) MTE2     : (Binary: 0x60420102) (ID: 023977) SET_2D
+[npusim 03:13.4] [user] » [error] [core32.cubecore0] [cube_invld_input] (PC: 0x9000b1066c) CUBE     : (Binary: 0xf31b6b5c) (ID: 023765) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 
+[npusim 03:13.6] [user] » [error] [core1.cubecore0] [cube_invld_input] (PC: 0x9000b1066c) CUBE     : (Binary: 0xf31b6b5c) (ID: 023825) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 X
+[npusim 03:13.7] [user] » [error] [core33.cubecore0] [cube_invld_input] (PC: 0x9000b1066c) CUBE     : (Binary: 0xf31b6b5c) (ID: 023916) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 
+[npusim 03:13.8] [user] » [error] [core0.cubecore0] [cube_invld_input] (PC: 0x9000b1066c) CUBE     : (Binary: 0xf31b6b5c) (ID: 023885) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 X
+[npusim 03:16.5] [user] » [error] [core32.cubecore0] [cube_invld_input] (PC: 0x9000b103f8) CUBE     : (Binary: 0xf31b6b04) (ID: 023785) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 
+[npusim 03:16.7] [user] » [error] [core1.cubecore0] [cube_invld_input] (PC: 0x9000b103f8) CUBE     : (Binary: 0xf31b6b04) (ID: 023845) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 X
+[npusim 03:16.7] [user] » [error] [core33.cubecore0] [cube_invld_input] (PC: 0x9000b103f8) CUBE     : (Binary: 0xf31b6b04) (ID: 023947) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 
+[npusim 03:16.9] [user] » [error] [core0.cubecore0] [cube_invld_input] (PC: 0x9000b103f8) CUBE     : (Binary: 0xf31b6b04) (ID: 023905) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 X
+[npusim 03:19.8] [user] » [error] [core32.cubecore0] [cube_invld_input] (PC: 0x9000b1066c) CUBE     : (Binary: 0xf31b6b5c) (ID: 024437) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 
+[npusim 03:20.1] [user] » [error] [core1.cubecore0] [cube_invld_input] (PC: 0x9000b1066c) CUBE     : (Binary: 0xf31b6b5c) (ID: 024588) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 X
+[npusim 03:20.1] [user] » [error] [core33.cubecore0] [cube_invld_input] (PC: 0x9000b1066c) CUBE     : (Binary: 0xf31b6b5c) (ID: 024674) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 
+[npusim 03:20.3] [user] » [error] [core0.cubecore0] [cube_invld_input] (PC: 0x9000b1066c) CUBE     : (Binary: 0xf31b6b5c) (ID: 024759) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 X
+[npusim 03:23.0] [user] » [error] [core32.cubecore0] [cube_invld_input] (PC: 0x9000b103f8) CUBE     : (Binary: 0xf31b6b04) (ID: 024457) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 
+[npusim 03:23.3] [user] » [error] [core1.cubecore0] [cube_invld_input] (PC: 0x9000b103f8) CUBE     : (Binary: 0xf31b6b04) (ID: 024618) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 X
+[npusim 03:23.3] [user] » [error] [core33.cubecore0] [cube_invld_input] (PC: 0x9000b103f8) CUBE     : (Binary: 0xf31b6b04) (ID: 024703) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 
+[npusim 03:23.5] [user] » [error] [core0.cubecore0] [cube_invld_input] (PC: 0x9000b103f8) CUBE     : (Binary: 0xf31b6b04) (ID: 024809) MMAD_MX dtype:E4M3E4M3 XD:0x0 XN:0x8000 XM:0x8000 X
+[npusim 03:25.3] [user] » [a1probe] soc=Ascend960DT_968B7 grid=4 tilelang=/home/z00957486/workspace/tilelang_w8/tilelang/__init__.py
+[npusim 03:25.3] [user] » [a1probe] output: elements=52224 zeros=52224 nonfinite=0 min=0.0 max=0.0 unique=1
+[npusim 03:25.3] [user] » [a1probe] reference: zeros=129/52224 min=-608.0 max=548.0
+[npusim 03:25.3] [user] » [a1probe] output == 0 everywhere: True
+[npusim 03:25.4] [user] » Parallel Simulation: All threads are joined.
+[npusim 03:25.4] [phase] phase → model stopped
+[npusim 03:25.6] [user] » ~StarsWrapper
+[npusim 03:26.3] [user] » ~StarsWrapper
+[2026-12-29 11:32:39] [INFO] USER_APP executed successfully in 209.23s
+[2026-12-29 11:32:39] [INFO] Archived 1 *instr.bin file(s) to /home/z00957486/workspace/a6-demo/l0-diagnosis-round2-20261229-1050/A1/runs/npusim-a1probe/npusim_20261229112910_a1_probe.py/record
+────────────────────────────────────────────────────────────────────────
+Simulation SUCCESS  ·  run time 209.2s  ·  hardware sim 0.66s / 1.34s / 5.53s
+
+Artifacts
+  archive   /home/z00957486/workspace/a6-demo/l0-diagnosis-round2-20261229-1050/A1/runs/npusim-a1probe/npusim_20261229112910_a1_probe.py
+  log       /home/z00957486/workspace/a6-demo/l0-diagnosis-round2-20261229-1050/A1/runs/npusim-a1probe/npusim_20261229112910_a1_probe.py/npusim.log
+
+Warnings (1 unique / 2 total)
+  x2    Warning! Fail read configuration file for DDR checkpoint
+
+Next
+  $ npusim report -e /home/z00957486/workspace/a6-demo/l0-diagnosis-round2-20261229-1050/A1/runs/npusim-a1probe/npusim_20261229112910_a1_probe.py
+────────────────────────────────────────────────────────────────────────

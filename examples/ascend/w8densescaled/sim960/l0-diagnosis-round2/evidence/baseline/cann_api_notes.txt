@@ -1,0 +1,194 @@
+=== all sync function names in c_api/sync/sync.h ===
+asc_sync_block_arrive asc_sync_block_arrive_impl asc_sync_block_wait asc_sync_data_barrier asc_sync_data_barrier_impl asc_sync_inter_arrive asc_sync_inter_arrive_impl asc_sync_inter_wait asc_sync_intra_arrive asc_sync_intra_wait asc_sync_mte2 asc_sync_mte3 asc_sync_notify asc_sync_notify_impl asc_sync_pipe asc_sync_pipe_impl asc_sync_subblock_arrive asc_sync_subblock_arrive_impl asc_sync_subblock_wait asc_sync_vec asc_sync_wait asc_sync_wait_impl 
+=== sync.h: full text of the generic 'pipe idle / barrier' style APIs ===
+33:#define asc_sync_pipe(pipe) asc_sync_pipe_impl(pipe)
+--- declarations with arch guards (first 60 lines containing '__NPU_ARCH__' or 'inline void asc_sync') ---
+11:#if defined(__NPU_COMPILER_INTERNAL_PURE_SIMT__)
+13:#endif
+15:#if !defined(ASCENDC_C_API_INCLUDE_COMPILER_INTERNAL_HEADERS)
+18:#endif
+20:#ifndef INCLUDE_C_API_SYNC_SYNC_H
+23:#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 2201)
+27:#endif
+35:__aicore__ inline void asc_sync_vec();
+37:__aicore__ inline void asc_sync_mte3(int id);
+39:__aicore__ inline void asc_sync_mte2(int id);
+41:__aicore__ inline void asc_sync();
+51:#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 2201)
+80:#endif
+82:#endif
+84:#if defined(UNDEF_ASCENDC_C_API_INCLUDE_COMPILER_INTERNAL_HEADERS_ASCENDC_C_API_H)
+87:#endif
+
+=== 9201: asc_copy_l12l0a_mx + asc_mmad_mx (fp8 e4m3 10-arg) definitions ===
+FILE=/home/z00957486/workspace/Ascend_a6/cann-9.2.0/x86_64-linux/asc/impl/c_api/instr_impl/npu_arch_9201/cube_datamove_impl.h
+234:__aicore__ inline void asc_copy_l12l0a_mx(
+235-    uint64_t dst, __cbuf__ fp8_e8m0_t* src, uint16_t x_start_pos, uint16_t y_start_pos, uint8_t x_step, uint8_t y_step,
+236-    uint16_t src_stride, uint16_t dst_stride)
+237-{
+238-    asc_copy_l12l0a_mx_impl(dst, src, x_start_pos, y_start_pos, x_step, y_step, src_stride, dst_stride);
+239-}
+240-
+241:__aicore__ inline void asc_copy_l12l0a_mx_sync(
+242-    uint64_t dst, __cbuf__ fp8_e8m0_t* src, uint16_t x_start_pos, uint16_t y_start_pos, uint8_t x_step, uint8_t y_step,
+243-    uint16_t src_stride, uint16_t dst_stride)
+244-{
+245-    asc_copy_l12l0a_mx_sync_impl(dst, src, x_start_pos, y_start_pos, x_step, y_step, src_stride, dst_stride);
+246-}
+247-
+248:__aicore__ inline void asc_copy_l12l0a_mx(
+249-    uint64_t dst, __cbuf__ hif4_scale* src, uint16_t x_start_pos, uint16_t y_start_pos, uint8_t x_step, uint8_t y_step,
+250-    uint16_t src_stride, uint16_t dst_stride)
+251-{
+252-    asc_copy_l12l0a_mx_impl(dst, src, x_start_pos, y_start_pos, x_step, y_step, src_stride, dst_stride);
+253-}
+254-
+255:__aicore__ inline void asc_copy_l12l0a_mx_sync(
+256-    uint64_t dst, __cbuf__ hif4_scale* src, uint16_t x_start_pos, uint16_t y_start_pos, uint8_t x_step, uint8_t y_step,
+257-    uint16_t src_stride, uint16_t dst_stride)
+258-{
+259-    asc_copy_l12l0a_mx_sync_impl(dst, src, x_start_pos, y_start_pos, x_step, y_step, src_stride, dst_stride);
+260-}
+261-
+262-__aicore__ inline void asc_copy_l12l0b_mx(
+263-    uint64_t dst, __cbuf__ fp8_e8m0_t* src, uint16_t x_start_pos, uint16_t y_start_pos, uint8_t x_step, uint8_t y_step,
+FILE=/home/z00957486/workspace/Ascend_a6/cann-9.2.0/x86_64-linux/asc/impl/c_api/instr_impl/npu_arch_9201/cube_compute_impl/asc_mmad_mx_impl.h
+=== sync.h 30-50 ===
+
+#define asc_sync_wait(pipe, tpipe, id) asc_sync_wait_impl(pipe, tpipe, id)
+
+#define asc_sync_pipe(pipe) asc_sync_pipe_impl(pipe)
+
+__aicore__ inline void asc_sync_vec();
+
+__aicore__ inline void asc_sync_mte3(int id);
+
+__aicore__ inline void asc_sync_mte2(int id);
+
+__aicore__ inline void asc_sync();
+
+#define asc_sync_block_arrive(pipe, flag_id) asc_sync_block_arrive_impl((pipe), (flag_id))
+
+#define asc_sync_subblock_arrive(pipe, flag_id) asc_sync_subblock_arrive_impl((pipe), (flag_id))
+
+#define asc_sync_inter_arrive(pipe, flag_id) asc_sync_inter_arrive_impl((pipe), (flag_id))
+
+#define asc_sync_data_barrier(arg) asc_sync_data_barrier_impl((arg))
+
+
+=== asc_sync_pipe_impl / asc_sync impl (9201 or common) ===
+FILES: /home/z00957486/workspace/Ascend_a6/cann-9.2.0/x86_64-linux/asc/impl/c_api/instr_impl/npu_arch_2201/sync_impl/asc_pipe_barrier_impl.h
+/home/z00957486/workspace/Ascend_a6/cann-9.2.0/x86_64-linux/asc/impl/c_api/instr_impl/npu_arch_3510/sync_impl/asc_sync_pipe_impl.h
+26-#include "instr_impl/npu_arch_2201/utils_impl/utils_impl.h"
+27-
+28:#define asc_sync_pipe_impl(pipe) pipe_barrier(pipe)
+29-
+30-__aicore__ inline void asc_sync_vec_impl() { pipe_barrier(pipe_t::PIPE_ALL); }
+31-
+32-__aicore__ inline void asc_sync_mte2_impl(int id)
+33-{
+34-    set_flag(pipe_t::PIPE_MTE2, pipe_t::PIPE_MTE3, static_cast<event_t>(id));
+35-    set_flag(pipe_t::PIPE_MTE2, pipe_t::PIPE_V, static_cast<event_t>(id));
+36-    wait_flag(pipe_t::PIPE_MTE2, pipe_t::PIPE_MTE3, static_cast<event_t>(id));
+37-    wait_flag(pipe_t::PIPE_MTE2, pipe_t::PIPE_V, static_cast<event_t>(id));
+38-    pipe_barrier(pipe_t::PIPE_MTE2);
+10-
+11-/* !
+12: * \file asc_sync_pipe_impl.h
+13- * \brief
+14- */
+15-
+16-#if !defined(ASCENDC_C_API_INCLUDE_COMPILER_INTERNAL_HEADERS)
+17-#warning \
+18:    "impl/c_api/instr_impl/npu_arch_3510/sync_impl/asc_sync_pipe_impl.h is an internal header file and must not be used directly. Functions or variables defined in this file maybe removed in the future. Please use "#include "c_api/asc_simd.h"" and use public functions or variables defined in interface headers files."
+19-#define ASCENDC_C_API_INCLUDE_COMPILER_INTERNAL_HEADERS
+20-#define UNDEF_ASCENDC_C_API_INCLUDE_COMPILER_INTERNAL_HEADERS_ASCENDC
+21-#endif
+22-
+23-#ifndef IMPL_C_API_INSTR_IMPL_NPU_ARCH_3510_SYNC_IMPL_ASC_SYNC_PIPE_IMPL_H
+24-#define IMPL_C_API_INSTR_IMPL_NPU_ARCH_3510_SYNC_IMPL_ASC_SYNC_PIPE_IMPL_H
+25-
+26-#include "instr_impl/npu_arch_3510/utils_impl.h"
+27-
+28:#define asc_sync_pipe_impl(pipe) pipe_barrier(pipe)
+29-
+30-__aicore__ inline void asc_sync_vec_impl() { pipe_barrier(pipe_t::PIPE_ALL); }
+31-
+32-__aicore__ inline void asc_sync_mte2_impl(int id)
+33-{
+34-    set_flag(pipe_t::PIPE_MTE2, pipe_t::PIPE_MTE3, static_cast<event_t>(id));
+35-    set_flag(pipe_t::PIPE_MTE2, pipe_t::PIPE_V, static_cast<event_t>(id));
+36-    wait_flag(pipe_t::PIPE_MTE2, pipe_t::PIPE_MTE3, static_cast<event_t>(id));
+37-    wait_flag(pipe_t::PIPE_MTE2, pipe_t::PIPE_V, static_cast<event_t>(id));
+38-    pipe_barrier(pipe_t::PIPE_MTE2);
+FILES asc_sync(): /home/z00957486/workspace/Ascend_a6/cann-9.2.0/x86_64-linux/asc/impl/c_api/instr_impl/npu_arch_2201/sync_impl.h
+/home/z00957486/workspace/Ascend_a6/cann-9.2.0/x86_64-linux/asc/impl/c_api/instr_impl/npu_arch_3510/sync_impl.h
+46:__aicore__ inline void asc_sync() { asc_sync_impl(); }
+47-
+48-#endif
+49-
+50-#if defined(UNDEF_ASCENDC_C_API_INCLUDE_COMPILER_INTERNAL_HEADERS_ASCENDC)
+51-#undef ASCENDC_C_API_INCLUDE_COMPILER_INTERNAL_HEADERS
+52-#undef UNDEF_ASCENDC_C_API_INCLUDE_COMPILER_INTERNAL_HEADERS_ASCENDC
+53-#endif
+30:__aicore__ inline void asc_sync() { asc_sync_impl(); }
+31-
+32-#endif
+
+=== asc_mmad_mx (fp8 e4m3, 10 args) in 9201 impl ===
+13:    "impl/c_api/instr_impl/npu_arch_9201/cube_compute_impl/asc_mmad_mx_impl.h is an internal header file and must not be used directly. Functions or variables defined in this file maybe removed in the future. Please use "#include "c_api/asc_simd.h"" and use public functions or variables defined in interface headers files."
+23:__aicore__ inline void asc_mmad_mx_impl(
+37:__aicore__ inline void asc_mmad_mx_impl(
+53:__aicore__ inline void asc_mmad_mx_impl(
+70:__aicore__ inline void asc_mmad_mx_sync_impl(
+75:    asc_mmad_mx_impl(
+81:__aicore__ inline void asc_mmad_mx_impl(
+95:__aicore__ inline void asc_mmad_mx_impl(
+line=
+=== asc_mmad_mx_impl.h (fp8 e4m3 overloads) ===
+#include "instr_impl/npu_arch_9201/utils_impl/utils_impl.h"
+__aicore__ inline void asc_mmad_mx_impl(
+    __cc__ float* c_matrix, __ca__ fp4x2_e1m2_t* a_matrix, __cb__ fp4x2_e1m2_t* b_matrix, uint16_t left_height,
+    uint16_t n_dim, uint16_t right_width, uint8_t unit_flag, bool disable_gemv, bool c_matrix_source,
+    bool c_matrix_init_val)
+{
+    if ASC_IS_AIC {
+        __ca__ float4_e1m2x2_t* a_matrix_tmp = reinterpret_cast<__ca__ float4_e1m2x2_t*>(a_matrix);
+        __cb__ float4_e1m2x2_t* b_matrix_tmp = reinterpret_cast<__cb__ float4_e1m2x2_t*>(b_matrix);
+        mad_mx(
+            c_matrix, a_matrix_tmp, b_matrix_tmp, left_height, n_dim, right_width, unit_flag, disable_gemv,
+            c_matrix_source, c_matrix_init_val);
+    }
+}
+__aicore__ inline void asc_mmad_mx_impl(
+    __cc__ float* c_matrix, __ca__ fp4x2_e1m2_t* a_matrix, __ca__ fp8_e8m0_t* scale_a_matrix ,
+    __cb__ fp4x2_e1m2_t* b_matrix, __cb__ fp8_e8m0_t* scale_b_matrix, uint16_t left_height, uint16_t n_dim,
+    uint16_t right_width, uint8_t unit_flag, bool disable_gemv, bool c_matrix_source, bool c_matrix_init_val)
+{
+    if ASC_IS_AIC {
+        __ca__ float4_e1m2x2_t* a_matrix_tmp = reinterpret_cast<__ca__ float4_e1m2x2_t*>(a_matrix);
+        __cb__ float4_e1m2x2_t* b_matrix_tmp = reinterpret_cast<__cb__ float4_e1m2x2_t*>(b_matrix);
+        uint64_t l0a_mx_buffer_start_addr = static_cast<uint64_t>(reinterpret_cast<uintptr_t>(scale_a_matrix));
+        uint64_t l0b_mx_buffer_start_addr = static_cast<uint64_t>(reinterpret_cast<uintptr_t>(scale_b_matrix));
+        mad_mx(
+            c_matrix, 0, a_matrix_tmp, l0a_mx_buffer_start_addr, b_matrix_tmp, l0b_mx_buffer_start_addr, left_height,
+            n_dim, right_width, unit_flag, disable_gemv, c_matrix_source, c_matrix_init_val);
+    }
+}
+__aicore__ inline void asc_mmad_mx_impl(
+    __cc__ float* c_matrix, __ca__ fp4x2_e1m2_t* a_matrix, __ca__ fp8_e8m0_t* scale_a_matrix ,
+    __cb__ fp4x2_e1m2_t* b_matrix, __cb__ fp8_e8m0_t* scale_b_matrix, uint64_t bias, uint16_t left_height,
+    uint16_t n_dim, uint16_t right_width, uint8_t unit_flag, bool disable_gemv, bool c_matrix_source,
+    bool c_matrix_init_val)
+{
+    if ASC_IS_AIC {
+        __ca__ float4_e1m2x2_t* a_matrix_tmp = reinterpret_cast<__ca__ float4_e1m2x2_t*>(a_matrix);
+        __cb__ float4_e1m2x2_t* b_matrix_tmp = reinterpret_cast<__cb__ float4_e1m2x2_t*>(b_matrix);
+        uint64_t l0a_mx_buffer_start_addr = static_cast<uint64_t>(reinterpret_cast<uintptr_t>(scale_a_matrix));
+        uint64_t l0b_mx_buffer_start_addr = static_cast<uint64_t>(reinterpret_cast<uintptr_t>(scale_b_matrix));
+        mad_mx(
+            c_matrix, bias, a_matrix_tmp, l0a_mx_buffer_start_addr, b_matrix_tmp, l0b_mx_buffer_start_addr,
+            left_height, n_dim, right_width, unit_flag, disable_gemv, c_matrix_source, c_matrix_init_val);
+    }
+}
+__aicore__ inline void asc_mmad_mx_sync_impl(

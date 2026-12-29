@@ -1,0 +1,3 @@
+25977f93ae8ee63e29d9a064a4c5031325ce63ad6d19d86e7e447a26c018be25  /home/z00957486/workspace/tilelang_w8/examples/ascend/w8densescaled/sg_plan.py
+1ea7fe577a1e9fdd692ce2ce6cdfcbf9fa0b2dfd13d393ff0548c73885f2c417  /home/z00957486/workspace/tilelang_w8/examples/ascend/w8densescaled/sg_group_kernel.py
+e4b9f04e6cdb216616fea0b8da1b5b1472b24637fce7496c4bdb598a3520801c  /home/z00957486/workspace/tilelang_w8/examples/ascend/w8densescaled/group_scaled_gemm.py

@@ -1,0 +1,8 @@
+pipe   events   total_time(us)
+AIC_CUBE     120       19.00
+AIC_MTE1     480       54.71
+AIC_MTE2     559      212.24
+AIC_MTE3      11        1.69
+kernel launches on this core: 1  (MMAD per launch: [120])
+launch 0: MMAD_MX time=19.00us  MTE1 LOAD time=54.71us  MTE1 overlapping MMAD: 39.63us (72.4% of MTE1, 412/480 events)  data(LOAD_2Dv2) 17.56us/214  scale(LOAD_MX_2Dv2) 22.07us/198
+first events: [('LOAD_2Dv2', 0.066), ('LOAD_2Dv2', 0.212), ('LOAD_MX_2Dv2', 0.171), ('LOAD_MX_2Dv2', 0.177), ('LOAD_2Dv2', 0.212), ('LOAD_2Dv2', 0.161), ('LOAD_MX_2Dv2', 0.105), ('LOAD_MX_2Dv2', 0.107), ('MMAD_MX', 0.158), ('MMAD_MX', 0.158), ('LOAD_2Dv2', 0.063), ('LOAD_2Dv2', 0.099), ('LOAD_MX_2Dv2', 0.106), ('LOAD_MX_2Dv2', 0.112)]

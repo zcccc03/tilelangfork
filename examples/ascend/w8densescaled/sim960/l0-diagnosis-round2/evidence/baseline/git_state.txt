@@ -1,0 +1,13 @@
+local HEAD : 2f18856f099a3d0e961702a952cafde14a9b33d6
+fork head  : 2f18856f099a3d0e961702a952cafde14a9b33d6
+ahead/behind (local..fork): 0	0
+uncommitted tracked changes:
+  (none)
+untracked under examples/ascend/w8densescaled (pre-existing, left untouched):
+?? examples/ascend/w8densescaled/results/bench-1798215150071159924/SG01_M4096/candidate/summary.png
+?? examples/ascend/w8densescaled/results/bench-1798309476534601628/SG01_M3584/candidate/cached/
+?? examples/ascend/w8densescaled/results/bench-1798309476534601628/SG01_M3584/candidate/full/
+?? examples/ascend/w8densescaled/results/bench-1798309476534601628/SG01_M3584/candidate/main/20c33b51e94c_2518615_20261226182450941_ascend_pt/
+?? examples/ascend/w8densescaled/results/bench-1798309476534601628/SG01_M3584/candidate/sfa/
+?? examples/ascend/w8densescaled/results/bench-1798309476534601628/SG01_M3584/candidate/sfb/
+tested commit: 2f18856f099a3d0e961702a952cafde14a9b33d6

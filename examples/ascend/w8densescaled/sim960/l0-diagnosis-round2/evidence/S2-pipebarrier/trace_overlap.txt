@@ -1,0 +1,11 @@
+pipe   events   total_time(us)
+AIC_CUBE     120       70.20
+AIC_MTE1     480       90.99
+AIC_MTE2     559      260.09
+AIC_MTE3      11        1.69
+kernel launches on this core: 1  (MMAD per launch: [120])
+launch 0: MMAD_MX time=70.20us  MTE1 LOAD time=90.99us  MTE1 overlapping MMAD: 88.30us (97.0% of MTE1, 468/480 events)  data(LOAD_2Dv2) 37.41us/234  scale(LOAD_MX_2Dv2) 50.89us/234
+sample MMAD_MX args     : {'unit': 2, 'task_id': 'CUBE_SLOT00', 'pc': '0x9000b11678', 'instr_id': 30014}
+sample LOAD_2Dv2 args   : {'unit': 3, 'task_id': 'MTE1_SLOT00', 'pc': '0x9000b115e8', 'instr_id': 29488}
+sample LOAD_MX args     : {'unit': 3, 'task_id': 'MTE1_SLOT02', 'pc': '0x9000b11638', 'instr_id': 29983}
+first events: [('LOAD_2Dv2', 0.127), ('LOAD_2Dv2', 0.322), ('LOAD_MX_2Dv2', 0.276), ('LOAD_MX_2Dv2', 0.287), ('LOAD_2Dv2', 0.357), ('LOAD_2Dv2', 0.195), ('LOAD_MX_2Dv2', 0.197), ('LOAD_MX_2Dv2', 0.199), ('MMAD_MX', 0.585), ('LOAD_2Dv2', 0.101), ('MMAD_MX', 0.585), ('LOAD_2Dv2', 0.184), ('LOAD_MX_2Dv2', 0.194), ('LOAD_MX_2Dv2', 0.205)]

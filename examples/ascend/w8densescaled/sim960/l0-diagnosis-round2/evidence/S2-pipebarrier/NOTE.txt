@@ -1,0 +1,5 @@
+First S2 attempt: one asc_sync_pipe(PIPE_M) (== pipe_barrier) at the top of each j-iteration.
+Compiled (3/3); the instruction is present in the object (object 4408 B vs baseline 4400 B, +2 instructions
+at 0x754/0x758) but the npusim trace (trace_overlap.txt) still shows 97% of MTE1 LOAD time overlapping
+MMAD_MX, i.e. the simulator did not delay MTE1 issue. Result identical to baseline (model_2), but this
+attempt does NOT establish serialisation -> superseded by S2 (explicit M->MTE1 event 2 protocol).

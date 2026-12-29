@@ -1,0 +1,8 @@
+12a13
+>   asc_sync_notify(PIPE_M, PIPE_MTE1, static_cast<event_t>(2));
+60a62
+>         asc_sync_wait(PIPE_M, PIPE_MTE1, static_cast<event_t>(2));
+82a85
+>         asc_sync_notify(PIPE_M, PIPE_MTE1, static_cast<event_t>(2));
+105a109
+>   asc_sync_wait(PIPE_M, PIPE_MTE1, static_cast<event_t>(2));
