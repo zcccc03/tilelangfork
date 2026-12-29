@@ -1,0 +1,5 @@
+cache=/home/z00957486/workspace/a6-demo/l0-diagnosis-round2-20261229-1050/W0/cache arch=dav-9201 bisheng=/home/z00957486/workspace/Ascend_a6/cann-9.2.0/bin/bisheng
+OK    SG05 groupSFA K=5120  (0.1s)
+OK    SG05 scaleB rows=512 K=5120 G=2  (0.0s)
+OK    SG05 group G=2 N=512 K=5120 cores=4 sizes=(71, 31)  (0.0s)
+precompile group: 3/3 kernels ok

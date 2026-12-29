@@ -50,7 +50,40 @@ if os.environ.get("SIM92_960_HACKS"):
                                    f"{pattern!r}, found {n}")
             log.append(f"{pattern!r} -> {repl_src!r} x{n}")
             text = new
-        if _patch == "A1":
+        if _patch == "W0":
+            # S2's strict serialisation (explicit M->MTE1 event 2) + MX scale copies always target the
+            # base slot (dst = 0) while the DATA addresses keep alternating 0 / 32768.
+            # PASS  => the MMAD reads the base slot regardless of its data address (round-2 inference).
+            # FAIL  => the MMAD reads a slot keyed by its own data address (never written for j=1 here).
+            n_off = text.count("(j * 32768)")
+            if n_off != 6:
+                raise RuntimeError(f"[round2] W0 expects the double-buffer source, found {n_off} offsets")
+            sub(r"asc_copy_l12l0a_mx\(\(uint64_t\)\(uintptr_t\)\(\(\(__ca__ fp8_e4_t\*\)la \+ \(j \* 32768\)\)\) / 16, ",
+                "asc_copy_l12l0a_mx((uint64_t)0, ", 1)
+            sub(r"asc_copy_l12l0b_mx\(\(uint64_t\)\(uintptr_t\)\(\(\(__cb__ fp8_e4_t\*\)lb \+ \(j \* 32768\)\)\) / 16, ",
+                "asc_copy_l12l0b_mx((uint64_t)0, ", 1)
+            sub(r"(for \(int32_t j = 0; j < 2; \+\+j\) \{\n)",
+                r"\1        asc_sync_wait(PIPE_M, PIPE_MTE1, static_cast<event_t>(2));\n", 1)
+            sub(r"(  asc_sync_notify\(PIPE_M, PIPE_MTE1, static_cast<event_t>\(1\)\);\n)",
+                r"\1  asc_sync_notify(PIPE_M, PIPE_MTE1, static_cast<event_t>(2));\n", 1)
+            sub(r"(        asc_sync_notify\(PIPE_M, PIPE_MTE1, static_cast<event_t>\(j\)\);\n)",
+                r"\1        asc_sync_notify(PIPE_M, PIPE_MTE1, static_cast<event_t>(2));\n", 1)
+            sub(r"(  asc_sync_wait\(PIPE_M, PIPE_MTE1, static_cast<event_t>\(1\)\);\n)",
+                r"\1  asc_sync_wait(PIPE_M, PIPE_MTE1, static_cast<event_t>(2));\n", 1)
+            log.append("MX dst: (la|lb + j*32768)/16 -> constant 0; data addresses untouched; serialised like S2")
+        elif _patch == "M8":
+            # Base = default double-buffered source. Only the MX-scale destination mapping changes:
+            # CANN 9.2.0-A6 dav_9201 basic API uses MX_BUFFER_SCALE = 8 (data address in 8-byte
+            # units), tilelang emits / 16. Exactly the two asc_copy_l12l0{a,b}_mx dst arguments.
+            line_pat = r"(asc_copy_l12l0[ab]_mx\([^\n]*?) / 16, "
+            sub(line_pat, r"\1 / 8, ", 2)
+            if " / 16" in text:
+                raise RuntimeError("[round2] M8: unexpected remaining '/ 16' in the kernel")
+            n_off = text.count("(j * 32768)")
+            if n_off != 6:
+                raise RuntimeError(f"[round2] M8 expects the double-buffer source, found {n_off} offsets")
+            log.append("MX dst mapping: (la|lb + j*32768) / 16  ->  / 8   (data addresses untouched)")
+        elif _patch == "A1":
             # Base = num_l0_stages=1 source. Only the L0A/L0B base pointers move; every
             # asc_copy_l12l0a/_l0b/_l0a_mx/_l0b_mx/asc_mmad_mx references them symbolically.
             if "(j * 32768)" in text:

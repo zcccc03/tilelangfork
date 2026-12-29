@@ -10,6 +10,8 @@ case $EXP in
   B2)            PRE="W8_PLAN_OVERRIDE=bm=128,bn=128,mad_m=128,mad_n=128,num_l0_stages=2"; PATCH="";;
   A1)            PRE="W8_PLAN_OVERRIDE=num_l0_stages=1"; PATCH="A1";;
   S2)            PRE="X=1"; PATCH="S2";;
+  M8)            PRE="X=1"; PATCH="M8";;
+  W0)            PRE="X=1"; PATCH="W0";;
   baseline-L0-2) PRE="X=1"; PATCH="";;
   baseline-L0-1) PRE="W8_PLAN_OVERRIDE=num_l0_stages=1"; PATCH="";;
   *) echo "unknown EXP $EXP"; exit 2;;

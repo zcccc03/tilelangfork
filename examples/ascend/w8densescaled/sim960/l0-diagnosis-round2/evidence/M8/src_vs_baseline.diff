@@ -1,0 +1,6 @@
+74,75c74,75
+<         asc_copy_l12l0a_mx((uint64_t)(uintptr_t)(((__ca__ fp8_e4_t*)la + (j * 32768))) / 16, (__cbuf__ fp8_e8m0_t*)(((__cbuf__ int16_t*)buf_dyn_l1 + ((((int32_t)(fa_version_counter_1 & (int64_t)1)) * 4096) + 131072))), 0, (((kk & 3) * 4) + (j * 2)), 16, 2, 16, 2);
+<         asc_copy_l12l0b_mx((uint64_t)(uintptr_t)(((__cb__ fp8_e4_t*)lb + (j * 32768))) / 16, (__cbuf__ fp8_e8m0_t*)(((__cbuf__ int16_t*)buf_dyn_l1 + ((((int32_t)(fa_version_counter_1 & (int64_t)1)) * 4096) + 139264))), 0, (((kk & 3) * 4) + (j * 2)), 16, 2, 16, 2);
+---
+>         asc_copy_l12l0a_mx((uint64_t)(uintptr_t)(((__ca__ fp8_e4_t*)la + (j * 32768))) / 8, (__cbuf__ fp8_e8m0_t*)(((__cbuf__ int16_t*)buf_dyn_l1 + ((((int32_t)(fa_version_counter_1 & (int64_t)1)) * 4096) + 131072))), 0, (((kk & 3) * 4) + (j * 2)), 16, 2, 16, 2);
+>         asc_copy_l12l0b_mx((uint64_t)(uintptr_t)(((__cb__ fp8_e4_t*)lb + (j * 32768))) / 8, (__cbuf__ fp8_e8m0_t*)(((__cbuf__ int16_t*)buf_dyn_l1 + ((((int32_t)(fa_version_counter_1 & (int64_t)1)) * 4096) + 139264))), 0, (((kk & 3) * 4) + (j * 2)), 16, 2, 16, 2);
