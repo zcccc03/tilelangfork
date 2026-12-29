@@ -1,0 +1,4 @@
+# controlled .text comparison (only the MMAD call differs between the sources)
+Z10 (10-arg asc_mmad_mx, data 32768): 544 bytes
+Z12_0 (12-arg, scale start 0):        552 bytes   identical to Z10: False
+Z12_4096 (12-arg, scale start 4096):  544 bytes   identical to Z10: True
