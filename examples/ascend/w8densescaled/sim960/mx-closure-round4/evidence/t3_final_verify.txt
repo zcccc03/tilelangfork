@@ -1,0 +1,37 @@
+=== round4 final verification collect ===
+
+--- cache integrity ---
+[E8FULL] files_modified_after_precompile=0 compile_in_diag=0 compile_in_bench=0 compile_in_trace=0 
+[E16FULL] files_modified_after_precompile=0 compile_in_diag=0 compile_in_bench=0 compile_in_trace=0 
+
+--- kdiag mismatch counts ---
+E8FULL   int    expert0  exact=1.0    mism=0   calc_diff=0.0
+E8FULL   int    expert1  exact=1.0    mism=0   calc_diff=0.0
+E8FULL   kA     expert0  exact=1.0    mism=0   calc_diff=0.0
+E8FULL   kA     expert1  exact=1.0    mism=0   calc_diff=0.0
+E8FULL   kdiag  expert0  exact=1.0    mism=0   calc_diff=0.0
+E8FULL   kdiag  expert1  exact=1.0    mism=0   calc_diff=0.0
+E16FULL  int    expert0  exact=1.0    mism=0   calc_diff=0.0
+E16FULL  int    expert1  exact=1.0    mism=0   calc_diff=0.0
+E16FULL  kA     expert0  exact=1.0    mism=0   calc_diff=0.0
+E16FULL  kA     expert1  exact=1.0    mism=0   calc_diff=0.0
+E16FULL  kdiag  expert0  exact=1.0    mism=0   calc_diff=0.0
+E16FULL  kdiag  expert1  exact=1.0    mism=0   calc_diff=0.0
+
+--- bench ---
+[E8FULL] SG05,2,102,512,5120,pass,pass,,,,,,,0
+[E16FULL] SG05,2,102,512,5120,pass,pass,,,,,,,0
+
+--- cube_invld_input ---
+[E8FULL] 0
+[E16FULL] 0
+
+--- overlap ---
+[E8FULL] launch 0: MMAD_MX time=70.20us  MTE1 LOAD time=90.19us  MTE1 overlapping MMAD: 87.11us (96.6% of MTE1, 468/480 events)  data(LOAD_2Dv2) 36.47us/234  scale(LOAD_MX_2Dv2) 50.64us/234
+[E16FULL] launch 0: MMAD_MX time=70.20us  MTE1 LOAD time=90.19us  MTE1 overlapping MMAD: 87.11us (96.6% of MTE1, 468/480 events)  data(LOAD_2Dv2) 36.47us/234  scale(LOAD_MX_2Dv2) 50.64us/234
+
+--- kernel aibin sha256 (group kernel, last row) ---
+[E8FULL]
+3462c5a3ad1780aa183f616559636741766094d368577700ab9704c1e2ec9664  /home/z00957486/workspace/a6-demo/mx-closure-round4-20261230-102512/E8FULL/cache/0.1.16_gitb2ab530c/ascend-binaries/7f2b8be1e3cc7a85acd94a58bd82c5cc9da80afb676e2911e875d40ba57d0a53/kernel.aibin
+[E16FULL]
+ee06c9e134ed19b048c113b9d99e1cdf543032a2743bd31afa1361ca252b9914  /home/z00957486/workspace/a6-demo/mx-closure-round4-20261230-102512/E16FULL/cache/0.1.16_gitb2ab530c/ascend-binaries/7f2b8be1e3cc7a85acd94a58bd82c5cc9da80afb676e2911e875d40ba57d0a53/kernel.aibin

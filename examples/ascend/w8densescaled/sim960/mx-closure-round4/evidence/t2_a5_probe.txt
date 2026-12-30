@@ -1,0 +1,58 @@
+=== TASK 2 : A5 (Ascend950PR real hardware) native probe ===
+source: CANN 9.3.0 weekly, --npu-arch=dav-3510, Ascend950PR
+kernel: src/mx_probe_a5b.asc, 10-arg asc_mmad_mx, scale writes at DATA_ADDR/16 + offset
+M=256 K=128 N=256 FP8 e4m3 all-1.0, single serial MMAD
+
+ENV NOTE: DATA_ADDR=32768 is rejected on A5 (L0A=64KiB; 32768+32768 overflows).
+  errcode 263,131: 'The address of the LOAD2D instruction to write L0A/L0B is out of bounds'
+  -> DATA_ADDR reduced to 8192 (8192+32768=40960 < 65536).
+
+--- CLEAN single-write tests ---
+ONLY_BASE    only base slot written e=1, data@8192
+   MXPROBE sA0=1 sAN=9 sB=1 | elements=65536 zeros=0 nonfinite=0 min=512 max=512 mean=512 | count(K*sA0*sB=512)=65536 count(K*sAN*sB=131072)=0
+ONLY_N       only base+256 written e=1, data@8192
+   MXPROBE sA0=9 sAN=1 sB=9 | elements=65536 zeros=0 nonfinite=0 min=512 max=131072 mean=98432 | count(K*sA0*sB=3.35544e+07)=0 count(K*sAN*sB=131072)=49152
+ONLY_0_ADDR  only base slot written e=1, data@0
+   MXPROBE sA0=1 sAN=9 sB=1 | elements=65536 zeros=0 nonfinite=0 min=512 max=512 mean=512 | count(K*sA0*sB=512)=65536 count(K*sAN*sB=131072)=0
+
+--- discrimination group ---
+A5N          data@0,    only base e=0            
+   MXPROBE sA0=0 sAN=9 sB=0 | elements=65536 zeros=0 nonfinite=0 min=128 max=128 mean=128 | count(K*sA0*sB=128)=65536 count(K*sAN*sB=65536)=0
+A5T1         data@8192, base=e0 DSTN=+256 e1    
+   MXPROBE sA0=0 sAN=1 sB=0 | elements=65536 zeros=0 nonfinite=0 min=128 max=256 mean=224 | count(K*sA0*sB=128)=16384 count(K*sAN*sB=256)=49152
+A5T2         data@8192, base=e1 DSTN=+256 e0    
+   MXPROBE sA0=1 sAN=0 sB=0 | elements=65536 zeros=0 nonfinite=0 min=128 max=256 mean=160 | count(K*sA0*sB=256)=16384 count(K*sAN*sB=128)=49152
+A5T3         as T1 but DSTN written FIRST       
+   MXPROBE sA0=0 sAN=1 sB=0 | elements=65536 zeros=0 nonfinite=0 min=128 max=128 mean=128 | count(K*sA0*sB=128)=65536 count(K*sAN*sB=256)=0
+A5CN         data@8192, base unwritten DSTN e1  
+   MXPROBE sA0=9 sAN=1 sB=0 | elements=65536 zeros=0 nonfinite=0 min=128 max=256 mean=224 | count(K*sA0*sB=65536)=0 count(K*sAN*sB=256)=49152
+A5M8         data@8192, base=e0 DSTN=+512 e1    
+   MXPROBE sA0=0 sAN=1 sB=0 | elements=65536 zeros=0 nonfinite=0 min=128 max=256 mean=192 | count(K*sA0*sB=128)=32768 count(K*sAN*sB=256)=32768
+
+--- disassembly of A5T1 ---
+      e8:				07142000	MOVI 		X10, #8192
+     144:				6c146410	LOAD_L1_TO_L0A_2DV2.b8 	[X10], [X6], X8, X4, #0
+     148:				6c142411	LOAD_L1_TO_L0B_2DV2.b8 	[X10], [X2], X8, X4, #0
+     178:				761845a0	LOAD_L1_TO_L0A_MX_2DV2 	[X12], [X4], X11, X8
+     17c:				761895a1	LOAD_L1_TO_L0B_MX_2DV2 	[X12], [X9], X11, X8
+     19c:				760245a0	LOAD_L1_TO_L0A_MX_2DV2 	[X1], [X4], X11, X8
+     1a0:				760295a1	LOAD_L1_TO_L0B_MX_2DV2 	[X1], [X9], X11, X8
+     1c8:				f30ca504	MMAD_MX.e4m3e4m3	[X6], [X10], [X10], X1
+      44:				676e616c	LOAD_L1_TO_L0A_3DV2.b32 [X23], [X6], X2, X27
+      54:				6c662031	LOAD_L1_TO_L0B_2DV2.b16 	[X19], [X2], X0, X12, #0
+       0:				65742e00	LOAD_L1_TO_L0A_3DV2.b16 [X26], [X2], X28, X0
+      4c:				656d2e64	LOAD_L1_TO_L0A_3DV2.b16 [X22], [X18], X28, X25
+      64:				656d6172	LOAD_L1_TO_L0B_3DV2.b16 [X22], [X22], X2, X28
+      34:				65626f72	LOAD_L1_TO_L0B_3DV2.b16 [X17], [X6], X30, X28
+      40:				656e7265	LOAD_L1_TO_L0A_3DV2.b16 [X23], [X7], X4, X25, #0
+      64:				6c652e61	LOAD_L1_TO_L0B_2DV2.b16 	[X18], [X18], X28, X24, #0
+      74:				6d75536d	LOAD_L1_TO_L0B_2D_TRANSPOSE.b16 	[X26], [X21], X6, X27
+      a8:				6d617261	LOAD_L1_TO_L0B_2D_TRANSPOSE.b16 	[X16], [X23], X4, X24
+      d0:				65626f72	LOAD_L1_TO_L0B_3DV2.b16 [X17], [X6], X30, X28
+     13c:				65707954	LOAD_L1_TO_L0A_3DV2.b16 [X24], [X7], X18, X21
+     160:				65626f72	LOAD_L1_TO_L0B_3DV2.b16 [X17], [X6], X30, X28
+     178:				6c652e61	LOAD_L1_TO_L0B_2DV2.b16 	[X18], [X18], X28, X24, #0
+     18c:				65626f72	LOAD_L1_TO_L0B_3DV2.b16 [X17], [X6], X30, X28
+     1a4:				654b5f78	LOAD_L1_TO_L0A_3DV2.b16 [X5], [X21], X30, X30
+     1a8:				6c656e72	LOAD_L1_TO_L0A_2DV2.b16 	[X18], [X22], X28, X28, #1
+     1ac:				6c6f505f	LOAD_L1_TO_L0B_2DV2.b16 	[X23], [X21], X0, X23, #1

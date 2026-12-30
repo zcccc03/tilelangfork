@@ -1,0 +1,82 @@
+
+███╗   ██╗██████╗ ██╗   ██╗    ███████╗██╗███╗   ███╗    
+████╗  ██║██╔══██╗██║   ██║    ██╔════╝██║████╗ ████║    
+██╔██╗ ██║██████╔╝██║   ██║    ███████╗██║██╔████╔██║    
+██║╚██╗██║██╔═══╝ ██║   ██║    ╚════██║██║██║╚██╔╝██║    
+██║ ╚████║██║     ╚██████╔╝    ███████║██║██║ ╚═╝ ██║    
+╚═╝  ╚═══╝╚═╝      ╚═════╝     ╚══════╝╚═╝╚═╝     ╚═╝    
+                                                        
+    Join the conversation and help shape the future.
+    └─ https://gitcode.com/org/cann/discussions/50
+
+Notice: The cannsim command has been renamed to npusim and will be deprecated soon.
+Please use npusim instead.
+
+
+===============================================================================
+    AscendC Kernel Simulation Tool  -  Start (2026-12-30 11:33:00 +0000)
+===============================================================================
+[1/3] Preflight                OK  USER_APP=bench_group.py SoC=Ascend960
+[2/3] Paths resolved           OK
+[3/3] Simulation
+[2026-12-30 11:33:01] [INFO] Runtime dirs ready: log, log/ub_log, run_log under /home/z00957486/workspace/a6-demo/mx-closure-round4-20261230-102512/E8FULL/runs
+[2026-12-30 11:33:01] [INFO] log_ca under /home/z00957486/workspace/a6-demo/mx-closure-round4-20261230-102512/E8FULL/runs/npusim-bench/npusim_20261230113301_bench_group.py/record
+
+Reference benchmarks (lab baseline · 64c@2.8GHz · for reference only)
+[NOTE] CAMODEL runs on CPU — slower than real hardware
+[NOTE] CPU > 16 cores · Memory > 32GB
+
++--------------+-----------------------+----------------------------------+-----------------+
+|Operator type | Case name             | Parameters                       | Simulation time |
++--------------+-----------------------+----------------------------------+-----------------+
+|CV MIX        | FA                    | query, key, value shape: {256, 1 | 93.6s           |
+|              |                       | 128}                             |                 |
+|CV MIX        | FAG                   | query, key, value shape: {256, 1 | 130.0s          |
+|              |                       | 128}                             |                 |
+|CV MIX        | IFA                   | query shape:{1, 2, 1, 16}, key   | 63.0s           |
+|              |                       | value shape: {1, 2, 2, 16}       |                 |
+|CV MIX        | PFA                   | query shape:{1, 2, 1, 16}, key   | 58.4s           |
+|              |                       | value shape: {1, 2, 2, 16}       |                 |
+|CUBE          | Matmul(Non-Quantized) | M*N, N*K, M=16, N=32, K=16       | 30.7s           |
+|CUBE          | Matmul A8W8           | M*N, N*K, M=16, N=16, K=16       | 32.7s           |
+|CUBE          | Matmul A16W8          | M*N, N*K, M=16, N=32, K=16       | 40.9s           |
+|VECTOR        | Softmax(Regbase)      | batch_size:4, feature_dim:2      | 24.5s           |
++--------------+-----------------------+----------------------------------+-----------------+
+
+  What will run
+   cwd             /home/z00957486/workspace/a6-demo/mx-closure-round4-20261230-102512/E8FULL/runs
+   cmd             bash -c '/home/z00957486/workspace/venv_a6/bin/python -B /home/z00957486/workspace/tilelang_w8/examples/ascend/w8densescaled/bench_group.py --device 0 --case SG05 --g 2 --seed 1214 --m-min 1 --m-max 128 --results /home/z00957486/workspace/a6-demo/mx-closure-round4-20261230-102512/E8FULL/runs'
+   soc             Ascend960
+   python-env      /usr/local/python3.12.14/bin/python3
+   launch-kind     command
+[2026-12-30 11:33:01] [INFO] cannsim_helper bypassed for Ascend960; instruction data collected from model-produced instr.bin.
+
+[npusim 00:00.0] [user] » G=2 sizes=[71, 31] total_m=102
+[npusim 00:00.0] [user] » /home/z00957486/workspace/a6-demo/mx-closure-round4-20261230-102512/E8FULL/runs/group-G2-1798630381568182701
+[npusim 00:00.0] [user] » SG05 running
+[npusim 00:30.2] [heartbeat] signal=alive + host busy phase=- pgid=273932 processes=2 threads=265 cpu_cores=34.6 resident=9.18G log_lines=3
+[npusim 01:00.5] [heartbeat] signal=alive + host busy phase=- pgid=273932 processes=2 threads=265 cpu_cores=34.5 resident=9.29G log_lines=3
+[npusim 01:30.6] [heartbeat] signal=alive + host busy phase=- pgid=273932 processes=2 threads=1285 cpu_cores=35.2 resident=9.50G log_lines=3
+[npusim 02:01.1] [heartbeat] signal=alive + host busy phase=- pgid=273932 processes=2 threads=1285 cpu_cores=35.1 resident=9.51G log_lines=3
+[npusim 02:31.5] [heartbeat] signal=alive + host busy phase=- pgid=273932 processes=2 threads=1285 cpu_cores=34.6 resident=9.51G log_lines=3
+[npusim 03:01.9] [heartbeat] signal=alive + host busy phase=- pgid=273932 processes=2 threads=1285 cpu_cores=34.5 resident=9.52G log_lines=3
+[npusim 03:32.3] [heartbeat] signal=alive + host busy phase=- pgid=273932 processes=2 threads=1285 cpu_cores=34.5 resident=9.53G log_lines=3
+[npusim 04:02.7] [heartbeat] signal=alive + host busy phase=- pgid=273932 processes=2 threads=1285 cpu_cores=34.7 resident=9.53G log_lines=3
+[npusim 04:33.1] [heartbeat] signal=alive + host busy phase=- pgid=273932 processes=2 threads=1285 cpu_cores=34.6 resident=9.53G log_lines=3
+[npusim 05:03.6] [heartbeat] signal=alive + host busy phase=- pgid=273932 processes=2 threads=1285 cpu_cores=35.8 resident=9.55G log_lines=3
+[npusim 05:33.9] [heartbeat] signal=alive + host busy phase=- pgid=273932 processes=2 threads=1285 cpu_cores=34.6 resident=9.55G log_lines=3
+[npusim 06:04.3] [heartbeat] signal=alive + host busy phase=- pgid=273932 processes=2 threads=1285 cpu_cores=34.7 resident=9.55G log_lines=3
+[npusim 06:29.4] [user] » SG05 pass  /home/z00957486/workspace/a6-demo/mx-closure-round4-20261230-102512/E8FULL/runs/group-G2-1798630381568182701/SG05/run.log
+[npusim 06:29.4] [user] » 1/1 passed /home/z00957486/workspace/a6-demo/mx-closure-round4-20261230-102512/E8FULL/runs/group-G2-1798630381568182701/summary.csv
+[2026-12-30 11:39:30] [INFO] USER_APP executed successfully in 389.41s
+[2026-12-30 11:39:30] [INFO] Archived 1 *instr.bin file(s) to /home/z00957486/workspace/a6-demo/mx-closure-round4-20261230-102512/E8FULL/runs/npusim-bench/npusim_20261230113301_bench_group.py/record
+────────────────────────────────────────────────────────────────────────
+Simulation SUCCESS  ·  run time 389.4s
+
+Artifacts
+  archive   /home/z00957486/workspace/a6-demo/mx-closure-round4-20261230-102512/E8FULL/runs/npusim-bench/npusim_20261230113301_bench_group.py
+  log       /home/z00957486/workspace/a6-demo/mx-closure-round4-20261230-102512/E8FULL/runs/npusim-bench/npusim_20261230113301_bench_group.py/npusim.log
+
+Next
+  $ npusim report -e /home/z00957486/workspace/a6-demo/mx-closure-round4-20261230-102512/E8FULL/runs/npusim-bench/npusim_20261230113301_bench_group.py
+────────────────────────────────────────────────────────────────────────

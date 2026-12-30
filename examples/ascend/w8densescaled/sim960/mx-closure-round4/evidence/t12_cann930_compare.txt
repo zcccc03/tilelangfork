@@ -1,0 +1,80 @@
+=== CANN 9.3.0 : overload split 3510 vs 9201 ===
+file:  /home/CANN/9.3.0.weekly.20260930/cann-9.3.0/x86_64-linux/asc/impl/c_api/reg_base_impl/npu_arch_3510/cube_compute_intf_impl.h
+  total asc_mmad_mx: 24   with scale: 0   no scale(10-arg): 16
+file:  /home/CANN/9.3.0.weekly.20260930/cann-9.3.0/x86_64-linux/asc/impl/c_api/reg_base_impl/npu_arch_9201/cube_compute_intf_impl.h
+  total asc_mmad_mx: 30   with scale: 30  no scale(10-arg): 0
+
+--- 3510 10-arg e4m3 signature ---
+   66: 
+   67: __aicore__ inline void asc_mmad_mx(
+   68:     __cc__ float* c_matrix, __ca__ fp8_e4m3fn_t* a_matrix, __cb__ fp8_e4m3fn_t* b_matrix, uint16_t m, uint16_t k,
+   69:     uint16_t n, asc_unit_flag_mode unit_flag_mode, bool disable_gemv, bool c_matrix_source, bool c_matrix_init_val)
+   70: {
+   71:     if ASC_IS_AIC {
+   72:         mad_mx(
+   73:             c_matrix, a_matrix, b_matrix, m, k, n, static_cast<uint8_t>(unit_flag_mode), disable_gemv, c_matrix_source,
+   74:             c_matrix_init_val);
+
+--- 9201 12-arg e4m3 signature ---
+  274: __aicore__ inline void asc_mmad_mx(
+  275:     __cc__ float* c_matrix, __ca__ fp8_e4m3fn_t* a_matrix, uint64_t scale_a_matrix, __cb__ fp8_e4m3fn_t* b_matrix,
+  276:     uint64_t scale_b_matrix, uint16_t m, uint16_t k, uint16_t n, asc_unit_flag_mode unit_flag_mode, bool disable_gemv,
+  277:     bool c_matrix_source, bool c_matrix_init_val)
+  278: {
+  279:     if ASC_IS_AIC {
+  280:         mad_mx(
+  281:             c_matrix, 0, a_matrix, scale_a_matrix, b_matrix, scale_b_matrix, m, k, n,
+
+=== ASC_DEPRECATED: what is deprecated (macro + the annotated function) ===
+   14: #define ASC_DEPRECATED(version, removal_date, replacement)                                                  \
+   15:     [[deprecated("Deprecated since " #version ", Will be removed after " removal_date ", Use " #replacement \
+   16:                  " instead.")]]
+   17: 
+   91: ASC_DEPRECATED(9.2.0, "2027/09/07", asc_mmad_mx and asc_sync)
+   92: __aicore__ inline void asc_mmad_mx_sync(
+   93:     __cc__ float* c_matrix, __ca__ fp4x2_e1m2_t* a_matrix, __cb__ fp4x2_e1m2_t* b_matrix, uint16_t left_height,
+   94:     uint16_t n_dim, uint16_t right_width, uint8_t unit_flag, bool disable_gemv, bool c_matrix_source,
+   95:     bool c_matrix_init_val);
+   96: 
+
+=== pto layer: A5 vs A6 ===
+file:  /home/CANN/9.3.0.weekly.20260930/cann-9.3.0/x86_64-linux/include/pto/npu/a5/TMatmulCommon.hpp
+   35: template <
+   36:     AccPhase Phase = AccPhase::Unspecified, typename TileRes, typename TileLeft, typename TileRight,
+   37:     bool biasBufferCtrl, bool cmatrixInitVal, bool gemvCtrl>
+   38: __tf__ AICORE void TMatmulMx(
+   39:     typename TileRes::TileDType __out__ cMatrix, typename TileLeft::TileDType __in__ aMatrix,
+   40:     typename TileRight::TileDType __in__ bMatrix, uint16_t m, uint16_t k, uint16_t n)
+   41: {
+   42:     // CmatrixInitVal Indicates the initial matrix, 1: the number in C matrix is 0, 0：use the real number in C matrix
+   43:     __cc__ typename TileRes::DType* c = (__cc__ typename TileRes::DType*)__cce_get_tile_ptr(cMatrix);
+   44:     __ca__ typename TileLeft::DType* a = (__ca__ typename TileLeft::DType*)__cce_get_tile_ptr(aMatrix);
+   45:     __cb__ typename TileRight::DType* b = (__cb__ typename TileRight::DType*)__cce_get_tile_ptr(bMatrix);
+   46: 
+   47:     mad_mx(c, a, b, m, k, n, static_cast<uint8_t>(Phase), gemvCtrl, biasBufferCtrl, cmatrixInitVal);
+   48: }
+
+file:  /home/CANN/9.3.0.weekly.20260930/cann-9.3.0/x86_64-linux/include/pto/npu/a6/TMatmul.hpp
+  165: template <typename TileRes, typename TileLeft, typename TileLeftScale, typename TileRight, typename TileRightScale>
+  166: PTO_INTERNAL void CheckMadMxValid()
+  167: {
+
+=== tensor_api mmad_mx_instr (10-arg, 3510-only path) ===
+  106: class mmad_mx_instr {
+  107: public:
+  108:     template <typename CTensor, typename ATensor, typename BTensor, typename... Params>
+  109:     __aicore__ inline static void mmad(
+  110:         const CTensor& dst, const ATensor& fm, const BTensor& filter, const Params&... params)
+  111:     {
+  112:         mmad_impl(dst.data().get(), fm.data().get(), filter.data().get(), params...);
+  113:     }
+  114: 
+  115: private:
+  116:     template <typename CType, typename AType, typename BType>
+  117:     __aicore__ inline static void mmad_impl(
+  118:         __cc__ CType* dst, __ca__ AType* fm, __cb__ BType* filter, uint16_t m, uint16_t k, uint16_t n,
+  119:         asc_unit_flag_mode unit_flag, bool disable_gemv, bool init_with_btbuf, bool init_with_zero)
+  120:     {
+  121:         asc_mmad_mx(dst, fm, filter, m, k, n, unit_flag, disable_gemv, init_with_btbuf, init_with_zero);
+  122:     }
+  123: };

@@ -1,0 +1,24 @@
+=== CANN 9.3.0 asc_mmad_mx overload split (parsed, arg counts) ===
+--- npu_arch_9201 (A6) ---
+total definitions: 30
+with scale: 30  without scale: 0
+distinct arg counts: [11, 12]
+
+args=12 scale=YES  __cc__ float* c_matrix, __ca__ fp4x2_e1m2_t* a_matrix, uint64_t scale_a_matrix, __cb__ fp4x2_e1m2_t* b_matrix, uint64_t 
+args=11 scale=YES  __cc__ float* c_matrix, __ca__ fp4x2_e1m2_t* a_matrix, uint64_t scale_a_matrix, __cb__ fp4x2_e1m2_t* b_matrix, uint64_t 
+args=12 scale=YES  __cc__ float* c_matrix, __ca__ fp4x2_e1m2_t* a_matrix, uint64_t scale_a_matrix, __cb__ fp4x2_e2m1_t* b_matrix, uint64_t 
+args=11 scale=YES  __cc__ float* c_matrix, __ca__ fp4x2_e1m2_t* a_matrix, uint64_t scale_a_matrix, __cb__ fp4x2_e2m1_t* b_matrix, uint64_t 
+args=12 scale=YES  __cc__ float* c_matrix, __ca__ fp4x2_e2m1_t* a_matrix, uint64_t scale_a_matrix, __cb__ fp4x2_e1m2_t* b_matrix, uint64_t 
+args=11 scale=YES  __cc__ float* c_matrix, __ca__ fp4x2_e2m1_t* a_matrix, uint64_t scale_a_matrix, __cb__ fp4x2_e1m2_t* b_matrix, uint64_t 
+
+--- npu_arch_3510 (A5) ---
+total definitions: 24
+with scale: 0  without scale: 24
+distinct arg counts: [9, 10]
+
+args=10 scale=NO   __cc__ float* c_matrix, __ca__ fp4x2_e1m2_t* a_matrix, __cb__ fp4x2_e1m2_t* b_matrix, uint16_t m, uint16_t k, uint16_t n
+args=10 scale=NO   __cc__ float* c_matrix, __ca__ fp4x2_e1m2_t* a_matrix, __cb__ fp4x2_e2m1_t* b_matrix, uint16_t m, uint16_t k, uint16_t n
+args=10 scale=NO   __cc__ float* c_matrix, __ca__ fp4x2_e2m1_t* a_matrix, __cb__ fp4x2_e1m2_t* b_matrix, uint16_t m, uint16_t k, uint16_t n
+args=10 scale=NO   __cc__ float* c_matrix, __ca__ fp4x2_e2m1_t* a_matrix, __cb__ fp4x2_e2m1_t* b_matrix, uint16_t m, uint16_t k, uint16_t n
+args=10 scale=NO   __cc__ float* c_matrix, __ca__ fp8_e4m3fn_t* a_matrix, __cb__ fp8_e4m3fn_t* b_matrix, uint16_t m, uint16_t k, uint16_t n
+args=10 scale=NO   __cc__ float* c_matrix, __ca__ fp8_e4m3fn_t* a_matrix, __cb__ fp8_e5m2_t* b_matrix, uint16_t m, uint16_t k, uint16_t n, 

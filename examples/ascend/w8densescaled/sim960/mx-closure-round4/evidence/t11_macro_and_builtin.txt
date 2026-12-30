@@ -1,0 +1,93 @@
+### MMAD_MX macro (CANN 9.2.0), file: /home/z00957486/workspace/Ascend_a6/cann-9.2.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_aicore_functions.h
+ 2417: #define MMAD_MX(CCTYPE, CATYPE, CBTYPE)                                        \
+ 2418:   CCE_INTRINSIC[aicore] void mad_mx(                                           \
+ 2419:       __cc__ CCTYPE *matrixC, uint64_t BTAddr, __ca__ CATYPE *matrixA,         \
+ 2420:       __cb__ CBTYPE *matrixB, uint16_t M, uint16_t K, uint16_t N,              \
+ 2421:       uint8_t unit_flag_ctrl, bool gemv_ctrl, bool BTbuf_ctrl,                 \
+ 2422:       bool zero_Cmatrix_ctrl) {                                                \
+ 2423:     uint64_t xd = ((uint64_t)matrixC) & 0xffffffffULL |                        \
+ 2424:                   ((BTAddr & 0xffffffffULL) << 32);                            \
+ 2425:     CCE_SCALAR(mad_mx)                                                         \
+ 2426:     ((__cc__ CCTYPE *)xd, matrixA, matrixB, M, K, N, unit_flag_ctrl,           \
+ 2427:      gemv_ctrl, BTbuf_ctrl, zero_Cmatrix_ctrl);                                \
+ 2428:   }                                                                            \
+ 2429:   CCE_INTRINSIC[aicore] void mad_mx(                                           \
+ 2430:       __cc__ CCTYPE *matrixC, uint64_t BTAddr, __ca__ CATYPE *matrixA,         \
+ 2431:       __cb__ CBTYPE *matrixB, mmad_t::shape_t shape_cfg,                       \
+ 2432:       mmad_t::control_t control_cfg) {                                         \
+ 2433:     uint64_t xd = ((uint64_t)matrixC) & 0xffffffffULL |                        \
+ 2434:                   ((BTAddr & 0xffffffffULL) << 32);                            \
+ 2435:     CCE_SCALAR(mad_mx)                                                         \
+ 2436:     ((__cc__ CCTYPE *)xd, matrixA, matrixB, shape_cfg.shape_M,                 \
+ 2437:      shape_cfg.shape_K, shape_cfg.shape_N, control_cfg.unit_flag_ctrl,         \
+ 2438:      control_cfg.gemv_ctrl, control_cfg.BTbuf_ctrl,                            \
+ 2439:      control_cfg.zero_Cmatrix_ctrl);                                           \
+ 2440:   }                                                                            \
+ 2441:   CCE_INTRINSIC[aicore] void mad_mx(                                           \
+ 2442:       __cc__ CCTYPE *matrixC, __ca__ CATYPE *matrixA, uint64_t scaleMatrixA,   \
+ 2443:       __cb__ CBTYPE *matrixB, uint64_t scaleMatrixB, uint16_t M, uint16_t K,   \
+ 2444:       uint16_t N, uint8_t unit_flag_ctrl, bool gemv_ctrl, bool BTbuf_ctrl,     \
+ 2445:       bool zero_Cmatrix_ctrl) {                                                \
+ 2446:     uint64_t xn = ((uint64_t)matrixA) & 0xffffffffULL |                        \
+ 2447:                   ((scaleMatrixA & 0xffffffffULL) << 32);                      \
+ 2448:     uint64_t xm = ((uint64_t)matrixB) & 0xffffffffULL |                        \
+ 2449:                   ((scaleMatrixB & 0xffffffffULL) << 32);                      \
+ 2450:     CCE_SCALAR(mad_mx)                                                         \
+ 2451:     (matrixC, (__ca__ CATYPE *)xn, (__cb__ CBTYPE *)xm, M, K, N,               \
+ 2452:      unit_flag_ctrl, gemv_ctrl, BTbuf_ctrl, zero_Cmatrix_ctrl);                \
+ 2453:   }                                                                            \
+ 2454:   CCE_INTRINSIC[aicore] void mad_mx(                                           \
+ 2455:       __cc__ CCTYPE *matrixC, __ca__ CATYPE *matrixA, uint64_t scaleMatrixA,   \
+ 2456:       __cb__ CBTYPE *matrixB, uint64_t scaleMatrixB,                           \
+ 2457:       mmad_t::shape_t shape_cfg, mmad_t::control_t control_cfg) {              \
+ 2458:     uint64_t xn = ((uint64_t)matrixA) & 0xffffffffULL |                        \
+ 2459:                   ((scaleMatrixA & 0xffffffffULL) << 32);                      \
+ 2460:     uint64_t xm = ((uint64_t)matrixB) & 0xffffffffULL |                        \
+ 2461:                   ((scaleMatrixB & 0xffffffffULL) << 32);                      \
+ 2462:     CCE_SCALAR(mad_mx)                                                         \
+ 2463:     (matrixC, (__ca__ CATYPE *)xn, (__cb__ CBTYPE *)xm, shape_cfg.shape_M,     \
+ 2464:      shape_cfg.shape_K, shape_cfg.shape_N, control_cfg.unit_flag_ctrl,         \
+ 2465:      control_cfg.gemv_ctrl, control_cfg.BTbuf_ctrl,                            \
+ 2466:      control_cfg.zero_Cmatrix_ctrl);                                           \
+ 2467:   }                                                                            \
+ 2468:   CCE_INTRINSIC[aicore] void mad_mx(                                           \
+ 2469:       __cc__ CCTYPE *matrixC, uint64_t BTAddr, __ca__ CATYPE *matrixA,         \
+ 2470:       uint64_t scaleMatrixA, __cb__ CBTYPE *matrixB, uint64_t scaleMatrixB,    \
+ 2471:       uint16_t M, uint16_t K, uint16_t N, uint8_t unit_flag_ctrl,              \
+ 2472:       bool gemv_ctrl, bool BTbuf_ctrl, bool zero_Cmatrix_ctrl) {               \
+ 2473:     uint64_t xd = ((uint64_t)matrixC) & 0xffffffffULL |                        \
+ 2474:                   ((BTAddr & 0xffffffffULL) << 32);                            \
+ 2475:     uint64_t xn = ((uint64_t)matrixA) & 0xffffffffULL |                        \
+ 2476:                   ((scaleMatrixA & 0xffffffffULL) << 32);                      \
+ 2477:     uint64_t xm = ((uint64_t)matrixB) & 0xffffffffULL |                        \
+ 2478:                   ((scaleMatrixB & 0xffffffffULL) << 32);                      \
+ 2479:     CCE_SCALAR(mad_mx)                                                         \
+ 2480:     ((__cc__ CCTYPE *)xd, (__ca__ CATYPE *)xn, (__cb__ CBTYPE *)xm, M, K, N,   \
+ 2481:      unit_flag_ctrl, gemv_ctrl, BTbuf_ctrl, zero_Cmatrix_ctrl);                \
+ 2482:   }                                                                            \
+ 2483:   CCE_INTRINSIC[aicore] void mad_mx(                                           \
+ 2484:       __cc__ CCTYPE *matrixC, uint64_t BTAddr, __ca__ CATYPE *matrixA,         \
+ 2485:       uint64_t scaleMatrixA, __cb__ CBTYPE *matrixB, uint64_t scaleMatrixB,    \
+ 2486:       mmad_t::shape_t shape_cfg, mmad_t::control_t control_cfg) {              \
+ 2487:     uint64_t xd = ((uint64_t)matrixC) & 0xffffffffULL |                        \
+ 2488:                   ((BTAddr & 0xffffffffULL) << 32);                            \
+ 2489:     uint64_t xn = ((uint64_t)matrixA) & 0xffffffffULL |                        \
+ 2490:                   ((scaleMatrixA & 0xffffffffULL) << 32);                      \
+ 2491:     uint64_t xm = ((uint64_t)matrixB) & 0xffffffffULL |                        \
+ 2492:                   ((scaleMatrixB & 0xffffffffULL) << 32);                      \
+ 2493:     CCE_SCALAR(mad_mx)                                                         \
+ 2494:     ((__cc__ CCTYPE *)xd, (__ca__ CATYPE *)xn, (__cb__ CBTYPE *)xm,            \
+ 2495:      shape_cfg.shape_M, shape_cfg.shape_K, shape_cfg.shape_N,                  \
+ 2496:      control_cfg.unit_flag_ctrl, control_cfg.gemv_ctrl,                        \
+ 2497:      control_cfg.BTbuf_ctrl, control_cfg.zero_Cmatrix_ctrl);                   \
+ 2498:   }
+ 2499: 
+ 2500: MMAD_MX(float, float8_e4m3_t, float8_e4m3_t);
+
+### mad_mx builtin alias, file: /home/z00957486/workspace/Ascend_a6/cann-9.2.0/tools/bisheng_compiler/lib/clang/15.0.5/include/cce_aicore_intrinsics.h
+ 1465: __attribute__((clang_builtin_alias(__builtin_cce_mad_inner))) void mad_inner(...);
+ 1466: 
+ 1467: __attribute__((clang_builtin_alias(__builtin_cce_mad_mx))) void mad_mx(...);
+ 1468: 
+ 1469: __attribute__((clang_builtin_alias(__builtin_cce_mad_s4))) void mad_s4(...);
+ 1470: 

@@ -1,0 +1,8 @@
+{
+ "patch": "E16FULL",
+ "kernel": "group_1214_kernel",
+ "patched": true,
+ "sha256_asc": "d6cdb0963a0bfaeacdca0742e53747b59038788c665681cdd34bac7ee5caf8e8",
+ "n_patch_ops": 4,
+ "gcc_include": null
+}

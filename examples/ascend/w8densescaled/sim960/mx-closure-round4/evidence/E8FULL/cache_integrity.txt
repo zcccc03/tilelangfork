@@ -1,0 +1,2 @@
+files_modified_after_precompile=0
+compile_in_diag=0 compile_in_bench=0 compile_in_trace=0

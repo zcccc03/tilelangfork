@@ -1,0 +1,141 @@
+=== CANN 9.2.0-A6 : asc_mmad_mx_impl.h e4m3 overloads ===
+file: /home/z00957486/workspace/Ascend_a6/cann-9.2.0/x86_64-linux/asc/impl/c_api/instr_impl/npu_arch_9201/cube_compute_impl/asc_mmad_mx_impl.h
+  255: __aicore__ inline void asc_mmad_mx_impl(
+  256:     __cc__ float* c_matrix, __ca__ fp8_e4m3fn_t* a_matrix, __cb__ fp8_e4m3fn_t* b_matrix, uint16_t left_height,
+  257:     uint16_t n_dim, uint16_t right_width, uint8_t unit_flag, bool disable_gemv, bool c_matrix_source,
+  258:     bool c_matrix_init_val)
+  259: {
+  260:     if ASC_IS_AIC {
+  261:         __ca__ float8_e4m3_t* a_matrix_tmp = reinterpret_cast<__ca__ float8_e4m3_t*>(a_matrix);
+  262:         __cb__ float8_e4m3_t* b_matrix_tmp = reinterpret_cast<__cb__ float8_e4m3_t*>(b_matrix);
+  263:         mad_mx(
+  264:             c_matrix, a_matrix_tmp, b_matrix_tmp, left_height, n_dim, right_width, unit_flag, disable_gemv,
+  265:             c_matrix_source, c_matrix_init_val);
+  266:     }
+  267: }
+  268: 
+  269: __aicore__ inline void asc_mmad_mx_impl(
+  270:     __cc__ float* c_matrix, __ca__ fp8_e4m3fn_t* a_matrix, __ca__ fp8_e8m0_t* scale_a_matrix ,
+  271:     __cb__ fp8_e4m3fn_t* b_matrix, __cb__ fp8_e8m0_t* scale_b_matrix, uint16_t left_height, uint16_t n_dim,
+  272:     uint16_t right_width, uint8_t unit_flag, bool disable_gemv, bool c_matrix_source, bool c_matrix_init_val)
+  273: {
+  274:     if ASC_IS_AIC {
+  275:         __ca__ float8_e4m3_t* a_matrix_tmp = reinterpret_cast<__ca__ float8_e4m3_t*>(a_matrix);
+  276:         __cb__ float8_e4m3_t* b_matrix_tmp = reinterpret_cast<__cb__ float8_e4m3_t*>(b_matrix);
+  277:         uint64_t l0a_mx_buffer_start_addr = static_cast<uint64_t>(reinterpret_cast<uintptr_t>(scale_a_matrix));
+  278:         uint64_t l0b_mx_buffer_start_addr = static_cast<uint64_t>(reinterpret_cast<uintptr_t>(scale_b_matrix));
+  279:         mad_mx(
+  280:             c_matrix, 0, a_matrix_tmp, l0a_mx_buffer_start_addr, b_matrix_tmp, l0b_mx_buffer_start_addr, left_height,
+  281:             n_dim, right_width, unit_flag, disable_gemv, c_matrix_source, c_matrix_init_val);
+  282:     }
+  283: }
+
+=== datamove chain: asc_copy_l12l0a_mx -> load_cbuf_to_ca_mx ===
+file: /home/z00957486/workspace/Ascend_a6/cann-9.2.0/x86_64-linux/asc/impl/c_api/instr_impl/npu_arch_9201/cube_datamove_impl.h
+  230:         relu_pre, channel_split, nz2nd_en, quant_post, relu_post, clip_relu_post, eltwise_op, eltwise_antq_en,
+  231:         c0_pad_en);
+  232: }
+  233: 
+  234: __aicore__ inline void asc_copy_l12l0a_mx(
+  235:     uint64_t dst, __cbuf__ fp8_e8m0_t* src, uint16_t x_start_pos, uint16_t y_start_pos, uint8_t x_step, uint8_t y_step,
+  236:     uint16_t src_stride, uint16_t dst_stride)
+  237: {
+  238:     asc_copy_l12l0a_mx_impl(dst, src, x_start_pos, y_start_pos, x_step, y_step, src_stride, dst_stride);
+  239: }
+  240: 
+  241: __aicore__ inline void asc_copy_l12l0a_mx_sync(
+  242:     uint64_t dst, __cbuf__ fp8_e8m0_t* src, uint16_t x_start_pos, uint16_t y_start_pos, uint8_t x_step, uint8_t y_step,
+  243:     uint16_t src_stride, uint16_t dst_stride)
+  244: {
+  245:     asc_copy_l12l0a_mx_sync_impl(dst, src, x_start_pos, y_start_pos, x_step, y_step, src_stride, dst_stride);
+
+file: /home/z00957486/workspace/Ascend_a6/cann-9.2.0/x86_64-linux/asc/impl/c_api/instr_impl/npu_arch_9201/cube_datamove_impl/asc_copy_l12l0a_mx_impl.h
+   20: #define UNDEF_ASCENDC_C_API_INCLUDE_COMPILER_INTERNAL_HEADERS_ASCENDC
+   21: #endif
+   22: 
+   23: #ifndef IMPL_CAPI_INSTR_IMPL_NPU_ARCH_9201_CUBE_DATAMOVE_IMPL_ASC_COPY_L12L0A_MX_IMPL_H
+   24: #define IMPL_CAPI_INSTR_IMPL_NPU_ARCH_9201_CUBE_DATAMOVE_IMPL_ASC_COPY_L12L0A_MX_IMPL_H
+   25: 
+   26: #include "instr_impl/npu_arch_9201/utils_impl.h"
+   27: 
+   28: __aicore__ inline void asc_copy_l12l0a_mx_impl(
+   29:     uint64_t dst, __cbuf__ fp8_e8m0_t* src, uint16_t x_start_pos, uint16_t y_start_pos, uint8_t x_step, uint8_t y_step,
+   30:     uint16_t src_stride, uint16_t dst_stride)
+   31: {
+   32:     if ASC_IS_AIC {
+   33:         load_cbuf_to_ca_mx(dst, (__cbuf__ void*)src, x_start_pos, y_start_pos, x_step, y_step, src_stride, dst_stride);
+   34:     }
+   35: }
+   36: 
+   37: __aicore__ inline void asc_copy_l12l0a_mx_sync_impl(
+   38:     uint64_t dst, __cbuf__ fp8_e8m0_t* src, uint16_t x_start_pos, uint16_t y_start_pos, uint8_t x_step, uint8_t y_step,
+   39:     uint16_t src_stride, uint16_t dst_stride)
+   40: {
+   41:     asc_copy_l12l0a_mx_impl(dst, src, x_start_pos, y_start_pos, x_step, y_step, src_stride, dst_stride);
+   42:     asc_sync_post_process();
+   43: }
+   44: 
+   45: __aicore__ inline void asc_copy_l12l0a_mx_impl(
+   46:     uint64_t dst, __cbuf__ hif4_scale* src, uint16_t x_start_pos, uint16_t y_start_pos, uint8_t x_step, uint8_t y_step,
+   47:     uint16_t src_stride, uint16_t dst_stride)
+   48: {
+   49:     if ASC_IS_AIC {
+   50:         load_cbuf_to_ca_mx(dst, (__cbuf__ void*)src, x_start_pos, y_start_pos, x_step, y_step, src_stride, dst_stride);
+   51:     }
+   52: }
+   53: 
+   54: __aicore__ inline void asc_copy_l12l0a_mx_sync_impl(
+   55:     uint64_t dst, __cbuf__ hif4_scale* src, uint16_t x_start_pos, uint16_t y_start_pos, uint8_t x_step, uint8_t y_step,
+
+=== dav_9201 kernel_operator_mm_impl.h : MX_BUFFER_SCALE + write + read ===
+  341:         constexpr uint32_t MX_BUFFER_SCALE = 8; // mx buffer size is 8KB
+  342: #if ASCENDC_CPU_DEBUG
+  343:         uint64_t l0ABaseAddr = static_cast<uint64_t>(
+  344:             reinterpret_cast<uintptr_t>(ConstDefiner::Instance().GetHardwareBaseAddr(Hardware::L0A)));
+  345:         uint64_t bufferOffset =
+  346:             (static_cast<uint64_t>(reinterpret_cast<uintptr_t>(dst)) - l0ABaseAddr) / MX_BUFFER_SCALE;
+  347:         uint64_t mxDstAddr =
+  348:             static_cast<uint64_t>(reinterpret_cast<uintptr_t>(ConstDefiner::Instance().cpuL0AMx)) + bufferOffset;
+  349: #else
+  350:         uint64_t mxDstAddr = static_cast<uint64_t>(reinterpret_cast<uintptr_t>(dst)) / MX_BUFFER_SCALE;
+  351: #endif
+  352:         load_cbuf_to_ca_mx(
+  353:             mxDstAddr, static_cast<__cbuf__ void*>(src1), loadMxDataParams.xStartPosition,
+  354:             loadMxDataParams.yStartPosition, loadMxDataParams.xStep, loadMxDataParams.yStep, loadMxDataParams.srcStride,
+  355:             loadMxDataParams.dstStride);
+--- read side ---
+  485:         if constexpr (isMx) {
+  486:             constexpr uint32_t MX_BUFFER_SCALE = 8; // mx buffer size is 8KB
+  487:             using AType = typename GetDstType<Src0T>::Type;
+  488:             using BType = typename GetDstType<Src1T>::Type;
+  489:             uint64_t l0aMxBufferStartAddr = static_cast<uint64_t>(reinterpret_cast<uintptr_t>(a)) / MX_BUFFER_SCALE;
+  490:             uint64_t l0bMxBufferStartAddr = static_cast<uint64_t>(reinterpret_cast<uintptr_t>(b)) / MX_BUFFER_SCALE;
+  491:             mad_mx(
+  492:                 c, 0, (__ca__ AType*)a, l0aMxBufferStartAddr, (__cb__ BType*)b, l0bMxBufferStartAddr, mmadParams.m,
+  493:                 mmadParams.k, mmadParams.n, mmadParams.unitFlag, mmadParams.disableGemv, mmadParams.cmatrixSource,
+  494:                 cmatrixInitVal);
+
+=== dav_3510 kernel_operator_mm_impl.h : MX_BUFFER_SCALE arch switch + read guard ===
+  339: #if defined(__DAV_310R6__) || (defined(__NPU_ARCH__) && (__NPU_ARCH__ == 9201 || __NPU_ARCH__ == 9202))
+  340:         constexpr uint32_t MX_BUFFER_SCALE = 8; // mx buffer size is 8KB in DAV310R6 or NPU9201
+  341: #else
+  342:         constexpr uint32_t MX_BUFFER_SCALE = 16;
+  343: #endif
+--- read side arch guard ---
+  491:         if constexpr (isMx) {
+  492:             constexpr uint32_t MX_BUFFER_SCALE = 8; // mx buffer size is 8KB in DAV310R6 or NPU9201
+  493:             using AType = typename GetDstType<Src0T>::Type;
+  494:             using BType = typename GetDstType<Src1T>::Type;
+  495:             uint64_t l0aMxBufferStartAddr = static_cast<uint64_t>(reinterpret_cast<uintptr_t>(a)) / MX_BUFFER_SCALE;
+  496:             uint64_t l0bMxBufferStartAddr = static_cast<uint64_t>(reinterpret_cast<uintptr_t>(b)) / MX_BUFFER_SCALE;
+  497: #if defined(__NPU_ARCH__) && __NPU_ARCH__ == 9201
+  498:             mad_mx(
+  499:                 c, 0, (__ca__ AType*)a, l0aMxBufferStartAddr, (__cb__ BType*)b, l0bMxBufferStartAddr, mmadParams.m,
+  500:                 mmadParams.k, mmadParams.n, mmadParams.unitFlag, mmadParams.disableGemv, mmadParams.cmatrixSource,
+  501:                 cmatrixInitVal);
+  502: #elif defined(__NPU_ARCH__) && __NPU_ARCH__ == 9202
+  503:             mad_mx(
+  504:                 c, 0, (__ca__ AType*)a, l0aMxBufferStartAddr, (__cb__ BType*)b, l0bMxBufferStartAddr, mmadParams.m,
+  505:                 mmadParams.k, mmadParams.n, mmadParams.hif4Amode, mmadParams.hif4Bmode, mmadParams.unitFlag,
+  506:                 mmadParams.cScaleCtrl, mmadParams.disableGemv, mmadParams.cmatrixSource, cmatrixInitVal);
+  507: #endif

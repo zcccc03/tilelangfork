@@ -1,0 +1,11 @@
+--- /home/z00957486/workspace/a6-demo/l0-diagnosis-round2-20261229-1050/baseline-L0-2/src/02_group_1214_kernel.asc	2026-12-29 10:47:40.223020719 +0000
++++ E16FULL/src/02_group_1214_kernel.asc	2026-12-30 11:35:09.293924362 +0000
+@@ -78,7 +78,7 @@
+           asc_sync_wait(PIPE_FIX, PIPE_M, static_cast<event_t>(0));
+         }
+         asc_sync_wait(PIPE_MTE1, PIPE_M, static_cast<event_t>(j));
+-        asc_mmad_mx(((__cc__ float*)acc), ((__ca__ fp8_e4_t*)la + (j * 32768)), ((__cb__ fp8_e4_t*)lb + (j * 32768)), 256, 128, 256, 0, 1, 0, ((kk == 0) && (j == 0)));
++        asc_mmad_mx(((__cc__ float*)acc), ((__ca__ fp8_e4_t*)la + (j * 32768)), (__ca__ fp8_e8m0_t*)((uint64_t)(uintptr_t)(((__ca__ fp8_e4_t*)la + (j * 32768))) / 16), ((__cb__ fp8_e4_t*)lb + (j * 32768)), (__cb__ fp8_e8m0_t*)((uint64_t)(uintptr_t)(((__cb__ fp8_e4_t*)lb + (j * 32768))) / 16), 256, 128, 256, 0, 1, 0, ((kk == 0) && (j == 0)));
+         asc_sync_notify(PIPE_M, PIPE_MTE1, static_cast<event_t>(j));
+         if ((kk == 19) && (j == 1)) {
+           asc_sync_notify(PIPE_M, PIPE_FIX, static_cast<event_t>(0));

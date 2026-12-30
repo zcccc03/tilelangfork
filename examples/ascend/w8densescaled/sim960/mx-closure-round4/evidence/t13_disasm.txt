@@ -1,0 +1,46 @@
+=== Z10 / Z12_0 / Z12_4096 : MMAD_MX with 12 preceding instructions ===
+--- Z10 ---
+     1b0:				40c02900	WAIT_FLAGI.F.M  	#0 <mx_probe+0xa>
+     1b4:				40c00d00	WAIT_FLAGI.MTE1.M  	#0 <mx_probe+0x3>
+     1b8:				07000100	MOVI 		X0, #256
+     1bc:				07410008	MOVK 		X0, #8, #1
+     1c0:				07810001	MOVK 		X0, #1, #2
+     1c4:				07c1a000	MOVK 		X0, #40960, #3
+     1c8:				f30e4200	MMAD_MX.e4m3e4m3	[X7], [X4], [X4], X0
+  sha256: 5db704684c409cdcf7541984620f2bf1eb0e6f414c02dea017841d9c3a61e9d4
+
+--- Z12_0 ---
+     1b0:				40c02900	WAIT_FLAGI.F.M  	#0 <mx_probe+0xa>
+     1b4:				40c00d00	WAIT_FLAGI.MTE1.M  	#0 <mx_probe+0x3>
+     1b8:				07000100	MOVI 		X0, #256
+     1bc:				07410008	MOVK 		X0, #8, #1
+     1c0:				07810001	MOVK 		X0, #1, #2
+     1c4:				07c1a000	MOVK 		X0, #40960, #3
+     1c8:				f30e4200	MMAD_MX.e4m3e4m3	[X7], [X4], [X4], X0
+  sha256: 5db704684c409cdcf7541984620f2bf1eb0e6f414c02dea017841d9c3a61e9d4
+
+--- Z12_4096 ---
+     1b8:				07000100	MOVI 		X0, #256
+     1bc:				07410008	MOVK 		X0, #8, #1
+     1c0:				07810001	MOVK 		X0, #1, #2
+     1c4:				07048000	MOVI 		X2, #32768
+     1c8:				07c1a000	MOVK 		X0, #40960, #3
+     1cc:				07851000	MOVK 		X2, #4096, #2
+     1d0:				f30e2100	MMAD_MX.e4m3e4m3	[X7], [X2], [X2], X0
+  sha256: a22b4c5c8f94b1bb4be55665c18752895fcbd07bd73c6665c054b09c49a93c6c
+
+=== A5 (dav-3510) vs A6 (dav-9201) MX sites ===
+--- A5 ---
+     388:				76229214	LOAD_L1_TO_L0A_MX_2DV2 	[X17], [X9], X4, X5
+     38c:				7623b215	LOAD_L1_TO_L0B_MX_2DV2 	[X17], [X27], X4, X5
+     3a8:				f30cb590	MMAD_MX.e4m3e4m3	[X6], [X11], [X11], X4
+     5e4:				760c9c94	LOAD_L1_TO_L0A_MX_2DV2 	[X6], [X9], X25, X5
+     5e8:				760dbc95	LOAD_L1_TO_L0B_MX_2DV2 	[X6], [X27], X25, X5
+     620:				f30c6364	MMAD_MX.e4m3e4m3	[X6], [X6], [X6], X25
+--- A6 ---
+     3c8:				761bf08c	LOAD_L1_TO_L0A_MX_2DV2 	[X13], [X31], X1, X3
+     3cc:				761ab08d	LOAD_L1_TO_L0B_MX_2DV2 	[X13], [X11], X1, X3
+     3e8:				f31ad684	MMAD_MX.e4m3e4m3	[X13], [X13], [X13], X1
+     618:				761bf78c	LOAD_L1_TO_L0A_MX_2DV2 	[X13], [X31], X15, X3
+     620:				761ab78d	LOAD_L1_TO_L0B_MX_2DV2 	[X13], [X11], X15, X3
+     654:				f31ad6bc	MMAD_MX.e4m3e4m3	[X13], [X13], [X13], X15

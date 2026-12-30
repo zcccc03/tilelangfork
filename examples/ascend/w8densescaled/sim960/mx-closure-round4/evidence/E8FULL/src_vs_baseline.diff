@@ -1,0 +1,20 @@
+--- /home/z00957486/workspace/a6-demo/l0-diagnosis-round2-20261229-1050/baseline-L0-2/src/02_group_1214_kernel.asc	2026-12-29 10:47:40.223020719 +0000
++++ E8FULL/src/02_group_1214_kernel.asc	2026-12-30 11:23:42.713932796 +0000
+@@ -71,14 +71,14 @@
+           asc_sync_wait(PIPE_MTE2, PIPE_MTE1, static_cast<event_t>(((int32_t)(fa_version_counter_1 & (int64_t)1))));
+           fa_acquired_2_MTE2_2_MTE1 = fa_version_counter_1;
+         }
+-        asc_copy_l12l0a_mx((uint64_t)(uintptr_t)(((__ca__ fp8_e4_t*)la + (j * 32768))) / 16, (__cbuf__ fp8_e8m0_t*)(((__cbuf__ int16_t*)buf_dyn_l1 + ((((int32_t)(fa_version_counter_1 & (int64_t)1)) * 4096) + 131072))), 0, (((kk & 3) * 4) + (j * 2)), 16, 2, 16, 2);
+-        asc_copy_l12l0b_mx((uint64_t)(uintptr_t)(((__cb__ fp8_e4_t*)lb + (j * 32768))) / 16, (__cbuf__ fp8_e8m0_t*)(((__cbuf__ int16_t*)buf_dyn_l1 + ((((int32_t)(fa_version_counter_1 & (int64_t)1)) * 4096) + 139264))), 0, (((kk & 3) * 4) + (j * 2)), 16, 2, 16, 2);
++        asc_copy_l12l0a_mx((uint64_t)(uintptr_t)(((__ca__ fp8_e4_t*)la + (j * 32768))) / 8, (__cbuf__ fp8_e8m0_t*)(((__cbuf__ int16_t*)buf_dyn_l1 + ((((int32_t)(fa_version_counter_1 & (int64_t)1)) * 4096) + 131072))), 0, (((kk & 3) * 4) + (j * 2)), 16, 2, 16, 2);
++        asc_copy_l12l0b_mx((uint64_t)(uintptr_t)(((__cb__ fp8_e4_t*)lb + (j * 32768))) / 8, (__cbuf__ fp8_e8m0_t*)(((__cbuf__ int16_t*)buf_dyn_l1 + ((((int32_t)(fa_version_counter_1 & (int64_t)1)) * 4096) + 139264))), 0, (((kk & 3) * 4) + (j * 2)), 16, 2, 16, 2);
+         asc_sync_notify(PIPE_MTE1, PIPE_M, static_cast<event_t>(j));
+         if ((kk == 0) && (j == 0)) {
+           asc_sync_wait(PIPE_FIX, PIPE_M, static_cast<event_t>(0));
+         }
+         asc_sync_wait(PIPE_MTE1, PIPE_M, static_cast<event_t>(j));
+-        asc_mmad_mx(((__cc__ float*)acc), ((__ca__ fp8_e4_t*)la + (j * 32768)), ((__cb__ fp8_e4_t*)lb + (j * 32768)), 256, 128, 256, 0, 1, 0, ((kk == 0) && (j == 0)));
++        asc_mmad_mx(((__cc__ float*)acc), ((__ca__ fp8_e4_t*)la + (j * 32768)), (__ca__ fp8_e8m0_t*)((uint64_t)(uintptr_t)(((__ca__ fp8_e4_t*)la + (j * 32768))) / 8), ((__cb__ fp8_e4_t*)lb + (j * 32768)), (__cb__ fp8_e8m0_t*)((uint64_t)(uintptr_t)(((__cb__ fp8_e4_t*)lb + (j * 32768))) / 8), 256, 128, 256, 0, 1, 0, ((kk == 0) && (j == 0)));
+         asc_sync_notify(PIPE_M, PIPE_MTE1, static_cast<event_t>(j));
+         if ((kk == 19) && (j == 1)) {
+           asc_sync_notify(PIPE_M, PIPE_FIX, static_cast<event_t>(0));

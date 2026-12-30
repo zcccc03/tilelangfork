@@ -1,0 +1,3 @@
+2026-10-20T10:24:52+08:00 clang version 15.0.5
+CANN=/home/z00957486/workspace/Ascend_a6/cann-9.2.0
+shim=/home/z00957486/workspace/a6-demo/mx-closure-round4-20261230-102512/shim

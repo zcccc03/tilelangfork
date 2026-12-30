@@ -1,0 +1,18 @@
+variant,source,npu_arch,write_div,read_form,read_slot_observed,diag_int,diag_kA,diag_kdiag,bench_SG05,cube_invld_input,mtl_overlap_pct,kernel_aibin_sha256_prefix,note
+E8FULL,A6-sim(npusim -s Ascend960),dav-9201,8,12-arg explicit,data/8,PASS exact=1.0,PASS exact=1.0,PASS exact=1.0,pass,0,96.6,3462c5a3ad1780aa,main candidate
+E16FULL,A6-sim(npusim -s Ascend960),dav-9201,16,12-arg explicit,data/16,PASS exact=1.0,PASS exact=1.0,PASS exact=1.0,pass,0,96.6,ee06c9e134ed19b0,control - write and read agree
+baseline-L0-2,A6-sim(round2),dav-9201,16,10-arg implicit,reg=0 to base,FAIL calc_diff=0.19927,FAIL,FAIL calc_diff=0.19927,fail,0,-,-,round2 baseline
+baseline-L0-1,A6-sim(round2),dav-9201,16,10-arg implicit,reg=0 to base,PASS,PASS,PASS,pass,0,-,-,write and read both 0 by luck
+A1,A6-sim(round2),dav-9201,16,10-arg implicit,reg=0 to base,FAIL,FAIL,FAIL,fail,480,0,-,data moved to 32768 - illegal input
+S2,A6-sim(round2),dav-9201,16,10-arg implicit,reg=0 to base,FAIL,FAIL,FAIL,fail,0,0,-,serialised via PIPE_M event 2 - does not fix it
+W0,A6-sim(round2),dav-9201,write always 0,10-arg implicit,reg=0 to base,see round2,see round2,see round2,see round2,0,-,-,-
+M8,A6-sim(round2),dav-9201,8,10-arg implicit,reg=0 to base,see round2,see round2,see round2,see round2,0,-,-,-
+A5-ONLY_BASE,A5-real(Ascend950PR),dav-3510,16,10-arg implicit,base slot 0,n/a,n/a,n/a,n/a,n/a,n/a,n/a,all 512 = 128*2^(1+1) - reads base
+A5-ONLY_N,A5-real(Ascend950PR),dav-3510,16,10-arg implicit,base slot 0,n/a,n/a,n/a,n/a,n/a,n/a,n/a,did NOT read data/16+256
+A5-ONLY-0ADDR,A5-real(Ascend950PR),dav-3510,16,10-arg implicit,base slot 0,n/a,n/a,n/a,n/a,n/a,n/a,n/a,control data at 0 - same result
+A5-N,A5-real(Ascend950PR),dav-3510,16,10-arg implicit,base slot 0,n/a,n/a,n/a,n/a,n/a,n/a,n/a,data at 0 - all 128
+A5-T1,A5-real(Ascend950PR),dav-3510,16,10-arg implicit,base slot 0,n/a,n/a,n/a,n/a,n/a,n/a,n/a,mixed 16384x128 + 49152x256 (aliasing)
+A5-T2,A5-real(Ascend950PR),dav-3510,16,10-arg implicit,base slot 0,n/a,n/a,n/a,n/a,n/a,n/a,n/a,marks swapped - 16384x256 + 49152x128
+A5-T3,A5-real(Ascend950PR),dav-3510,16,10-arg implicit,base slot 0,n/a,n/a,n/a,n/a,n/a,n/a,n/a,same as T1 but DSTN written first - all 128
+A5-CN,A5-real(Ascend950PR),dav-3510,16,10-arg implicit,base slot 0,n/a,n/a,n/a,n/a,n/a,n/a,n/a,base unwritten - 49152x256
+A5-M8,A5-real(Ascend950PR),dav-3510,16,10-arg implicit,base slot 0,n/a,n/a,n/a,n/a,n/a,n/a,n/a,split 32768x128 + 32768x256
